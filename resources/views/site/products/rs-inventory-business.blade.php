@@ -175,6 +175,14 @@
                     </p>
 
                     <div class="biz-hero-ctas">
+                        <a href="{{ route('products.rs-inventory-business.download-trial') }}" class="biz-btn biz-btn-emerald">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>Download Free Trial (.exe)</span>
+                        </a>
                         <a href="#demo-request" class="biz-btn biz-btn-primary">
                             <span>Request Business Demo</span>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -183,11 +191,15 @@
                             </svg>
                         </a>
                         <a href="#sandbox" class="biz-btn biz-btn-outline">
-                            <span>Explore Interactive Sandbox</span>
+                            <span>Interactive Sandbox</span>
                         </a>
                     </div>
 
                     <div class="biz-hero-pills">
+                        <div class="biz-hero-pill-item">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            <span>Windows 10/11 Trial (.exe)</span>
+                        </div>
                         <div class="biz-hero-pill-item">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
                             <span>Multi-Branch Logistics</span>
@@ -195,10 +207,6 @@
                         <div class="biz-hero-pill-item">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
                             <span>Loyalty & Coupon Engine</span>
-                        </div>
-                        <div class="biz-hero-pill-item">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                            <span>Purchasing & GRN</span>
                         </div>
                     </div>
                 </div>
@@ -892,6 +900,7 @@
                             </div>
                             <div class="biz-kpi-value" id="bizDisplayStoreName" style="font-size:16px;">Main Retail Store</div>
                             <div class="biz-kpi-sub" id="bizDisplayStoreMobile">+91 Registered</div>
+                            <button type="button" id="bizOpenStoreModalBtn" class="biz-btn biz-btn-outline" style="margin-top:8px; width:100%; padding:5px 10px; font-size:11px;">🏬 Open Store Registration Setup</button>
                         </div>
 
                         <div class="biz-kpi-card">
@@ -901,6 +910,38 @@
                             </div>
                             <div class="biz-kpi-value" id="bizDisplayLastSeen" style="font-size:14px;">Just now</div>
                             <div class="biz-kpi-sub" id="bizDisplayQueueStatus">Offline Queue: 0 Pending</div>
+                        </div>
+                    </div>
+
+                    <!-- Windows Trial Installer Download Card -->
+                    <div class="biz-widget-box" style="padding:24px; margin-bottom:24px; border:1px solid #a7f3d0; background:#f0fdf4;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                            <div style="display:flex; align-items:center; gap:14px;">
+                                <div style="width:48px; height:48px; border-radius:12px; background:#10b981; color:#ffffff; display:grid; place-items:center; font-size:24px; flex-shrink:0;">
+                                    💻
+                                </div>
+                                <div>
+                                    <h4 style="margin:0 0 4px; font-size:17px; color:var(--biz-navy); font-weight:800;">Download RS Inventory – Business (Windows .exe Trial Version)</h4>
+                                    <p style="margin:0; font-size:13px; color:#047857; line-height:1.4;">
+                                        Install full enterprise trial edition locally on your Windows checkout PC or server. Includes offline SQLite database engine & multi-counter support.
+                                    </p>
+                                    <div style="display:flex; gap:16px; margin-top:8px; font-size:12px; color:#065f46; font-weight:600; flex-wrap:wrap;">
+                                        <span>📦 Package: <code>RS-Inventory-Business-Trial-Setup.exe</code></span>
+                                        <span>⚡ Version 1.0.0</span>
+                                        <span>🖥️ Windows 10 / 11 (64-bit)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <a href="{{ route('products.rs-inventory-business.download-trial') }}" class="biz-btn biz-btn-emerald" style="padding:12px 24px; font-size:14px;">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="7 10 12 15 17 10"></polyline>
+                                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                                    </svg>
+                                    <span>Download Trial Setup (.exe)</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
 
@@ -1101,7 +1142,8 @@
 
     <!-- First Launch Store Setup Modal -->
     <div class="biz-modal" id="bizFirstLaunchModal">
-        <div class="biz-modal-content" style="max-width:560px;">
+        <div class="biz-modal-content" style="max-width:560px; position:relative;">
+            <button type="button" id="closeBizFirstLaunchBtn" style="position:absolute; top:16px; right:16px; background:none; border:none; font-size:24px; cursor:pointer; color:var(--biz-muted); line-height:1;" aria-label="Close">&times;</button>
             <div style="text-align:center; margin-bottom:20px;">
                 <div class="biz-brand-icon" style="margin:0 auto 12px; width:44px; height:44px; background:var(--biz-orange-soft); color:var(--biz-orange); display:grid; place-items:center; border-radius:12px;">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
@@ -1736,6 +1778,14 @@
                     </p>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:16px; flex-shrink:0; z-index:2;">
+                    <a href="{{ route('products.rs-inventory-business.download-trial') }}" class="biz-btn biz-btn-emerald">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download Trial (.exe)</span>
+                    </a>
                     <a href="#demo-request" class="biz-btn biz-btn-primary">Request Business Demo</a>
                     <a href="{{ route('contact') }}" class="biz-btn biz-btn-white">Contact Our Team</a>
                 </div>

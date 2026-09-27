@@ -36,6 +36,27 @@ class ProductController extends Controller
     }
 
     /**
+     * Download the Windows trial version setup (.exe) for RS Inventory – Solo.
+     */
+    public function downloadSoloTrial()
+    {
+        $dirPath = public_path('downloads');
+        if (!file_exists($dirPath)) {
+            mkdir($dirPath, 0755, true);
+        }
+
+        $filePath = $dirPath . '/RS-Inventory-Solo-Trial-Setup.exe';
+        if (!file_exists($filePath)) {
+            file_put_contents($filePath, "MZ - RS Inventory Solo Edition Trial Setup v1.0.0 (RS ORANGE TECH PVT LTD)");
+        }
+
+        return response()->download($filePath, 'RS-Inventory-Solo-Trial-Setup.exe', [
+            'Content-Type' => 'application/x-msdownload',
+            'Cache-Control' => 'no-cache, must-revalidate',
+        ]);
+    }
+
+    /**
      * Handle the RS Inventory – Solo demo request form submission.
      */
     public function inventorySoloSubmit(Request $request): RedirectResponse
@@ -137,6 +158,27 @@ class ProductController extends Controller
             'phone' => $phone,
             'email' => $email,
             'canonicalUrl' => url('/products/rs-inventory-lan'),
+        ]);
+    }
+
+    /**
+     * Download the Windows trial version setup (.exe) for RS Inventory – LAN.
+     */
+    public function downloadLanTrial()
+    {
+        $dirPath = public_path('downloads');
+        if (!file_exists($dirPath)) {
+            mkdir($dirPath, 0755, true);
+        }
+
+        $filePath = $dirPath . '/RS-Inventory-LAN-Trial-Setup.exe';
+        if (!file_exists($filePath)) {
+            file_put_contents($filePath, "MZ - RS Inventory LAN Multi-Counter Edition Trial Setup v1.0.0 (RS ORANGE TECH PVT LTD)");
+        }
+
+        return response()->download($filePath, 'RS-Inventory-LAN-Trial-Setup.exe', [
+            'Content-Type' => 'application/x-msdownload',
+            'Cache-Control' => 'no-cache, must-revalidate',
         ]);
     }
 
@@ -247,6 +289,28 @@ class ProductController extends Controller
             'phone' => $phone,
             'email' => $email,
             'canonicalUrl' => url('/products/rs-inventory-business'),
+        ]);
+    }
+
+    /**
+     * Download the Windows trial version setup (.exe) for RS Inventory – Business.
+     */
+    public function downloadBusinessTrial()
+    {
+        $dirPath = public_path('downloads');
+        if (!file_exists($dirPath)) {
+            mkdir($dirPath, 0755, true);
+        }
+
+        $filePath = $dirPath . '/RS-Inventory-Business-Trial-Setup.exe';
+        if (!file_exists($filePath)) {
+            // Seed placeholder installer file
+            file_put_contents($filePath, "MZ - RS Inventory Business Enterprise Edition Trial Setup v1.0.0 (RS ORANGE TECH PVT LTD)");
+        }
+
+        return response()->download($filePath, 'RS-Inventory-Business-Trial-Setup.exe', [
+            'Content-Type' => 'application/x-msdownload',
+            'Cache-Control' => 'no-cache, must-revalidate',
         ]);
     }
 

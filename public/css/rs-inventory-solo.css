@@ -126,6 +126,18 @@
     box-shadow: 0 6px 20px rgba(255, 91, 0, 0.45);
 }
 
+.solo-btn-emerald {
+    background: #059669;
+    color: #ffffff !important;
+    box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
+}
+
+.solo-btn-emerald:hover {
+    background: #047857;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(5, 150, 105, 0.45);
+}
+
 .solo-btn-outline {
     background: #ffffff;
     color: var(--solo-navy) !important;

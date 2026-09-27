@@ -176,6 +176,14 @@
                     </p>
 
                     <div class="solo-hero-ctas">
+                        <a href="{{ route('products.rs-inventory-solo.download-trial') }}" class="solo-btn solo-btn-emerald">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>Download Free Trial (.exe)</span>
+                        </a>
                         <a href="#demo-request" class="solo-btn solo-btn-primary">
                             <span>Request a Demo</span>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -193,6 +201,12 @@
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
+                            <span>Windows 10/11 Trial (.exe)</span>
+                        </div>
+                        <div class="solo-hero-pill-item">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
                             <span>Fast POS Checkout</span>
                         </div>
                         <div class="solo-hero-pill-item">
@@ -200,18 +214,6 @@
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
                             <span>Live Stock Levels</span>
-                        </div>
-                        <div class="solo-hero-pill-item">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            <span>Customer Loyalty Wallet</span>
-                        </div>
-                        <div class="solo-hero-pill-item">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            <span>Promotional Coupon Engine</span>
                         </div>
                     </div>
                 </div>
@@ -1499,6 +1501,14 @@
                     <p>Software setup and licensing options depend on your specific store setup, number of billing counters, and integration requirements. Contact the RS ORANGE TECH team to discuss your operational needs, request a personalized demonstration, and receive tailored deployment details.</p>
                 </div>
                 <div class="banner-ctas">
+                    <a href="{{ route('products.rs-inventory-solo.download-trial') }}" class="solo-btn solo-btn-emerald">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download Free Trial (.exe)</span>
+                    </a>
                     <a href="#demo-request" class="solo-btn solo-btn-primary">Request a Demo</a>
                     <a href="{{ route('contact') }}" class="solo-btn solo-btn-white">Contact Our Team</a>
                 </div>
@@ -1511,6 +1521,37 @@
          ======================================================== -->
     <section class="solo-comparison-strip" style="padding: 40px 0; background: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0;">
         <div class="solo-container">
+
+            <!-- Windows Trial Installer Download Card -->
+            <div style="margin-bottom:24px; background:#f0fdf4; border:1px solid #a7f3d0; border-radius:16px; padding:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <div style="width:48px; height:48px; border-radius:12px; background:#10b981; color:#ffffff; display:grid; place-items:center; font-size:24px; flex-shrink:0;">
+                        💻
+                    </div>
+                    <div>
+                        <h4 style="margin:0 0 4px; font-size:17px; color:#0b1329; font-weight:800;">Download RS Inventory – Solo (Windows .exe Trial Version)</h4>
+                        <p style="margin:0; font-size:13px; color:#047857; line-height:1.4;">
+                            Install RS Inventory – Solo locally on your single-checkout PC. Includes standalone offline database & fast barcode POS billing.
+                        </p>
+                        <div style="display:flex; gap:16px; margin-top:8px; font-size:12px; color:#065f46; font-weight:600; flex-wrap:wrap;">
+                            <span>📦 Package: <code>RS-Inventory-Solo-Trial-Setup.exe</code></span>
+                            <span>⚡ Version 1.0.0</span>
+                            <span>🖥️ Windows 10 / 11 (64-bit)</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <a href="{{ route('products.rs-inventory-solo.download-trial') }}" class="solo-btn solo-btn-emerald" style="padding:12px 24px; font-size:14px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download Trial Setup (.exe)</span>
+                    </a>
+                </div>
+            </div>
+
             <div style="background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 28px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.04);">
                 <div style="max-width: 640px;">
                     <span class="solo-badge primary" style="margin-bottom:8px; display:inline-block; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--solo-orange, #ff5b00); background:rgba(255,91,0,0.1); padding:4px 12px; border-radius:20px;">Edition Comparison</span>

@@ -172,10 +172,13 @@ Route::get('/terms-conditions/', [PublicContentController::class, 'page'])->defa
 
 Route::get('/plugins/', [PublicContentController::class, 'page'])->defaults('slug', 'plugins')->name('plugins');
 Route::get('/products/rs-inventory-solo', [ProductController::class, 'inventorySolo'])->name('products.rs-inventory-solo');
+Route::get('/products/rs-inventory-solo/download-trial', [ProductController::class, 'downloadSoloTrial'])->name('products.rs-inventory-solo.download-trial');
 Route::post('/products/rs-inventory-solo', [ProductController::class, 'inventorySoloSubmit'])->middleware('throttle:5,10')->name('products.rs-inventory-solo.submit');
 Route::get('/products/rs-inventory-lan', [ProductController::class, 'inventoryLan'])->name('products.rs-inventory-lan');
+Route::get('/products/rs-inventory-lan/download-trial', [ProductController::class, 'downloadLanTrial'])->name('products.rs-inventory-lan.download-trial');
 Route::post('/products/rs-inventory-lan', [ProductController::class, 'inventoryLanSubmit'])->middleware('throttle:5,10')->name('products.rs-inventory-lan.submit');
 Route::get('/products/rs-inventory-business', [ProductController::class, 'inventoryBusiness'])->name('products.rs-inventory-business');
+Route::get('/products/rs-inventory-business/download-trial', [ProductController::class, 'downloadBusinessTrial'])->name('products.rs-inventory-business.download-trial');
 Route::post('/products/rs-inventory-business', [ProductController::class, 'inventoryBusinessSubmit'])->middleware('throttle:5,10')->name('products.rs-inventory-business.submit');
 Route::get('/portfolio', [PublicContentController::class, 'portfolio']);
 Route::get('/portfolio/', [PublicContentController::class, 'portfolio'])->name('portfolio');

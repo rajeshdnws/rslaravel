@@ -917,12 +917,34 @@ document.addEventListener('DOMContentLoaded', () => {
             setVal('bizStorePincode', storeProfile.pincode);
             setVal('bizStoreGstin', storeProfile.gstin);
         }
+    }
 
-        // Check First Launch Modal
-        const firstModal = document.getElementById('bizFirstLaunchModal');
-        if (firstModal && (!storeProfile || !localState.store_profile_completed)) {
-            firstModal.classList.add('active');
-        }
+    // ----------------------------------------------------
+    // Store Setup Modal Event Handlers (Opens on Click)
+    // ----------------------------------------------------
+    const openFirstModal = () => {
+        const modal = document.getElementById('bizFirstLaunchModal');
+        if (modal) modal.classList.add('active');
+    };
+    const closeFirstModal = () => {
+        const modal = document.getElementById('bizFirstLaunchModal');
+        if (modal) modal.classList.remove('active');
+    };
+
+    const openStoreModalBtn = document.getElementById('bizOpenStoreModalBtn');
+    if (openStoreModalBtn) openStoreModalBtn.addEventListener('click', openFirstModal);
+
+    const toggleEditStoreBtn = document.getElementById('bizToggleEditStoreBtn');
+    if (toggleEditStoreBtn) toggleEditStoreBtn.addEventListener('click', openFirstModal);
+
+    const closeFirstLaunchBtn = document.getElementById('closeBizFirstLaunchBtn');
+    if (closeFirstLaunchBtn) closeFirstLaunchBtn.addEventListener('click', closeFirstModal);
+
+    const firstLaunchModal = document.getElementById('bizFirstLaunchModal');
+    if (firstLaunchModal) {
+        firstLaunchModal.addEventListener('click', (e) => {
+            if (e.target === firstLaunchModal) closeFirstModal();
+        });
     }
 
     // Save First Launch Store Profile
@@ -950,8 +972,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const profileData = { store_name, owner_name, mobile, email, address, city, state, pincode, gstin };
             await InventoryControlApiService.submitStoreProfile(profileData);
 
-            const modal = document.getElementById('bizFirstLaunchModal');
-            if (modal) modal.classList.remove('active');
+            closeFirstModal();
 
             initLicenseAndRegistrationUI();
             alert(`Welcome to RS Inventory – Business! Store "${store_name}" registered successfully.`);

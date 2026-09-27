@@ -177,6 +177,14 @@
                     </p>
 
                     <div class="lan-hero-ctas">
+                        <a href="{{ route('products.rs-inventory-lan.download-trial') }}" class="lan-btn lan-btn-emerald">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>Download Free Trial (.exe)</span>
+                        </a>
                         <a href="#demo-request" class="lan-btn lan-btn-primary">
                             <span>Request a LAN Demo</span>
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -194,6 +202,12 @@
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
+                            <span>Windows 10/11 Trial (.exe)</span>
+                        </div>
+                        <div class="lan-hero-pill-item">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
                             <span>Shared Live Inventory</span>
                         </div>
                         <div class="lan-hero-pill-item">
@@ -201,18 +215,6 @@
                                 <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
                             <span>Multi-Counter POS Billing</span>
-                        </div>
-                        <div class="lan-hero-pill-item">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            <span>Networked Loyalty Wallet</span>
-                        </div>
-                        <div class="lan-hero-pill-item">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            <span>Store-Wide Coupon Engine</span>
                         </div>
                     </div>
                 </div>
@@ -1301,6 +1303,37 @@
          ======================================================== -->
     <section class="lan-comparison-strip">
         <div class="lan-container">
+
+            <!-- Windows Trial Installer Download Card -->
+            <div style="margin-bottom:24px; background:#f0fdf4; border:1px solid #a7f3d0; border-radius:16px; padding:24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+                <div style="display:flex; align-items:center; gap:14px;">
+                    <div style="width:48px; height:48px; border-radius:12px; background:#10b981; color:#ffffff; display:grid; place-items:center; font-size:24px; flex-shrink:0;">
+                        💻
+                    </div>
+                    <div>
+                        <h4 style="margin:0 0 4px; font-size:17px; color:#0b1329; font-weight:800;">Download RS Inventory – LAN (Windows .exe Trial Version)</h4>
+                        <p style="margin:0; font-size:13px; color:#047857; line-height:1.4;">
+                            Install RS Inventory – LAN locally across your store checkout counters. Includes multi-terminal local network sync engine.
+                        </p>
+                        <div style="display:flex; gap:16px; margin-top:8px; font-size:12px; color:#065f46; font-weight:600; flex-wrap:wrap;">
+                            <span>📦 Package: <code>RS-Inventory-LAN-Trial-Setup.exe</code></span>
+                            <span>⚡ Version 1.0.0</span>
+                            <span>🖥️ Windows 10 / 11 (64-bit)</span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <a href="{{ route('products.rs-inventory-lan.download-trial') }}" class="lan-btn lan-btn-emerald" style="padding:12px 24px; font-size:14px;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download Trial Setup (.exe)</span>
+                    </a>
+                </div>
+            </div>
+
             <div class="lan-compare-box">
                 <div class="lan-compare-text">
                     <span class="lan-badge primary" style="margin-bottom:8px;">Edition Comparison</span>
@@ -1672,6 +1705,14 @@
                     </p>
                 </div>
                 <div style="display:flex; flex-wrap:wrap; gap:16px; flex-shrink:0; z-index:2;">
+                    <a href="{{ route('products.rs-inventory-lan.download-trial') }}" class="lan-btn lan-btn-emerald">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download Trial (.exe)</span>
+                    </a>
                     <a href="#demo-request" class="lan-btn lan-btn-primary">Request a LAN Demo</a>
                     <a href="{{ route('contact') }}" class="lan-btn lan-btn-white">Contact Our Team</a>
                 </div>
