@@ -26,7 +26,7 @@ _ide_helper.php
 /public/storage
 /storage/*.key
 /storage/pail
-
+ public/downloads/
 # IDEs / editors
 /.idea/
 /.vscode/
