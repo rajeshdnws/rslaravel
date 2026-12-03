@@ -2,6 +2,12 @@
 
 @section('content')
 <section class="metric-grid">
+    @php($invoiceCount = \App\Models\Invoice::count())
+    <article class="metric-card">
+        <p>Invoices</p>
+        <strong>{{ $invoiceCount }}</strong>
+        <span>{{ $invoiceCount === 1 ? 'record' : 'records' }} in database</span>
+    </article>
     @foreach ($resources as $slug => $section)
         @php($count = $section['model']::count())
         <article class="metric-card">
@@ -22,6 +28,11 @@
             <a class="admin-button" href="{{ route('admin.pages.create') }}">Create Page</a>
         </div>
         <div class="module-grid">
+            <a class="module-card" href="{{ route('admin.invoices') }}">
+                <span>IN</span>
+                <strong>Invoices</strong>
+                <small>Create, track, filter, print, and manage customer invoices and due balances.</small>
+            </a>
             @foreach ($resources as $slug => $section)
                 <a class="module-card" href="{{ route('admin.'.$slug) }}">
                     <span>{{ strtoupper(substr($section['title'], 0, 2)) }}</span>

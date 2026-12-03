@@ -427,5 +427,6 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(InventoryControlSeeder::class);
+        $this->call(InvoiceSeeder::class);
     }
 }

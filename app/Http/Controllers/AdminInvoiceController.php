@@ -1,0 +1,638 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Business\BusinessCustomer;
+use App\Models\Invoice;
+use App\Models\InvoiceItem;
+use App\Models\InvoicePayment;
+use App\Models\Lead;
+use App\Models\SiteSetting;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class AdminInvoiceController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $status = strtoupper($request->string('status')->trim()->toString());
+        $search = $request->string('q')->trim()->toString();
+
+        $query = Invoice::query()->withCount('items');
+
+        if ($status !== '' && $status !== 'ALL' && in_array($status, Invoice::STATUSES, true)) {
+            $query->where('status', $status);
+        } else {
+            $status = 'ALL';
+        }
+
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search): void {
+                $builder->where('invoice_number', 'like', '%'.$search.'%')
+                    ->orWhere('customer_name', 'like', '%'.$search.'%')
+                    ->orWhere('customer_email', 'like', '%'.$search.'%')
+                    ->orWhere('customer_phone', 'like', '%'.$search.'%');
+            });
+        }
+
+        $invoices = $query
+            ->orderByDesc('invoice_date')
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        $statusCounts = Invoice::query()
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        return view('admin.invoices.index', [
+            'invoices' => $invoices,
+            'activeStatus' => $status,
+            'search' => $search,
+            'totalCount' => Invoice::count(),
+            'statusCounts' => $statusCounts,
+        ]);
+    }
+
+    public function create(): View
+    {
+        $invoice = new Invoice([
+            'invoice_number' => Invoice::generateNextNumber(),
+            'invoice_date' => now()->toDateString(),
+            'due_date' => null,
+            'customer_country' => 'India',
+            'gst_registered' => true,
+            'gst_rate' => 18,
+            'discount_rate' => 0,
+            'tds_required' => false,
+            'tds_rate' => 10,
+            'advance_received' => 0,
+            'payment_mode' => 'Account Transfer',
+            'show_account_details' => true,
+            'account_details' => Invoice::DEFAULT_ACCOUNT_DETAILS,
+            'notes' => Invoice::DEFAULT_NOTES,
+            'terms' => Invoice::DEFAULT_TERMS,
+            'currency' => 'INR',
+            'status' => Invoice::STATUS_DRAFT,
+            'discount_amount' => 0,
+            'paid_amount' => 0,
+        ]);
+
+        return view('admin.invoices.form', [
+            'invoice' => $invoice,
+            'customers' => $this->customerSuggestions(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validateInvoice($request);
+
+        $invoice = DB::transaction(function () use ($request, $validated): Invoice {
+            $computed = $this->computeTotals($request, $validated);
+
+            $invoice = Invoice::create([
+                'invoice_number' => $validated['invoice_number'],
+                'customer_name' => $validated['customer_name'],
+                'customer_email' => $validated['customer_email'] ?? null,
+                'customer_phone' => $validated['customer_phone'] ?? null,
+                'customer_country' => $validated['customer_country'] ?? 'India',
+                'customer_gst_number' => $validated['customer_gst_number'] ?? null,
+                'gst_registered' => (bool) ($validated['gst_registered'] ?? true),
+                'customer_address' => $validated['customer_address'] ?? null,
+                'invoice_date' => $validated['invoice_date'],
+                'due_date' => $validated['due_date'] ?? null,
+                'currency' => $validated['currency'] ?? 'INR',
+                'subtotal' => $computed['subtotal'],
+                'gst_rate' => $computed['gst_rate'],
+                'tax_amount' => $computed['tax_amount'],
+                'discount_rate' => $computed['discount_rate'],
+                'discount_amount' => $computed['discount_amount'],
+                'tds_required' => $computed['tds_required'],
+                'tds_rate' => $computed['tds_rate'],
+                'tds_amount' => $computed['tds_amount'],
+                'total_amount' => $computed['total_amount'],
+                'advance_received' => $computed['advance_received'],
+                'paid_amount' => $computed['paid_amount'],
+                'balance_due' => $computed['balance_due'],
+                'payment_mode' => $validated['payment_mode'] ?? 'Account Transfer',
+                'show_account_details' => $this->resolveShowAccountDetails($request, $validated, $computed['payments']),
+                'account_details' => $validated['account_details'] ?? Invoice::DEFAULT_ACCOUNT_DETAILS,
+                'status' => $computed['status'],
+                'notes' => $validated['notes'] ?? null,
+                'terms' => $validated['terms'] ?? null,
+                'sent_at' => $computed['status'] === Invoice::STATUS_SENT ? now() : null,
+                'viewed_at' => $computed['status'] === Invoice::STATUS_VIEWED ? now() : null,
+                'paid_at' => $computed['status'] === Invoice::STATUS_PAID ? now() : null,
+                'cancelled_at' => $computed['status'] === Invoice::STATUS_CANCELLED ? now() : null,
+                'created_by' => Auth::id(),
+            ]);
+
+            foreach ($computed['items'] as $index => $item) {
+                $invoice->items()->create([
+                    ...$item,
+                    'sort_order' => $index,
+                ]);
+            }
+
+            foreach ($computed['payments'] as $payment) {
+                $invoice->payments()->create([
+                    ...$payment,
+                    'created_by' => Auth::id(),
+                ]);
+            }
+
+            return $invoice;
+        });
+
+        return redirect()
+            ->route('admin.invoices')
+            ->with('status', "Invoice {$invoice->invoice_number} created.");
+    }
+
+    public function show(Invoice $invoice): View
+    {
+        $invoice->load('items', 'payments', 'creator');
+
+        return view('admin.invoices.show', [
+            'invoice' => $invoice,
+            'company' => $this->companyDetails(),
+        ]);
+    }
+
+    public function edit(Invoice $invoice): View|RedirectResponse
+    {
+        if (in_array($invoice->status, [Invoice::STATUS_PAID, Invoice::STATUS_CANCELLED], true)) {
+            return redirect()
+                ->route('admin.invoices.show', $invoice)
+                ->with('alert', 'Paid or cancelled invoices cannot be edited.');
+        }
+
+        $invoice->load('items', 'payments');
+
+        return view('admin.invoices.form', [
+            'invoice' => $invoice,
+            'customers' => $this->customerSuggestions(),
+        ]);
+    }
+
+    public function update(Request $request, Invoice $invoice): RedirectResponse
+    {
+        if (in_array($invoice->status, [Invoice::STATUS_PAID, Invoice::STATUS_CANCELLED], true)) {
+            return redirect()
+                ->route('admin.invoices.show', $invoice)
+                ->with('alert', 'Paid or cancelled invoices cannot be edited.');
+        }
+
+        $validated = $this->validateInvoice($request, $invoice);
+
+        DB::transaction(function () use ($request, $validated, $invoice): void {
+            $computed = $this->computeTotals($request, $validated);
+
+            $invoice->update([
+                'invoice_number' => $validated['invoice_number'],
+                'customer_name' => $validated['customer_name'],
+                'customer_email' => $validated['customer_email'] ?? null,
+                'customer_phone' => $validated['customer_phone'] ?? null,
+                'customer_country' => $validated['customer_country'] ?? 'India',
+                'customer_gst_number' => $validated['customer_gst_number'] ?? null,
+                'gst_registered' => (bool) ($validated['gst_registered'] ?? true),
+                'customer_address' => $validated['customer_address'] ?? null,
+                'invoice_date' => $validated['invoice_date'],
+                'due_date' => $validated['due_date'] ?? null,
+                'currency' => $validated['currency'] ?? 'INR',
+                'subtotal' => $computed['subtotal'],
+                'gst_rate' => $computed['gst_rate'],
+                'tax_amount' => $computed['tax_amount'],
+                'discount_rate' => $computed['discount_rate'],
+                'discount_amount' => $computed['discount_amount'],
+                'tds_required' => $computed['tds_required'],
+                'tds_rate' => $computed['tds_rate'],
+                'tds_amount' => $computed['tds_amount'],
+                'total_amount' => $computed['total_amount'],
+                'advance_received' => $computed['advance_received'],
+                'paid_amount' => $computed['paid_amount'],
+                'balance_due' => $computed['balance_due'],
+                'payment_mode' => $validated['payment_mode'] ?? 'Account Transfer',
+                'show_account_details' => $this->resolveShowAccountDetails($request, $validated, $computed['payments']),
+                'account_details' => $validated['account_details'] ?? Invoice::DEFAULT_ACCOUNT_DETAILS,
+                'status' => $computed['status'],
+                'notes' => $validated['notes'] ?? null,
+                'terms' => $validated['terms'] ?? null,
+                'sent_at' => $computed['status'] === Invoice::STATUS_SENT ? ($invoice->sent_at ?? now()) : $invoice->sent_at,
+                'viewed_at' => $computed['status'] === Invoice::STATUS_VIEWED ? ($invoice->viewed_at ?? now()) : $invoice->viewed_at,
+                'paid_at' => $computed['status'] === Invoice::STATUS_PAID ? ($invoice->paid_at ?? now()) : null,
+                'cancelled_at' => $computed['status'] === Invoice::STATUS_CANCELLED ? ($invoice->cancelled_at ?? now()) : null,
+            ]);
+
+            $invoice->items()->delete();
+            foreach ($computed['items'] as $index => $item) {
+                $invoice->items()->create([
+                    ...$item,
+                    'sort_order' => $index,
+                ]);
+            }
+
+            if ($request->has('payments_submitted')) {
+                $invoice->payments()->delete();
+                foreach ($computed['payments'] as $payment) {
+                    $invoice->payments()->create([
+                        ...$payment,
+                        'created_by' => Auth::id(),
+                    ]);
+                }
+            }
+        });
+
+        return redirect()
+            ->route('admin.invoices')
+            ->with('status', "Invoice {$invoice->invoice_number} updated.");
+    }
+
+    public function addPayment(Request $request, Invoice $invoice): RedirectResponse
+    {
+        if ($invoice->status === Invoice::STATUS_CANCELLED) {
+            return back()->with('alert', 'Cannot record payment on a cancelled invoice.');
+        }
+
+        $validated = $request->validate([
+            'payment_date' => ['required', 'date'],
+            'payment_method' => ['required', Rule::in(InvoicePayment::METHODS)],
+            'reference_number' => ['nullable', 'string', 'max:100'],
+            'amount' => ['required', 'numeric', 'gt:0'],
+            'notes' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        DB::transaction(function () use ($invoice, $validated): void {
+            $invoice->payments()->create([
+                ...$validated,
+                'created_by' => Auth::id(),
+            ]);
+
+            $this->syncInvoicePayments($invoice);
+        });
+
+        return back()->with('status', 'Payment recorded on invoice '.$invoice->invoice_number.'.');
+    }
+
+    public function destroyPayment(Invoice $invoice, InvoicePayment $payment): RedirectResponse
+    {
+        abort_unless($payment->invoice_id === $invoice->id, 404);
+
+        DB::transaction(function () use ($invoice, $payment): void {
+            $payment->delete();
+            $this->syncInvoicePayments($invoice);
+        });
+
+        return back()->with('status', 'Payment removed from invoice '.$invoice->invoice_number.'.');
+    }
+
+    public function updateStatus(Request $request, Invoice $invoice): RedirectResponse
+    {
+        $validated = $request->validate([
+            'status' => ['required', Rule::in(Invoice::STATUSES)],
+        ]);
+
+        $newStatus = $validated['status'];
+
+        $updates = ['status' => $newStatus];
+
+        if ($newStatus === Invoice::STATUS_PAID) {
+            $updates['paid_amount'] = $invoice->total_amount;
+            $updates['balance_due'] = 0.00;
+            $updates['paid_at'] = now();
+        } elseif ($newStatus === Invoice::STATUS_CANCELLED) {
+            $updates['cancelled_at'] = now();
+        } elseif ($newStatus === Invoice::STATUS_SENT) {
+            $updates['sent_at'] = $invoice->sent_at ?? now();
+        } elseif ($newStatus === Invoice::STATUS_VIEWED) {
+            $updates['viewed_at'] = $invoice->viewed_at ?? now();
+        }
+
+        $invoice->update($updates);
+
+        return back()->with('status', "Invoice {$invoice->invoice_number} marked as {$newStatus}.");
+    }
+
+    public function download(Request $request, Invoice $invoice): Response
+    {
+        $invoice->load('items', 'payments', 'creator');
+
+        $html = view('admin.invoices.print', [
+            'invoice' => $invoice,
+            'company' => $this->companyDetails(),
+            'isDownload' => $request->boolean('download'),
+        ])->render();
+
+        $headers = ['Content-Type' => 'text/html; charset=UTF-8'];
+        if ($request->boolean('download')) {
+            $filename = preg_replace('/[^A-Za-z0-9\-_]/', '-', $invoice->invoice_number).'.html';
+            $headers['Content-Disposition'] = 'attachment; filename="'.$filename.'"';
+        }
+
+        return response($html, 200, $headers);
+    }
+
+    public function destroy(Invoice $invoice): RedirectResponse
+    {
+        $number = $invoice->invoice_number;
+        $invoice->delete();
+
+        return redirect()
+            ->route('admin.invoices')
+            ->with('status', "Invoice {$number} deleted.");
+    }
+
+    private function syncInvoicePayments(Invoice $invoice): void
+    {
+        $invoice->refresh();
+        $paymentsSum = (float) $invoice->payments()->sum('amount');
+        $paidAmount = round(min((float) $invoice->total_amount, (float) $invoice->advance_received + $paymentsSum), 2);
+        $balanceDue = round(max(0.0, (float) $invoice->total_amount - $paidAmount), 2);
+
+        $updates = [
+            'paid_amount' => $paidAmount,
+            'balance_due' => $balanceDue,
+        ];
+
+        if ((float) $invoice->total_amount > 0 && $balanceDue <= 0) {
+            $updates['status'] = Invoice::STATUS_PAID;
+            $updates['paid_at'] = $invoice->paid_at ?? now();
+        } elseif ($invoice->status === Invoice::STATUS_PAID && $balanceDue > 0) {
+            $updates['status'] = $invoice->due_date && $invoice->due_date->isPast()
+                ? Invoice::STATUS_OVERDUE
+                : Invoice::STATUS_SENT;
+            $updates['paid_at'] = null;
+        }
+
+        $invoice->update($updates);
+    }
+
+    private function validateInvoice(Request $request, ?Invoice $invoice = null): array
+    {
+        return $request->validate([
+            'invoice_number' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('invoices', 'invoice_number')->ignore($invoice?->id),
+            ],
+            'customer_name' => ['required', 'string', 'max:160'],
+            'customer_email' => ['nullable', 'email', 'max:160'],
+            'customer_phone' => ['nullable', 'string', 'max:40'],
+            'customer_country' => ['nullable', 'string', 'max:100'],
+            'customer_gst_number' => ['nullable', 'string', 'max:50'],
+            'gst_registered' => ['nullable', 'boolean'],
+            'customer_address' => ['nullable', 'string', 'max:1000'],
+            'invoice_date' => ['required', 'date'],
+            'due_date' => ['nullable', 'date', 'after_or_equal:invoice_date'],
+            'currency' => ['nullable', Rule::in(['INR', 'USD', 'EUR', 'GBP'])],
+            'status' => ['required', Rule::in(Invoice::STATUSES)],
+            'gst_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'discount_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'discount_amount' => ['nullable', 'numeric', 'min:0'],
+            'tds_required' => ['nullable', 'boolean'],
+            'tds_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'advance_received' => ['nullable', 'numeric', 'min:0'],
+            'paid_amount' => ['nullable', 'numeric', 'min:0'],
+            'payment_mode' => ['nullable', Rule::in(InvoicePayment::METHODS)],
+            'show_account_details' => ['nullable', 'boolean'],
+            'account_details' => ['nullable', 'string', 'max:2000'],
+            'notes' => ['nullable', 'string', 'max:2000'],
+            'terms' => ['nullable', 'string', 'max:2000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.description' => ['required', 'string', 'max:255'],
+            'items.*.service_type' => ['nullable', Rule::in(InvoiceItem::SERVICE_TYPES)],
+            'items.*.sac_code' => ['nullable', 'string', 'max:40'],
+            'items.*.quantity' => ['required', 'numeric', 'gt:0'],
+            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+            'items.*.tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'payments' => ['nullable', 'array'],
+            'payments.*.payment_date' => ['nullable', 'date'],
+            'payments.*.payment_method' => ['nullable', Rule::in(InvoicePayment::METHODS)],
+            'payments.*.reference_number' => ['nullable', 'string', 'max:100'],
+            'payments.*.amount' => ['nullable', 'numeric', 'min:0'],
+            'payments.*.notes' => ['nullable', 'string', 'max:255'],
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @return array<string, mixed>
+     */
+    private function computeTotals(Request $request, array $validated): array
+    {
+        $subtotal = 0.0;
+        $itemTaxAmount = 0.0;
+        $normalizedItems = [];
+
+        foreach ($validated['items'] as $item) {
+            $qty = round((float) $item['quantity'], 2);
+            $unitPrice = round((float) $item['unit_price'], 2);
+            $taxRate = round((float) ($item['tax_rate'] ?? 0), 2);
+            $lineSubtotal = round($qty * $unitPrice, 2);
+            $lineTax = round(($lineSubtotal * $taxRate) / 100, 2);
+            $lineTotal = round($lineSubtotal + $lineTax, 2);
+
+            $subtotal += $lineSubtotal;
+            $itemTaxAmount += $lineTax;
+
+            $normalizedItems[] = [
+                'description' => trim((string) $item['description']),
+                'service_type' => $item['service_type'] ?? 'Service',
+                'sac_code' => isset($item['sac_code']) && trim((string) $item['sac_code']) !== '' ? trim((string) $item['sac_code']) : null,
+                'quantity' => $qty,
+                'unit_price' => $unitPrice,
+                'tax_rate' => $taxRate,
+                'tax_amount' => $lineTax,
+                'line_total' => $lineTotal,
+            ];
+        }
+
+        $subtotal = round($subtotal, 2);
+        $discountRate = round(max(0.0, (float) ($validated['discount_rate'] ?? 0)), 2);
+
+        if ($request->has('discount_rate') && $discountRate > 0) {
+            $discountAmount = round(($subtotal * $discountRate) / 100, 2);
+        } else {
+            $discountAmount = round(max(0.0, (float) ($validated['discount_amount'] ?? 0)), 2);
+        }
+
+        $taxableAmount = round(max(0.0, $subtotal - $discountAmount), 2);
+        $gstRegistered = $request->has('gst_registered') ? (bool) $validated['gst_registered'] : true;
+
+        if ($request->has('gst_rate')) {
+            $gstRate = $gstRegistered ? round(max(0.0, (float) ($validated['gst_rate'] ?? 0)), 2) : 0.0;
+            $taxAmount = round(($taxableAmount * $gstRate) / 100, 2);
+        } else {
+            $gstRate = 0.0;
+            $taxAmount = round($itemTaxAmount, 2);
+        }
+
+        $tdsRequired = (bool) ($validated['tds_required'] ?? false);
+        $tdsRate = round(max(0.0, (float) ($validated['tds_rate'] ?? 10)), 2);
+        $tdsAmount = $tdsRequired ? round(($taxableAmount * $tdsRate) / 100, 2) : 0.0;
+
+        $totalAmount = round(max(0.0, $taxableAmount + $taxAmount - $tdsAmount), 2);
+
+        $normalizedPayments = [];
+        $paymentsSum = 0.0;
+        foreach (($validated['payments'] ?? []) as $payment) {
+            $amount = round((float) ($payment['amount'] ?? 0), 2);
+            if ($amount <= 0) {
+                continue;
+            }
+            $paymentsSum += $amount;
+            $normalizedPayments[] = [
+                'payment_date' => $payment['payment_date'] ?: ($validated['invoice_date'] ?? now()->toDateString()),
+                'payment_method' => $payment['payment_method'] ?: 'UPI',
+                'reference_number' => isset($payment['reference_number']) && trim((string) $payment['reference_number']) !== ''
+                    ? trim((string) $payment['reference_number'])
+                    : null,
+                'amount' => $amount,
+                'notes' => isset($payment['notes']) && trim((string) $payment['notes']) !== ''
+                    ? trim((string) $payment['notes'])
+                    : null,
+            ];
+        }
+
+        $advanceReceived = round(max(0.0, (float) ($validated['advance_received'] ?? 0)), 2);
+        $status = $validated['status'];
+
+        if ($status === Invoice::STATUS_PAID) {
+            $paidAmount = $totalAmount;
+        } elseif ($request->has('advance_received') || $request->has('payments') || $request->has('payments_submitted')) {
+            $paidAmount = round(min($totalAmount, $advanceReceived + $paymentsSum), 2);
+        } else {
+            $paidAmount = round(min($totalAmount, max(0.0, (float) ($validated['paid_amount'] ?? 0))), 2);
+        }
+
+        $balanceDue = round(max(0.0, $totalAmount - $paidAmount), 2);
+
+        if ($totalAmount > 0 && $balanceDue <= 0 && $status !== Invoice::STATUS_CANCELLED) {
+            $status = Invoice::STATUS_PAID;
+        }
+
+        return [
+            'items' => $normalizedItems,
+            'payments' => $normalizedPayments,
+            'subtotal' => $subtotal,
+            'gst_rate' => $gstRate,
+            'tax_amount' => $taxAmount,
+            'discount_rate' => $discountRate,
+            'discount_amount' => $discountAmount,
+            'tds_required' => $tdsRequired,
+            'tds_rate' => $tdsRate,
+            'tds_amount' => $tdsAmount,
+            'total_amount' => $totalAmount,
+            'advance_received' => $advanceReceived,
+            'paid_amount' => $paidAmount,
+            'balance_due' => $balanceDue,
+            'status' => $status,
+        ];
+    }
+
+    /**
+     * @return array<int, array<string, string|null>>
+     */
+    private function customerSuggestions(): array
+    {
+        $suggestions = collect();
+
+        if (Schema::hasTable('business_customers')) {
+            BusinessCustomer::query()
+                ->select('name', 'email', 'phone')
+                ->limit(50)
+                ->get()
+                ->each(function (BusinessCustomer $customer) use ($suggestions): void {
+                    $suggestions->push([
+                        'name' => $customer->name,
+                        'email' => $customer->email,
+                        'phone' => $customer->phone,
+                    ]);
+                });
+        }
+
+        if (Schema::hasTable('leads')) {
+            Lead::query()
+                ->select('name', 'email', 'phone')
+                ->latest()
+                ->limit(50)
+                ->get()
+                ->each(function (Lead $lead) use ($suggestions): void {
+                    $suggestions->push([
+                        'name' => $lead->name,
+                        'email' => $lead->email,
+                        'phone' => $lead->phone,
+                    ]);
+                });
+        }
+
+        return $suggestions
+            ->unique(fn (array $c): string => strtolower((string) $c['name']))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function companyDetails(): array
+    {
+        $defaults = [
+            'name' => 'RS ORANGE TECH PRIVATE LIMITED',
+            'email' => 'info@rsorangetech.com',
+            'phone' => '+91 73035 36474',
+            'address' => "B-125, Sector 63,\nNoida, Gautam Buddha Nagar,\nUttar Pradesh - 201301, India.",
+            'gstin' => null,
+            'pan' => null,
+        ];
+
+        if (! Schema::hasTable('site_settings')) {
+            return $defaults;
+        }
+
+        $settings = SiteSetting::query()
+            ->whereIn('key', ['site_name', 'contact_email', 'phone', 'office_address', 'company_gstin', 'company_pan'])
+            ->pluck('value', 'key');
+
+        $rawAddress = $settings['office_address'] ?? $defaults['address'];
+        $cleanAddress = trim((string) preg_replace('/<br\s*\/?>/i', "\n", (string) $rawAddress));
+
+        return [
+            'name' => $settings['site_name'] ?? $defaults['name'],
+            'email' => $settings['contact_email'] ?? $defaults['email'],
+            'phone' => $settings['phone'] ?? $defaults['phone'],
+            'address' => $cleanAddress !== '' ? $cleanAddress : $defaults['address'],
+            'gstin' => $settings['company_gstin'] ?? $defaults['gstin'],
+            'pan' => $settings['company_pan'] ?? $defaults['pan'],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     * @param  array<int, array<string, mixed>>  $payments
+     */
+    private function resolveShowAccountDetails(Request $request, array $validated, array $payments): bool
+    {
+        $paymentMode = $validated['payment_mode'] ?? 'Account Transfer';
+        if (in_array($paymentMode, ['Account Transfer', 'Bank Transfer'], true)) {
+            return true;
+        }
+
+        foreach ($payments as $payment) {
+            if (in_array($payment['payment_method'] ?? '', ['Account Transfer', 'Bank Transfer'], true)) {
+                return true;
+            }
+        }
+
+        return $request->boolean('show_account_details');
+    }
+}

@@ -2,6 +2,7 @@
 
 use Illuminate\Http\Request;
 use App\Http\Controllers\AdminAuthController;
+use App\Http\Controllers\AdminInvoiceController;
 use App\Http\Controllers\AdminResourceController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PublicContentController;
@@ -420,6 +421,18 @@ Route::prefix('admin')->name('admin.')->middleware(EnsureAdminUser::class)->grou
     Route::get('/', fn () => view('admin.dashboard', [
         'resources' => config('admin.resources'),
     ]))->name('dashboard');
+
+    Route::get('/invoices', [AdminInvoiceController::class, 'index'])->name('invoices');
+    Route::get('/invoices/create', [AdminInvoiceController::class, 'create'])->name('invoices.create');
+    Route::post('/invoices', [AdminInvoiceController::class, 'store'])->name('invoices.store');
+    Route::get('/invoices/{invoice}', [AdminInvoiceController::class, 'show'])->name('invoices.show');
+    Route::get('/invoices/{invoice}/download', [AdminInvoiceController::class, 'download'])->name('invoices.download');
+    Route::get('/invoices/{invoice}/edit', [AdminInvoiceController::class, 'edit'])->name('invoices.edit');
+    Route::put('/invoices/{invoice}', [AdminInvoiceController::class, 'update'])->name('invoices.update');
+    Route::patch('/invoices/{invoice}/status', [AdminInvoiceController::class, 'updateStatus'])->name('invoices.status');
+    Route::post('/invoices/{invoice}/payments', [AdminInvoiceController::class, 'addPayment'])->name('invoices.payments.store');
+    Route::delete('/invoices/{invoice}/payments/{payment}', [AdminInvoiceController::class, 'destroyPayment'])->name('invoices.payments.destroy');
+    Route::delete('/invoices/{invoice}', [AdminInvoiceController::class, 'destroy'])->name('invoices.destroy');
 
     foreach (array_keys(config('admin.resources')) as $slug) {
         Route::get('/'.$slug, [AdminResourceController::class, 'index'])->defaults('resource', $slug)->name($slug);
