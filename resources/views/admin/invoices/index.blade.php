@@ -14,7 +14,10 @@
 <section class="panel invoice-panel">
     <div class="invoice-panel-head">
         <h2>Invoices ({{ $invoices->total() }})</h2>
-        <a class="btn-new-invoice" href="{{ route('admin.invoices.create') }}">+ New Invoice</a>
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <a class="btn-new-invoice" style="color:#0f172a;" href="{{ route('admin.invoices.reports') }}">Financial Report</a>
+            <a class="btn-new-invoice" href="{{ route('admin.invoices.create') }}">+ New Invoice</a>
+        </div>
     </div>
 
     <div class="invoice-toolbar">

@@ -381,4 +381,78 @@ class AdminInvoiceTest extends TestCase
             ->assertSee('GHAZIABAD')
             ->assertDontSee('Estimated development duration');
     }
+
+    public function test_admin_can_view_yearly_graphical_financial_reports(): void
+    {
+        $admin = $this->adminUser();
+
+        Invoice::create([
+            'invoice_number' => 'INV-5-2025-01',
+            'customer_name' => 'Alpha Corp',
+            'invoice_date' => '2025-05-10',
+            'currency' => 'INR',
+            'subtotal' => 20000,
+            'tax_amount' => 3600,
+            'total_amount' => 23600,
+            'paid_amount' => 23600,
+            'balance_due' => 0,
+            'status' => Invoice::STATUS_PAID,
+        ]);
+
+        Invoice::create([
+            'invoice_number' => 'INV-5-2026-01',
+            'customer_name' => 'Beta Solutions',
+            'invoice_date' => '2026-03-15',
+            'currency' => 'INR',
+            'subtotal' => 10000,
+            'tax_amount' => 1800,
+            'total_amount' => 11800,
+            'paid_amount' => 5000,
+            'balance_due' => 6800,
+            'status' => Invoice::STATUS_SENT,
+        ]);
+
+        Invoice::create([
+            'invoice_number' => 'INV-5-2026-02',
+            'customer_name' => 'Cancelled Client',
+            'invoice_date' => '2026-04-01',
+            'currency' => 'INR',
+            'subtotal' => 5000,
+            'tax_amount' => 900,
+            'total_amount' => 5900,
+            'paid_amount' => 0,
+            'balance_due' => 5900,
+            'status' => Invoice::STATUS_CANCELLED,
+        ]);
+
+        // Default selects latest year (2026) and excludes CANCELLED from active totals
+        $this->actingAs($admin)
+            ->get(route('admin.invoices.reports'))
+            ->assertOk()
+            ->assertSee('Yearly Financial Overview (2026)')
+            ->assertSee('Yearly Financial Comparison')
+            ->assertSee('Monthly Revenue &amp; Collection Trend (2026)', false)
+            ->assertSee('₹11,800.00')
+            ->assertSee('₹5,000.00')
+            ->assertSee('₹6,800.00')
+            ->assertSee('Beta Solutions')
+            ->assertSee('2025');
+
+        // Filter to 2025
+        $this->actingAs($admin)
+            ->get(route('admin.invoices.reports', ['year' => 2025]))
+            ->assertOk()
+            ->assertSee('Yearly Financial Overview (2025)')
+            ->assertSee('₹23,600.00')
+            ->assertSee('Alpha Corp')
+            ->assertSee('100%');
+
+        // View All Years combined
+        $this->actingAs($admin)
+            ->get(route('admin.invoices.reports', ['year' => 'all']))
+            ->assertOk()
+            ->assertSee('Yearly Financial Overview (All Years)')
+            ->assertSee('₹35,400.00')
+            ->assertSee('₹28,600.00');
+    }
 }

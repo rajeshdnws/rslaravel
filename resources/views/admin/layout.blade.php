@@ -17,7 +17,7 @@
             </a>
             <nav class="admin-nav">
                 <a class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">Dashboard</a>
-                <a class="nav-invoices {{ request()->routeIs('admin.invoices*') ? 'active' : '' }}" href="{{ route('admin.invoices') }}">
+                <a class="nav-invoices {{ request()->routeIs('admin.invoices*') && ! request()->routeIs('admin.invoices.reports') ? 'active' : '' }}" href="{{ route('admin.invoices') }}">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
                         <polyline points="14 2 14 8 20 8"></polyline>
@@ -26,6 +26,14 @@
                         <line x1="10" y1="9" x2="8" y2="9"></line>
                     </svg>
                     <span>Invoices</span>
+                </a>
+                <a class="nav-subitem {{ request()->routeIs('admin.invoices.reports') ? 'active' : '' }}" href="{{ route('admin.invoices.reports') }}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span>Financial Report</span>
                 </a>
                 @foreach (config('admin.resources') as $slug => $item)
                     <a class="{{ request()->routeIs('admin.'.$slug) ? 'active' : '' }}" href="{{ route('admin.'.$slug) }}">{{ $item['title'] }}</a>

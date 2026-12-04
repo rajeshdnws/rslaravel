@@ -61,6 +61,175 @@ class AdminInvoiceController extends Controller
         ]);
     }
 
+    public function reports(Request $request): View
+    {
+        $allInvoices = Invoice::query()
+            ->select([
+                'id',
+                'invoice_number',
+                'customer_name',
+                'invoice_date',
+                'currency',
+                'subtotal',
+                'tax_amount',
+                'discount_amount',
+                'tds_amount',
+                'total_amount',
+                'paid_amount',
+                'balance_due',
+                'status',
+            ])
+            ->orderBy('invoice_date')
+            ->get();
+
+        $currencies = $allInvoices->pluck('currency')->filter()->unique()->values()->all();
+        $selectedCurrency = strtoupper($request->string('currency')->trim()->toString());
+        if ($selectedCurrency === '' || ($selectedCurrency !== 'ALL' && ! in_array($selectedCurrency, $currencies, true))) {
+            $selectedCurrency = 'ALL';
+        }
+
+        $currencyFiltered = $selectedCurrency === 'ALL'
+            ? $allInvoices
+            : $allInvoices->where('currency', $selectedCurrency)->values();
+
+        $availableYears = $currencyFiltered
+            ->map(fn (Invoice $inv): ?int => $inv->invoice_date?->year)
+            ->filter()
+            ->unique()
+            ->sortDesc()
+            ->values()
+            ->all();
+
+        if (empty($availableYears)) {
+            $availableYears = [(int) now()->year];
+        }
+
+        $yearInput = strtolower($request->string('year')->trim()->toString());
+        if ($yearInput === 'all') {
+            $selectedYear = 'all';
+        } elseif ($yearInput !== '' && ctype_digit($yearInput) && in_array((int) $yearInput, $availableYears, true)) {
+            $selectedYear = (int) $yearInput;
+        } else {
+            $selectedYear = $availableYears[0];
+        }
+
+        // Yearly series (non-cancelled invoices grouped by year, chronological order)
+        $activeAll = $currencyFiltered->where('status', '!=', Invoice::STATUS_CANCELLED);
+        $yearlySeries = collect($availableYears)
+            ->sort()
+            ->map(function (int $year) use ($activeAll): array {
+                $rows = $activeAll->filter(fn (Invoice $inv): bool => $inv->invoice_date?->year === $year);
+                $total = round((float) $rows->sum('total_amount'), 2);
+                $paid = round((float) $rows->sum('paid_amount'), 2);
+                $due = round((float) $rows->sum('balance_due'), 2);
+
+                return [
+                    'year' => $year,
+                    'count' => $rows->count(),
+                    'subtotal' => round((float) $rows->sum('subtotal'), 2),
+                    'tax_amount' => round((float) $rows->sum('tax_amount'), 2),
+                    'discount_amount' => round((float) $rows->sum('discount_amount'), 2),
+                    'tds_amount' => round((float) $rows->sum('tds_amount'), 2),
+                    'total_amount' => $total,
+                    'paid_amount' => $paid,
+                    'balance_due' => $due,
+                    'collection_rate' => $total > 0 ? round(($paid / $total) * 100, 1) : 0.0,
+                ];
+            })
+            ->values()
+            ->all();
+
+        // Scope invoices for selected year (or all years)
+        $scopedAll = $selectedYear === 'all'
+            ? $currencyFiltered
+            : $currencyFiltered->filter(fn (Invoice $inv): bool => $inv->invoice_date?->year === $selectedYear)->values();
+
+        $scopedActive = $scopedAll->where('status', '!=', Invoice::STATUS_CANCELLED);
+        $scopedOverdue = $scopedActive->where('status', Invoice::STATUS_OVERDUE);
+
+        $totalBilled = round((float) $scopedActive->sum('total_amount'), 2);
+        $totalPaid = round((float) $scopedActive->sum('paid_amount'), 2);
+
+        $summary = [
+            'invoice_count' => $scopedAll->count(),
+            'active_count' => $scopedActive->count(),
+            'subtotal' => round((float) $scopedActive->sum('subtotal'), 2),
+            'tax_amount' => round((float) $scopedActive->sum('tax_amount'), 2),
+            'discount_amount' => round((float) $scopedActive->sum('discount_amount'), 2),
+            'tds_amount' => round((float) $scopedActive->sum('tds_amount'), 2),
+            'total_amount' => $totalBilled,
+            'paid_amount' => $totalPaid,
+            'balance_due' => round((float) $scopedActive->sum('balance_due'), 2),
+            'overdue_amount' => round((float) $scopedOverdue->sum('balance_due'), 2),
+            'overdue_count' => $scopedOverdue->count(),
+            'collection_rate' => $totalBilled > 0 ? round(($totalPaid / $totalBilled) * 100, 1) : 0.0,
+        ];
+
+        // Monthly Jan-Dec breakdown for selected scope
+        $monthNames = [1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'May', 6 => 'Jun', 7 => 'Jul', 8 => 'Aug', 9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dec'];
+        $monthlySeries = [];
+        foreach ($monthNames as $monthNum => $label) {
+            $rows = $scopedActive->filter(fn (Invoice $inv): bool => $inv->invoice_date?->month === $monthNum);
+            $monthlySeries[] = [
+                'month' => $monthNum,
+                'label' => $label,
+                'count' => $rows->count(),
+                'total_amount' => round((float) $rows->sum('total_amount'), 2),
+                'paid_amount' => round((float) $rows->sum('paid_amount'), 2),
+                'balance_due' => round((float) $rows->sum('balance_due'), 2),
+            ];
+        }
+
+        // Status breakdown
+        $statusBreakdown = collect(Invoice::STATUSES)->map(function (string $status) use ($scopedAll): array {
+            $rows = $scopedAll->where('status', $status);
+
+            return [
+                'status' => $status,
+                'count' => $rows->count(),
+                'total_amount' => round((float) $rows->sum('total_amount'), 2),
+                'balance_due' => round((float) $rows->sum('balance_due'), 2),
+            ];
+        })->all();
+
+        // Top customers in selected scope
+        $topCustomers = $scopedActive
+            ->groupBy(fn (Invoice $inv): string => trim($inv->customer_name) ?: 'Unknown')
+            ->map(function ($rows, string $name): array {
+                return [
+                    'customer_name' => $name,
+                    'count' => $rows->count(),
+                    'total_amount' => round((float) $rows->sum('total_amount'), 2),
+                    'paid_amount' => round((float) $rows->sum('paid_amount'), 2),
+                    'balance_due' => round((float) $rows->sum('balance_due'), 2),
+                ];
+            })
+            ->sortByDesc('total_amount')
+            ->take(8)
+            ->values()
+            ->all();
+
+        $currencySymbol = match ($selectedCurrency) {
+            'USD' => '$',
+            'EUR' => '€',
+            'GBP' => '£',
+            default => '₹',
+        };
+
+        return view('admin.invoices.reports', [
+            'availableYears' => $availableYears,
+            'selectedYear' => $selectedYear,
+            'currencies' => $currencies,
+            'selectedCurrency' => $selectedCurrency,
+            'currencySymbol' => $currencySymbol,
+            'yearlySeries' => $yearlySeries,
+            'monthlySeries' => $monthlySeries,
+            'summary' => $summary,
+            'statusBreakdown' => $statusBreakdown,
+            'topCustomers' => $topCustomers,
+        ]);
+    }
+
     public function create(): View
     {
         $invoice = new Invoice([

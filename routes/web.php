@@ -423,6 +423,7 @@ Route::prefix('admin')->name('admin.')->middleware(EnsureAdminUser::class)->grou
     ]))->name('dashboard');
 
     Route::get('/invoices', [AdminInvoiceController::class, 'index'])->name('invoices');
+    Route::get('/invoices/reports', [AdminInvoiceController::class, 'reports'])->name('invoices.reports');
     Route::get('/invoices/create', [AdminInvoiceController::class, 'create'])->name('invoices.create');
     Route::post('/invoices', [AdminInvoiceController::class, 'store'])->name('invoices.store');
     Route::get('/invoices/{invoice}', [AdminInvoiceController::class, 'show'])->name('invoices.show');
