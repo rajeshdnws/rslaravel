@@ -455,4 +455,30 @@ class AdminInvoiceTest extends TestCase
             ->assertSee('₹35,400.00')
             ->assertSee('₹28,600.00');
     }
+
+    public function test_admin_dashboard_recent_invoices_displays_total_amount(): void
+    {
+        $admin = $this->adminUser();
+
+        Invoice::create([
+            'invoice_number' => 'INV-5-0027',
+            'customer_name' => 'Harsh',
+            'invoice_date' => now()->toDateString(),
+            'currency' => 'INR',
+            'subtotal' => 10000,
+            'tax_amount' => 1800,
+            'total_amount' => 11800,
+            'paid_amount' => 0,
+            'balance_due' => 11800,
+            'status' => Invoice::STATUS_OVERDUE,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Recent Invoices')
+            ->assertSee('INV-5-0027')
+            ->assertSee('<td style="font-weight:700;">INR 11,800.00</td>', false)
+            ->assertDontSee('<td style="font-weight:700;">INR 0.00</td>', false);
+    }
 }

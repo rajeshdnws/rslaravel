@@ -268,7 +268,7 @@
                             <tr>
                                 <td><a class="invoice-number-link" href="{{ route('admin.invoices.show', $inv) }}">{{ $inv->invoice_number }}</a></td>
                                 <td>{{ $inv->customer_name }}</td>
-                                <td style="font-weight:700;">{{ $inv->currency ?? 'INR' }} {{ number_format((float) $inv->grand_total, 2) }}</td>
+                                <td style="font-weight:700;">{{ $inv->currency ?? 'INR' }} {{ number_format((float) $inv->total_amount, 2) }}</td>
                                 <td><x-admin.badge :variant="$inv->status">{{ $inv->status }}</x-admin.badge></td>
                             </tr>
                         @endforeach
