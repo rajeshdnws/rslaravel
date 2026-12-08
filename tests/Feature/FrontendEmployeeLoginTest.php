@@ -5,11 +5,14 @@ namespace Tests\Feature;
 use App\Models\Hr\Department;
 use App\Models\Hr\Designation;
 use App\Models\Hr\Employee;
+use App\Models\Hr\EmployeeDocument;
 use App\Models\Security\Role;
 use App\Models\User;
 use Database\Seeders\ItDepartmentDesignationSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class FrontendEmployeeLoginTest extends TestCase
@@ -195,19 +198,37 @@ class FrontendEmployeeLoginTest extends TestCase
                 ->assertDontSee('/admin/');
         }
 
-        // Employment & Organization is read-only on own profile edit and forged employment fields are ignored
+        // Employment & Organization is read-only on own profile edit and forged employment/salary fields are ignored
         $this->get('/portal/profile/edit')
             ->assertOk()
-            ->assertSee('Read-only on own profile (Managed by HR)');
+            ->assertSee('Read-only on own profile (Managed by HR)')
+            ->assertSee('Bank Account, PAN &amp; Aadhaar Details', false)
+            ->assertDontSee('name="salary_monthly"', false);
 
         $otherDept = Department::where('code', 'EXEC')->firstOrFail();
         $ceoDesig = Designation::where('code', 'CEO')->firstOrFail();
+
+        // Invalid Aadhaar, PAN, Bank Account Number & IFSC fail standard validation
+        $this->put('/portal/profile', [
+            'first_name' => 'Kavya',
+            'last_name' => 'Nair',
+            'aadhaar_number' => '123456789012',
+            'pan_number' => 'BADPAN123',
+            'bank_account_number' => 'ACC12345',
+            'bank_ifsc' => 'BADIFSC',
+        ])->assertSessionHasErrors(['aadhaar_number', 'pan_number', 'bank_account_number', 'bank_ifsc']);
 
         $this->put('/portal/profile', [
             'first_name' => 'Kavya',
             'last_name' => 'Nair',
             'phone' => '+91 98111 22334',
             'address' => 'Sector 63, Noida',
+            'pan_number' => 'abcde1234f',
+            'aadhaar_number' => '2345 6789 0123',
+            'bank_name' => 'Kotak Mahindra Bank',
+            'bank_account_holder' => 'Kavya Nair',
+            'bank_account_number' => '8800 1122 3344',
+            'bank_ifsc' => 'kkbk0005295',
             'department_id' => $otherDept->id,
             'designation_id' => $ceoDesig->id,
             'employment_type' => 'contract',
@@ -217,9 +238,59 @@ class FrontendEmployeeLoginTest extends TestCase
 
         $emp = Employee::where('employee_code', 'EMP-DEF-501')->firstOrFail();
         $this->assertSame('+91 98111 22334', $emp->phone);
+        $this->assertSame('ABCDE1234F', $emp->pan_number);
+        $this->assertSame('234567890123', $emp->aadhaar_number);
+        $this->assertSame('Kotak Mahindra Bank', $emp->bank_name);
+        $this->assertSame('880011223344', $emp->bank_account_number);
+        $this->assertSame('KKBK0005295', $emp->bank_ifsc);
         $this->assertSame($dept->id, $emp->department_id);
         $this->assertSame($desig->id, $emp->designation_id);
         $this->assertSame('full_time', $emp->employment_type);
         $this->assertSame('active', $emp->employment_status);
+        $this->assertNull($emp->salary_monthly);
+
+        // Employee can see submitted Bank, PAN & Aadhaar on /portal/profile?tab=personal (without salary)
+        $this->get('/portal/profile?tab=personal')
+            ->assertOk()
+            ->assertSee('ABCDE1234F')
+            ->assertSee('234567890123')
+            ->assertSee('Kotak Mahindra Bank')
+            ->assertDontSee('Monthly Salary / CTC');
+
+        // Employee can upload Aadhaar, PAN card & Bank proof documents on /portal/profile?tab=documents
+        Storage::fake('local');
+        $this->get('/portal/profile?tab=documents')
+            ->assertOk()
+            ->assertSee('Upload Document');
+
+        $this->post('/portal/profile/documents', [
+            'title' => 'My Aadhaar Card',
+            'document_type' => 'aadhaar_card',
+            'document' => UploadedFile::fake()->create('aadhaar-card.pdf', 120, 'application/pdf'),
+        ])->assertRedirect('/portal/profile?tab=documents');
+
+        $this->post('/portal/profile/documents', [
+            'title' => 'My PAN Card',
+            'document_type' => 'pan_card',
+            'document' => UploadedFile::fake()->create('pan-card.pdf', 120, 'application/pdf'),
+        ])->assertRedirect('/portal/profile?tab=documents');
+
+        $this->post('/portal/profile/documents', [
+            'title' => 'My Bank Cheque',
+            'document_type' => 'bank_proof',
+            'document' => UploadedFile::fake()->image('cheque.jpg', 400, 250),
+        ])->assertRedirect('/portal/profile?tab=documents');
+
+        $aadhaarDoc = EmployeeDocument::where('employee_id', $emp->id)->where('document_type', 'aadhaar_card')->firstOrFail();
+        $panDoc = EmployeeDocument::where('employee_id', $emp->id)->where('document_type', 'pan_card')->firstOrFail();
+        $bankDoc = EmployeeDocument::where('employee_id', $emp->id)->where('document_type', 'bank_proof')->firstOrFail();
+
+        $this->get(route('employee.documents.download', $aadhaarDoc))->assertOk();
+        $this->get(route('employee.documents.download', $panDoc))->assertOk();
+        $this->get(route('employee.documents.download', $bankDoc))->assertOk();
+
+        $this->delete(route('employee.documents.destroy', $panDoc))
+            ->assertRedirect('/portal/profile?tab=documents');
+        $this->assertDatabaseMissing('employee_documents', ['id' => $panDoc->id]);
     }
 }

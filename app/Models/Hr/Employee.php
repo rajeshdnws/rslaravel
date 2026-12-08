@@ -47,6 +47,7 @@ class Employee extends Model
         'bank_account_number',
         'bank_ifsc',
         'pan_number',
+        'aadhaar_number',
         'uan_number',
     ];
 
@@ -75,6 +76,7 @@ class Employee extends Model
         'bank_account_number',
         'bank_ifsc',
         'pan_number',
+        'aadhaar_number',
         'uan_number',
         'notes',
         'created_by',

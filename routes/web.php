@@ -738,6 +738,7 @@ Route::prefix('portal')->name('employee.')->middleware(EnsureAdminUser::class)->
     Route::get('/profile', [EmployeePortalController::class, 'profile'])->name('profile');
     Route::get('/profile/edit', [EmployeePortalController::class, 'editProfile'])->name('profile.edit');
     Route::put('/profile', [EmployeePortalController::class, 'updateProfile'])->name('profile.update');
+    Route::post('/profile/documents', [EmployeePortalController::class, 'uploadDocument'])->name('documents.store');
     Route::get('/profile/photo', [EmployeePortalController::class, 'photo'])->name('profile.photo');
     Route::get('/attendance', [AttendanceController::class, 'myAttendance'])->name('attendance');
     Route::post('/attendance/check-in', [EmployeePortalController::class, 'checkIn'])->name('attendance.check-in');
@@ -749,6 +750,7 @@ Route::prefix('portal')->name('employee.')->middleware(EnsureAdminUser::class)->
     Route::get('/payslips', [PayrollController::class, 'myPayslips'])->name('payslips');
     Route::get('/payslips/{item}/download', [EmployeePortalController::class, 'downloadPayslip'])->name('payslips.download');
     Route::get('/documents/{document}/download', [EmployeePortalController::class, 'downloadDocument'])->name('documents.download');
+    Route::delete('/documents/{document}', [EmployeePortalController::class, 'destroyDocument'])->name('documents.destroy');
     Route::get('/announcements', [AnnouncementController::class, 'index'])
         ->middleware('permission:announcements.view,announcements.manage')
         ->name('announcements');

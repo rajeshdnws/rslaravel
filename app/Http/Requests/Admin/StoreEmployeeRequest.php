@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Hr\Employee;
 use App\Models\User;
+use App\Support\EmployeeKycRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -21,6 +22,15 @@ class StoreEmployeeRequest extends FormRequest
      */
     public function rules(): array
     {
+        $financialKyc = ($this->user()?->can('editFinancial', Employee::class) ?? false)
+            ? EmployeeKycRules::rules()
+            : [
+                'bank_account_number' => ['nullable', 'string', 'max:60'],
+                'bank_ifsc' => ['nullable', 'string', 'max:30'],
+                'pan_number' => ['nullable', 'string', 'max:30'],
+                'aadhaar_number' => ['nullable', 'string', 'max:20'],
+            ];
+
         return [
             'employee_code' => ['required', 'string', 'max:30', Rule::unique('employees', 'employee_code')],
             'user_id' => ['nullable', 'integer', 'exists:users,id', Rule::unique('employees', 'user_id')],
@@ -47,12 +57,28 @@ class StoreEmployeeRequest extends FormRequest
             'salary_monthly' => ['nullable', 'numeric', 'min:0'],
             'bank_name' => ['nullable', 'string', 'max:120'],
             'bank_account_holder' => ['nullable', 'string', 'max:160'],
-            'bank_account_number' => ['nullable', 'string', 'max:60'],
-            'bank_ifsc' => ['nullable', 'string', 'max:30'],
-            'pan_number' => ['nullable', 'string', 'max:30'],
+            'bank_account_number' => $financialKyc['bank_account_number'],
+            'bank_ifsc' => $financialKyc['bank_ifsc'],
+            'pan_number' => $financialKyc['pan_number'],
+            'aadhaar_number' => $financialKyc['aadhaar_number'],
             'uan_number' => ['nullable', 'string', 'max:30'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return EmployeeKycRules::messages();
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->user()?->can('editFinancial', Employee::class)) {
+            EmployeeKycRules::normalizeRequest($this);
+        }
     }
 
     protected function validateEmployeeExtras(Validator $validator): void

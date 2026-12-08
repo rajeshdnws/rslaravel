@@ -20,6 +20,7 @@ use App\Services\Hr\AttendanceService;
 use App\Services\Hr\LeaveService;
 use App\Services\Payroll\SimplePdfPayslipGenerator;
 use App\Services\Security\AuditLogger;
+use App\Support\EmployeeKycRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -312,8 +313,10 @@ class EmployeePortalController extends Controller
 
         Gate::authorize('updateOwnProfile', $employee);
 
-        // Strictly restrict self-service update to personal & emergency contact fields only;
-        // Employment & Organization fields cannot be modified by an employee on their own profile.
+        // Strictly restrict self-service update to personal, emergency contact, bank, PAN & Aadhaar fields;
+        // Salary (salary_monthly) and Employment & Organization fields cannot be modified here.
+        EmployeeKycRules::normalizeRequest($request);
+
         $validated = $request->validate([
             'first_name' => ['required', 'string', 'max:80'],
             'last_name' => ['required', 'string', 'max:80'],
@@ -324,7 +327,20 @@ class EmployeePortalController extends Controller
             'emergency_contact_name' => ['nullable', 'string', 'max:120'],
             'emergency_contact_phone' => ['nullable', 'string', 'max:40'],
             'emergency_contact_relation' => ['nullable', 'string', 'max:60'],
-        ]);
+            'bank_name' => ['nullable', 'string', 'max:120'],
+            'bank_account_holder' => ['nullable', 'string', 'max:160'],
+            'bank_account_number' => EmployeeKycRules::rules()['bank_account_number'],
+            'bank_ifsc' => EmployeeKycRules::rules()['bank_ifsc'],
+            'pan_number' => EmployeeKycRules::rules()['pan_number'],
+            'aadhaar_number' => EmployeeKycRules::rules()['aadhaar_number'],
+        ], EmployeeKycRules::messages());
+
+        if (! empty($validated['bank_ifsc'])) {
+            $validated['bank_ifsc'] = strtoupper(trim($validated['bank_ifsc']));
+        }
+        if (! empty($validated['pan_number'])) {
+            $validated['pan_number'] = strtoupper(trim($validated['pan_number']));
+        }
 
         if ($request->hasFile('profile_photo')) {
             if ($employee->profile_photo_path) {
@@ -339,12 +355,88 @@ class EmployeePortalController extends Controller
         AuditLogger::log(
             action: 'self_profile_updated',
             auditable: $employee,
-            summary: "Employee {$employee->employee_code} updated personal profile details via portal"
+            summary: "Employee {$employee->employee_code} updated personal, bank, or PAN details via portal"
         );
 
         return redirect()
             ->route('employee.profile')
-            ->with('status', 'Your personal details have been updated.');
+            ->with('status', 'Your profile, bank account, and PAN details have been updated.');
+    }
+
+    public function uploadDocument(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        $employee = $user->employee;
+        abort_unless($employee !== null, 403, 'Linked employee profile required.');
+
+        Gate::authorize('uploadOwnDocument', $employee);
+
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:160'],
+            'document_type' => ['required', Rule::in(array_keys(EmployeeDocument::DOCUMENT_TYPES))],
+            'document' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,webp,doc,docx', 'max:5120'],
+            'issue_date' => ['nullable', 'date'],
+            'expiry_date' => ['nullable', 'date', 'after_or_equal:issue_date'],
+            'notes' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $file = $request->file('document');
+        $path = $file->store('employee-documents/'.$employee->id, 'local');
+
+        $document = $employee->documents()->create([
+            'title' => $validated['title'],
+            'document_type' => $validated['document_type'],
+            'file_path' => $path,
+            'original_filename' => $file->getClientOriginalName(),
+            'mime_type' => $file->getClientMimeType(),
+            'file_size' => $file->getSize() ?: 0,
+            'issue_date' => $validated['issue_date'] ?? null,
+            'expiry_date' => $validated['expiry_date'] ?? null,
+            'is_verified' => false,
+            'notes' => $validated['notes'] ?? null,
+            'uploaded_by' => $user->id,
+        ]);
+
+        AuditLogger::log(
+            action: 'self_document_uploaded',
+            auditable: $employee,
+            summary: "Employee {$employee->employee_code} uploaded '{$document->title}' ({$document->typeLabel()}) via portal",
+            newValues: ['document_id' => $document->id, 'document_type' => $document->document_type]
+        );
+
+        return redirect()
+            ->route('employee.profile', ['tab' => 'documents'])
+            ->with('status', "Document '{$document->title}' uploaded for HR verification.");
+    }
+
+    public function destroyDocument(Request $request, EmployeeDocument $document): RedirectResponse
+    {
+        $user = $request->user();
+        $employee = $user->employee;
+        abort_unless($employee && $document->employee_id === $employee->id, 403, 'Unauthorized document access.');
+
+        Gate::authorize('uploadOwnDocument', $employee);
+
+        if ($document->is_verified) {
+            return back()->with('alert', 'Verified documents cannot be deleted. Contact HR for updates.');
+        }
+
+        if ($document->file_path && Storage::disk('local')->exists($document->file_path)) {
+            Storage::disk('local')->delete($document->file_path);
+        }
+
+        $title = $document->title;
+        $document->delete();
+
+        AuditLogger::log(
+            action: 'self_document_deleted',
+            auditable: $employee,
+            summary: "Employee {$employee->employee_code} removed unverified document '{$title}' via portal"
+        );
+
+        return redirect()
+            ->route('employee.profile', ['tab' => 'documents'])
+            ->with('status', "Document '{$title}' deleted.");
     }
 
     public function downloadDocument(Request $request, EmployeeDocument $document): StreamedResponse

@@ -9,7 +9,7 @@
 
 @section('content')
 <p class="invoice-subtitle">
-    {{ $employmentEditable ? 'Manage employee identity, employment hierarchy, emergency contacts, and user account access' : 'Update your personal contact details and emergency contact information' }}
+    {{ $employmentEditable ? 'Manage employee identity, employment hierarchy, emergency contacts, and user account access' : 'Update your personal details, emergency contact, bank account, and PAN information' }}
 </p>
 
 <section class="panel invoice-panel">
@@ -252,7 +252,7 @@
             </div>
         @endif
 
-        {{-- Bank & Salary (Strict Separate Permission) --}}
+        {{-- Bank & Salary (Strict Separate Permission vs Portal KYC Self-Service) --}}
         @if ($canEditFinancial)
             <div class="invoice-section-card" style="border-left:3px solid #f97316;">
                 <h3 class="invoice-section-title">Bank &amp; Salary Details (Restricted)</h3>
@@ -277,26 +277,89 @@
 
                     <label>
                         Bank Account Number
-                        <input type="text" name="bank_account_number" value="{{ old('bank_account_number', $employee->bank_account_number) }}">
+                        <input type="text" name="bank_account_number" value="{{ old('bank_account_number', $employee->bank_account_number) }}" placeholder="9-18 digit account number" maxlength="22">
                         @error('bank_account_number') <span class="field-error">{{ $message }}</span> @enderror
                     </label>
 
                     <label>
                         IFSC Code
-                        <input type="text" name="bank_ifsc" value="{{ old('bank_ifsc', $employee->bank_ifsc) }}">
+                        <input type="text" name="bank_ifsc" value="{{ old('bank_ifsc', $employee->bank_ifsc) }}" placeholder="e.g. KKBK0005295" maxlength="11" style="text-transform:uppercase;">
                         @error('bank_ifsc') <span class="field-error">{{ $message }}</span> @enderror
                     </label>
 
                     <label>
                         PAN Number
-                        <input type="text" name="pan_number" value="{{ old('pan_number', $employee->pan_number) }}">
+                        <input type="text" name="pan_number" value="{{ old('pan_number', $employee->pan_number) }}" placeholder="e.g. ABCDE1234F" maxlength="10" style="text-transform:uppercase;">
                         @error('pan_number') <span class="field-error">{{ $message }}</span> @enderror
+                    </label>
+
+                    <label>
+                        Aadhaar Number
+                        <input type="text" name="aadhaar_number" value="{{ old('aadhaar_number', $employee->aadhaar_number) }}" placeholder="12-digit Aadhaar (starts 2-9)" maxlength="16">
+                        @error('aadhaar_number') <span class="field-error">{{ $message }}</span> @enderror
                     </label>
 
                     <label>
                         UAN Number
                         <input type="text" name="uan_number" value="{{ old('uan_number', $employee->uan_number) }}">
                         @error('uan_number') <span class="field-error">{{ $message }}</span> @enderror
+                    </label>
+                </div>
+            </div>
+        @elseif ($employee->exists && auth()->user()->can('viewFinancial', $employee))
+            <div class="invoice-section-card" style="background:#F8FAFC; border-left:3px solid #94A3B8; opacity:0.9;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                    <h3 class="invoice-section-title" style="margin:0;">Bank &amp; Salary Details</h3>
+                    <span class="status-pill status-pill--draft">Read-only on own profile</span>
+                </div>
+                <div class="invoice-form-grid">
+                    <label>
+                        Monthly Salary / CTC (₹)
+                        <input type="text" value="{{ $employee->salary_monthly !== null ? number_format((float) $employee->salary_monthly, 2) : '-' }}" disabled>
+                    </label>
+                </div>
+            </div>
+        @elseif ($isPortalRoute)
+            <div class="invoice-section-card" style="border-left:3px solid #f97316;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                    <h3 class="invoice-section-title" style="margin:0;">Bank Account, PAN &amp; Aadhaar Details</h3>
+                    <a class="admin-button secondary btn-sm" href="{{ route('employee.profile', ['tab' => 'documents']) }}">Upload Aadhaar / PAN / Bank Proof</a>
+                </div>
+                <div class="invoice-form-grid">
+                    <label>
+                        PAN Number
+                        <input type="text" name="pan_number" value="{{ old('pan_number', $employee->pan_number) }}" placeholder="e.g. ABCDE1234F" maxlength="10" style="text-transform:uppercase;">
+                        @error('pan_number') <span class="field-error">{{ $message }}</span> @enderror
+                    </label>
+
+                    <label>
+                        Aadhaar Number
+                        <input type="text" name="aadhaar_number" value="{{ old('aadhaar_number', $employee->aadhaar_number) }}" placeholder="12-digit Aadhaar (starts 2-9)" maxlength="16">
+                        @error('aadhaar_number') <span class="field-error">{{ $message }}</span> @enderror
+                    </label>
+
+                    <label>
+                        Bank Name
+                        <input type="text" name="bank_name" value="{{ old('bank_name', $employee->bank_name) }}" placeholder="e.g. HDFC Bank">
+                        @error('bank_name') <span class="field-error">{{ $message }}</span> @enderror
+                    </label>
+
+                    <label>
+                        Account Holder Name
+                        <input type="text" name="bank_account_holder" value="{{ old('bank_account_holder', $employee->bank_account_holder) }}" placeholder="Name as per bank passbook">
+                        @error('bank_account_holder') <span class="field-error">{{ $message }}</span> @enderror
+                    </label>
+
+                    <label>
+                        Bank Account Number
+                        <input type="text" name="bank_account_number" value="{{ old('bank_account_number', $employee->bank_account_number) }}" placeholder="9-18 digit account number" maxlength="22">
+                        @error('bank_account_number') <span class="field-error">{{ $message }}</span> @enderror
+                    </label>
+
+                    <label>
+                        IFSC Code
+                        <input type="text" name="bank_ifsc" value="{{ old('bank_ifsc', $employee->bank_ifsc) }}" placeholder="e.g. HDFC0001234" maxlength="11" style="text-transform:uppercase;">
+                        @error('bank_ifsc') <span class="field-error">{{ $message }}</span> @enderror
                     </label>
                 </div>
             </div>
@@ -314,7 +377,7 @@
         @endif
 
         <div class="form-actions">
-            <button type="submit" class="admin-button">{{ $isPortalRoute ? 'Save Personal Details' : ($employee->exists ? 'Update Employee' : 'Create Employee') }}</button>
+            <button type="submit" class="admin-button">{{ $isPortalRoute ? 'Save Profile Details' : ($employee->exists ? 'Update Employee' : 'Create Employee') }}</button>
             <a class="admin-button secondary" href="{{ $isPortalRoute ? route('employee.profile') : ($employee->exists ? route('admin.employees.show', $employee) : route('admin.employees')) }}">Cancel</a>
         </div>
     </form>

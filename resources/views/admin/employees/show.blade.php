@@ -164,7 +164,26 @@
                     <div class="erp-kv-row"><span>Account Number</span><strong>{{ $employee->bank_account_number ?: '-' }}</strong></div>
                     <div class="erp-kv-row"><span>IFSC Code</span><strong>{{ $employee->bank_ifsc ?: '-' }}</strong></div>
                     <div class="erp-kv-row"><span>PAN Number</span><strong>{{ $employee->pan_number ?: '-' }}</strong></div>
+                    <div class="erp-kv-row"><span>Aadhaar Number</span><strong>{{ $employee->aadhaar_number ?: '-' }}</strong></div>
                     <div class="erp-kv-row"><span>UAN Number</span><strong>{{ $employee->uan_number ?: '-' }}</strong></div>
+                </div>
+            </div>
+        @elseif ($isPortalRoute && auth()->user()->can('updateOwnProfile', $employee))
+            <div class="invoice-info-card" style="border-left:3px solid #f97316;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                    <h3 style="margin:0;">Bank Account, PAN &amp; Aadhaar Details</h3>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <a class="admin-button secondary btn-sm" href="{{ route('employee.profile.edit') }}">Edit Bank / KYC</a>
+                        <a class="admin-button secondary btn-sm" href="{{ route('employee.profile', ['tab' => 'documents']) }}">Upload Aadhaar / PAN / Bank Proof</a>
+                    </div>
+                </div>
+                <div class="erp-kv-list">
+                    <div class="erp-kv-row"><span>Bank Name</span><strong>{{ $employee->bank_name ?: '-' }}</strong></div>
+                    <div class="erp-kv-row"><span>Account Holder</span><strong>{{ $employee->bank_account_holder ?: '-' }}</strong></div>
+                    <div class="erp-kv-row"><span>Account Number</span><strong>{{ $employee->bank_account_number ?: '-' }}</strong></div>
+                    <div class="erp-kv-row"><span>IFSC Code</span><strong>{{ $employee->bank_ifsc ?: '-' }}</strong></div>
+                    <div class="erp-kv-row"><span>PAN Number</span><strong>{{ $employee->pan_number ?: '-' }}</strong></div>
+                    <div class="erp-kv-row"><span>Aadhaar Number</span><strong>{{ $employee->aadhaar_number ?: '-' }}</strong></div>
                 </div>
             </div>
         @endif
@@ -239,10 +258,10 @@
 
     {{-- TAB 4: DOCUMENTS --}}
     @elseif ($activeTab === 'documents')
-        @if ($canManageDocuments)
+        @if ($canManageDocuments || ($isPortalRoute && auth()->user()->can('uploadOwnDocument', $employee)))
             <div class="invoice-section-card" style="margin-bottom:20px;">
-                <h3 class="invoice-section-title">Upload Document</h3>
-                <form method="POST" action="{{ route('admin.employees.documents.store', $employee) }}" enctype="multipart/form-data" class="invoice-form-grid">
+                <h3 class="invoice-section-title">Upload Document (Aadhaar Card, PAN Card, Bank Proof &amp; Certificates)</h3>
+                <form method="POST" action="{{ $isPortalRoute ? route('employee.documents.store') : route('admin.employees.documents.store', $employee) }}" enctype="multipart/form-data" class="invoice-form-grid">
                     @csrf
                     <label>
                         Document Title
@@ -322,6 +341,12 @@
                                             </button>
                                         </form>
                                         <form method="POST" action="{{ route('admin.employees.documents.destroy', [$employee, $doc]) }}" data-confirm="Delete document {{ $doc->title }}?" data-confirm-title="Delete Document">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="quick-status-btn quick-status-btn--due">Delete</button>
+                                        </form>
+                                    @elseif ($isPortalRoute && ! $doc->is_verified && auth()->user()->can('uploadOwnDocument', $employee))
+                                        <form method="POST" action="{{ route('employee.documents.destroy', $doc) }}" data-confirm="Delete document {{ $doc->title }}?" data-confirm-title="Delete Document">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="quick-status-btn quick-status-btn--due">Delete</button>

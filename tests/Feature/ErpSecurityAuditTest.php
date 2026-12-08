@@ -323,6 +323,41 @@ class ErpSecurityAuditTest extends TestCase
         $this->assertSame($this->desig->id, $hrSelfEmp->designation_id);
         $this->assertSame('full_time', $hrSelfEmp->employment_type);
         $this->assertSame('active', $hrSelfEmp->employment_status);
+
+        // Even a Finance Manager with employees.edit + employees.edit_financial cannot edit own Monthly Salary / CTC
+        $finRole = Role::with('permissions')->where('slug', 'finance-manager')->firstOrFail();
+        $finRole->permissions()->syncWithoutDetaching(
+            \App\Models\Security\Permission::whereIn('slug', ['employees.edit', 'employees.edit_financial'])->pluck('id')->all()
+        );
+        $finUser = $this->makeUser('fin.self@rsorangetech.test', $finRole, 'staff');
+        $finSelfEmp = Employee::create([
+            'employee_code' => 'RS-FIN-SELF-1',
+            'user_id' => $finUser->id,
+            'first_name' => 'Vikram',
+            'last_name' => 'Fin',
+            'email' => $finUser->email,
+            'joining_date' => '2026-01-10',
+            'department_id' => $this->dept->id,
+            'designation_id' => $this->desig->id,
+            'employment_type' => 'full_time',
+            'employment_status' => 'active',
+            'salary_monthly' => 75000,
+        ]);
+
+        $this->actingAs($finUser)
+            ->get(route('admin.employees.edit', $finSelfEmp))
+            ->assertOk()
+            ->assertDontSee('name="salary_monthly"', false);
+
+        $this->actingAs($finUser)
+            ->put(route('admin.employees.update', $finSelfEmp), [
+                'first_name' => 'Vikram',
+                'last_name' => 'Fin',
+                'salary_monthly' => 250000,
+            ])
+            ->assertRedirect(route('admin.employees.show', $finSelfEmp));
+
+        $this->assertSame('75000.00', (string) $finSelfEmp->fresh()->salary_monthly);
     }
 
     private function makeUser(string $email, Role $role, string $legacyRole): User

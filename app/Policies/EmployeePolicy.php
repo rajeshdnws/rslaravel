@@ -60,7 +60,15 @@ class EmployeePolicy
 
     public function editFinancial(User $user, ?Employee $employee = null): bool
     {
-        return $user->hasPermission('employees.edit_financial');
+        if (! $user->hasPermission('employees.edit_financial')) {
+            return false;
+        }
+
+        if ($employee !== null && $employee->exists && $employee->user_id === $user->id && ! $user->isSuperAdmin()) {
+            return false;
+        }
+
+        return true;
     }
 
     public function manageDocuments(User $user, Employee $employee): bool
@@ -68,17 +76,22 @@ class EmployeePolicy
         return $user->hasPermission('employees.manage_documents');
     }
 
+    public function uploadOwnDocument(User $user, Employee $employee): bool
+    {
+        return $employee->user_id === $user->id && $user->hasPermission('employees.view_own');
+    }
+
     public function viewDocument(User $user, Employee $employee, ?EmployeeDocument $document = null): bool
     {
+        if ($user->hasPermission('employees.view_own') && $employee->user_id === $user->id) {
+            return true;
+        }
+
         if ($document && $document->document_type === 'bank_proof' && ! $user->hasPermission('employees.view_financial')) {
             return false;
         }
 
-        if ($user->hasPermission('employees.view') || $user->hasPermission('employees.manage_documents')) {
-            return true;
-        }
-
-        return $user->hasPermission('employees.view_own') && $employee->user_id === $user->id;
+        return $user->hasPermission('employees.view') || $user->hasPermission('employees.manage_documents');
     }
 
     public function linkUser(User $user, Employee $employee): bool
