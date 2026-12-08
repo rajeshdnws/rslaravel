@@ -106,6 +106,11 @@ class Invoice extends Model
         return $this->hasMany(InvoicePayment::class)->orderBy('payment_date')->orderBy('id');
     }
 
+    public function refunds(): HasMany
+    {
+        return $this->hasMany(InvoiceRefund::class)->orderByDesc('refund_date')->orderByDesc('id');
+    }
+
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

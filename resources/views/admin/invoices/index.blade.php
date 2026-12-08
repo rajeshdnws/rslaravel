@@ -54,12 +54,12 @@
         <table class="invoice-table">
             <thead>
                 <tr>
-                    <th>INVOICE #</th>
-                    <th>CUSTOMER</th>
-                    <th>DATE</th>
-                    <th>DUE DATE</th>
-                    <th>BALANCE DUE</th>
-                    <th>STATUS</th>
+                    <th data-sort-col="0">INVOICE #</th>
+                    <th data-sort-col="1">CUSTOMER</th>
+                    <th data-sort-col="2">DATE</th>
+                    <th data-sort-col="3">DUE DATE</th>
+                    <th data-sort-col="4">BALANCE DUE</th>
+                    <th data-sort-col="5">STATUS</th>
                     <th>ACTIONS</th>
                 </tr>
             </thead>
@@ -111,7 +111,7 @@
                                     </a>
                                 @endif
 
-                                <form method="POST" action="{{ route('admin.invoices.destroy', $invoice) }}" onsubmit="return confirm('Delete invoice {{ $invoice->invoice_number }}?')">
+                                <form method="POST" action="{{ route('admin.invoices.destroy', $invoice) }}" data-confirm="Delete invoice {{ $invoice->invoice_number }}? This action cannot be undone." data-confirm-title="Delete Invoice">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="icon-action icon-action--delete" title="Delete Invoice" aria-label="Delete Invoice">
@@ -137,7 +137,7 @@
                                         <button type="submit" class="quick-status-btn quick-status-btn--due">Due</button>
                                     </form>
 
-                                    <form method="POST" action="{{ route('admin.invoices.status', $invoice) }}" onsubmit="return confirm('Cancel invoice {{ $invoice->invoice_number }}?')">
+                                    <form method="POST" action="{{ route('admin.invoices.status', $invoice) }}" data-confirm="Cancel invoice {{ $invoice->invoice_number }}?" data-confirm-title="Cancel Invoice">
                                         @csrf
                                         @method('PATCH')
                                         <input type="hidden" name="status" value="CANCELLED">
@@ -149,9 +149,12 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" style="text-align: center; padding: 32px; color: #64748b;">
-                            No invoices found{{ $activeStatus !== 'ALL' ? ' for status '.$activeStatus : '' }}.
-                            <a href="{{ route('admin.invoices.create') }}" style="color: #3b66f5; font-weight: 700; margin-left: 6px;">Create your first invoice</a>
+                        <td colspan="7" style="padding: 0; border: 0;">
+                            <x-admin.empty-state icon="file-text" :title="'No invoices found' . ($activeStatus !== 'ALL' ? ' for status ' . $activeStatus : '')" description="Create an invoice or clear the active filter to view matching invoices.">
+                                <x-slot:action>
+                                    <a class="admin-button btn-sm" href="{{ route('admin.invoices.create') }}">+ New Invoice</a>
+                                </x-slot:action>
+                            </x-admin.empty-state>
                         </td>
                     </tr>
                 @endforelse
@@ -159,24 +162,6 @@
         </table>
     </div>
 
-    @if ($invoices->hasPages())
-        <nav class="pagination" aria-label="Invoices pagination">
-            @if ($invoices->onFirstPage())
-                <span class="page-link disabled">Previous</span>
-            @else
-                <a class="page-link" href="{{ $invoices->previousPageUrl() }}">Previous</a>
-            @endif
-
-            <span class="page-status">
-                Page {{ $invoices->currentPage() }} of {{ $invoices->lastPage() }}
-            </span>
-
-            @if ($invoices->hasMorePages())
-                <a class="page-link" href="{{ $invoices->nextPageUrl() }}">Next</a>
-            @else
-                <span class="page-link disabled">Next</span>
-            @endif
-        </nav>
-    @endif
+    <x-admin.pagination :paginator="$invoices" />
 </section>
 @endsection

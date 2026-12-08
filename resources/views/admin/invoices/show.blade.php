@@ -68,7 +68,7 @@
                 </form>
             @endif
 
-            <form method="POST" action="{{ route('admin.invoices.status', $invoice) }}" style="margin:0;" onsubmit="return confirm('Cancel invoice {{ $invoice->invoice_number }}?')">
+            <form method="POST" action="{{ route('admin.invoices.status', $invoice) }}" style="margin:0;" data-confirm="Cancel invoice {{ $invoice->invoice_number }}?" data-confirm-title="Cancel Invoice">
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="status" value="CANCELLED">
@@ -211,7 +211,7 @@
                                 <td><strong>{{ $invoice->currencySymbol() }}{{ number_format((float) $payment->amount, 2, '.', '') }}</strong></td>
                                 <td>{{ $payment->notes ?: '-' }}</td>
                                 <td>
-                                    <form method="POST" action="{{ route('admin.invoices.payments.destroy', [$invoice, $payment]) }}" onsubmit="return confirm('Remove this payment?')">
+                                    <form method="POST" action="{{ route('admin.invoices.payments.destroy', [$invoice, $payment]) }}" data-confirm="Remove this payment?" data-confirm-title="Remove Payment">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="quick-status-btn quick-status-btn--due">Remove</button>
@@ -242,6 +242,60 @@
             </form>
         @endif
     </div>
+
+    {{-- Accounting Integration & Refunds Section --}}
+    @if ((float) $invoice->paid_amount > 0 || $invoice->refunds->isNotEmpty() || $glEntries->isNotEmpty())
+        <div class="invoice-section-card" style="margin-top:20px;">
+            <h3 class="invoice-section-title">Accounting Ledger Trace &amp; Refunds</h3>
+
+            @if ($glEntries->isNotEmpty())
+                <div style="margin-bottom:14px; font-size:13px;">
+                    <strong>Posted Journal Vouchers:</strong>
+                    @foreach ($glEntries as $ge)
+                        <span class="status-pill {{ $ge->status === 'reversed' ? 'status-pill--overdue' : 'status-pill--active' }}" style="margin-right:6px;">
+                            {{ $ge->entry_number }} ({{ ucfirst($ge->entry_type) }}: &#8377;{{ number_format((float) $ge->total_debit, 2) }})
+                        </span>
+                    @endforeach
+                </div>
+            @endif
+
+            @if ($invoice->refunds->isNotEmpty())
+                <div class="table-wrap" style="margin-bottom:14px;">
+                    <table class="invoice-table">
+                        <thead><tr><th>Refund #</th><th>Date</th><th>Amount</th><th>Reason</th><th>GL Voucher</th></tr></thead>
+                        <tbody>
+                            @foreach ($invoice->refunds as $rf)
+                                <tr>
+                                    <td><strong>{{ $rf->refund_number }}</strong></td>
+                                    <td>{{ $rf->refund_date->format('n/j/Y') }}</td>
+                                    <td><strong>{{ $invoice->currencySymbol() }}{{ number_format((float) $rf->amount, 2) }}</strong></td>
+                                    <td>{{ $rf->reason }}</td>
+                                    <td><code>{{ $rf->journalEntry?->entry_number ?? '-' }}</code></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+
+            @if ((float) $invoice->paid_amount > 0 && $bankCashAccounts->isNotEmpty())
+                <form method="POST" action="{{ route('admin.invoices.refund', $invoice) }}" class="invoice-payment-grid-row" style="margin-bottom:0;">
+                    @csrf
+                    <input type="date" name="refund_date" value="{{ now()->toDateString() }}" required>
+                    <select name="bank_cash_account_id">
+                        @foreach ($bankCashAccounts as $ba)
+                            <option value="{{ $ba->id }}">{{ $ba->account_name }}</option>
+                        @endforeach
+                    </select>
+                    <input type="hidden" name="payment_method" value="Bank Transfer">
+                    <input type="text" name="reference_number" placeholder="Refund Ref #">
+                    <input type="number" step="0.01" min="0.01" name="amount" placeholder="Refund Amt" required>
+                    <input type="text" name="reason" placeholder="Cancellation / Credit Reason" required>
+                    <button type="submit" class="admin-button secondary" style="min-height:42px; padding:0 12px;">Record Refund</button>
+                </form>
+            @endif
+        </div>
+    @endif
 
     @if ($invoice->notes || $invoice->terms)
         <div class="invoice-doc-grid" style="margin-top:24px; margin-bottom:0;">

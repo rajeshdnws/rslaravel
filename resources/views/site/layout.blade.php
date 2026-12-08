@@ -33,7 +33,7 @@
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700,800" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v=1.03">
+    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
     @stack('head')
     
     @if (config('services.google.analytics_id'))
@@ -98,6 +98,15 @@
                     <a href="{{ route('pages.show', 'ai-website-fixer-auto-repair-seo-optimizer') }}">AI Website Fixer</a>
                 </div>
             </div>
+            @php
+                $frontAuthUser = auth()->user();
+                $canShowPortal = $frontAuthUser && $frontAuthUser->status === 'active' && ($frontAuthUser->canAccessAdmin() || $frontAuthUser->employee !== null);
+            @endphp
+            @if ($canShowPortal)
+                <a class="login-link" href="{{ route('employee.dashboard') }}">Employee Portal</a>
+            @else
+                <a class="login-link" href="{{ route('login') }}">Employee Login</a>
+            @endif
             <a class="quote-link" href="{{ route('quote') }}">Get a Quote</a>
         </div>
     </nav>
@@ -140,6 +149,7 @@
             <a href="{{ route('blog') }}">Blog</a>
             <a href="{{ route('privacy') }}">Privacy Policy</a>
             <a href="{{ route('terms') }}">Terms & Conditions</a>
+            <a href="{{ route('login') }}">Employee Login</a>
         </div>
         <form class="newsletter" method="post" action="{{ route('newsletter') }}">
             @csrf

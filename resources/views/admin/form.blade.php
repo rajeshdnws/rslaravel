@@ -28,7 +28,7 @@
             @endphp
 
             <label class="{{ in_array($type, ['textarea'], true) ? 'full' : '' }}">
-                {{ $field['label'] }}
+                {{ $field['label'] }}@if ($field['required'] ?? false) <span class="req-star">*</span>@endif
                 @if ($type === 'textarea' && in_array($name, ['content', 'description']))
                     <div class="content-editor" data-editor>
                         <div class="editor-toolbar" aria-label="Content editor toolbar">
@@ -75,6 +75,13 @@
                         <option value="">No category</option>
                         @foreach ($categories as $category)
                             <option value="{{ $category->id }}" @selected((string) $value === (string) $category->id)>{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                @elseif ($type === 'erp_role')
+                    <select name="{{ $name }}">
+                        <option value="">None (Legacy role only)</option>
+                        @foreach ($erpRoles ?? [] as $erpRole)
+                            <option value="{{ $erpRole->id }}" @selected((string) $value === (string) $erpRole->id)>{{ $erpRole->name }}</option>
                         @endforeach
                     </select>
                 @else

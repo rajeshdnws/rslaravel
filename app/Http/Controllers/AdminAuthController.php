@@ -12,7 +12,7 @@ class AdminAuthController extends Controller
     public function create(): View|RedirectResponse
     {
         if ($this->isAdminUser()) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->route($this->homeRouteName());
         }
 
         return view('admin.login');
@@ -45,7 +45,7 @@ class AdminAuthController extends Controller
                 ->withErrors(['email' => 'Only active administrator accounts can access the backend.']);
         }
 
-        return redirect()->intended(route('admin.dashboard'));
+        return redirect()->intended(route($this->homeRouteName()));
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -61,7 +61,18 @@ class AdminAuthController extends Controller
     private function isAdminUser(): bool
     {
         $user = Auth::user();
+        $user?->loadMissing('erpRole');
 
-        return $user?->role === 'administrator' && $user?->status === 'active';
+        return $user?->canAccessAdmin() ?? false;
+    }
+
+    private function homeRouteName(): string
+    {
+        $user = Auth::user();
+        if ($user && $user->role !== 'administrator' && $user->erpRole?->slug === 'employee') {
+            return 'employee.dashboard';
+        }
+
+        return 'admin.dashboard';
     }
 }

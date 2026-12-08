@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Security\Role;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -18,6 +19,8 @@ class AdminResourceController extends Controller
 
         if ($resource === 'posts') {
             $query->with('category');
+        } elseif ($resource === 'users') {
+            $query->with('erpRole');
         }
 
         if ($search = $request->string('q')->trim()->toString()) {
@@ -50,6 +53,7 @@ class AdminResourceController extends Controller
             'section' => $section,
             'record' => new $section['model'],
             'categories' => Category::orderBy('name')->get(),
+            'erpRoles' => Role::orderBy('name')->get(),
         ]);
     }
 
@@ -68,6 +72,7 @@ class AdminResourceController extends Controller
         }
 
         if ($resource === 'users') {
+            $data = $this->guardUserRoleAssignment($request, $data);
             $data['password'] = Hash::make($data['password']);
         }
 
@@ -85,6 +90,7 @@ class AdminResourceController extends Controller
             'section' => $section,
             'record' => $section['model']::findOrFail($id),
             'categories' => Category::orderBy('name')->get(),
+            'erpRoles' => Role::orderBy('name')->get(),
         ]);
     }
 
@@ -105,6 +111,7 @@ class AdminResourceController extends Controller
         }
 
         if ($resource === 'users') {
+            $data = $this->guardUserRoleAssignment($request, $data);
             if (($data['password'] ?? null) !== null) {
                 $data['password'] = Hash::make($data['password']);
             } else {
@@ -148,6 +155,9 @@ class AdminResourceController extends Controller
 
             if ($type === 'category') {
                 $fieldRules[] = 'exists:categories,id';
+            } elseif ($type === 'erp_role') {
+                $fieldRules[] = 'integer';
+                $fieldRules[] = 'exists:roles,id';
             } elseif ($type === 'datetime-local') {
                 $fieldRules[] = 'date';
             } elseif ($type === 'file' || $type === 'image') {
@@ -171,6 +181,30 @@ class AdminResourceController extends Controller
         }
 
         return $request->validate($rules);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function guardUserRoleAssignment(Request $request, array $data): array
+    {
+        $actor = $request->user();
+
+        if (! empty($data['role_id'])) {
+            $erpRole = Role::with('permissions')->find((int) $data['role_id']);
+            if ($erpRole) {
+                if ($erpRole->slug === 'super-admin' && ! $actor->isSuperAdmin()) {
+                    abort(403, 'Only Super Admin can assign the Super Admin role.');
+                }
+
+                $data['role'] = $erpRole->slug === 'super-admin' ? 'administrator' : 'staff';
+            }
+        } elseif (($data['role'] ?? null) === 'administrator' && ! $actor->isSuperAdmin()) {
+            abort(403, 'Only Super Admin can assign administrator privileges.');
+        }
+
+        return $data;
     }
 
     private function storeUploadedPortfolioAsset($file): string

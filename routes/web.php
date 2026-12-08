@@ -1,7 +1,32 @@
 <?php
 
 use Illuminate\Http\Request;
+use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\AttendanceController;
+use App\Http\Controllers\Admin\AuditLogController;
+use App\Http\Controllers\Admin\DepartmentController;
+use App\Http\Controllers\Admin\DesignationController;
+use App\Http\Controllers\Admin\EmployeeController;
+use App\Http\Controllers\Admin\ErpProjectController;
+use App\Http\Controllers\Admin\FinanceBankingController;
+use App\Http\Controllers\Admin\FinanceDashboardController;
+use App\Http\Controllers\Admin\FinanceExpenseController;
+use App\Http\Controllers\Admin\FinanceIncomeController;
+use App\Http\Controllers\Admin\FinanceLedgerController;
+use App\Http\Controllers\Admin\FinanceReportController;
+use App\Http\Controllers\Employee\EmployeePortalController;
+use App\Http\Controllers\Admin\HolidayController;
+use App\Http\Controllers\Admin\HrConfigurationController;
+use App\Http\Controllers\Admin\HrLifecycleController;
+use App\Http\Controllers\Admin\LeaveController;
+use App\Http\Controllers\Admin\NotificationController;
+use App\Http\Controllers\Admin\PayrollComponentController;
+use App\Http\Controllers\Admin\PayrollConfigurationController;
+use App\Http\Controllers\Admin\PayrollController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\SalaryStructureController;
 use App\Http\Controllers\AdminAuthController;
+use App\Http\Controllers\FrontendAuthController;
 use App\Http\Controllers\AdminInvoiceController;
 use App\Http\Controllers\AdminResourceController;
 use App\Http\Controllers\ProductController;
@@ -411,6 +436,10 @@ Route::post('/newsletter/', function (Request $request) {
 
 Route::post('/chatbot-submit', [\App\Http\Controllers\ChatbotController::class, 'submit'])->name('chatbot.submit');
 
+Route::get('/login', [FrontendAuthController::class, 'create'])->name('login');
+Route::post('/login', [FrontendAuthController::class, 'store'])->name('login.store');
+Route::post('/logout', [FrontendAuthController::class, 'destroy'])->name('logout');
+
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
     Route::post('/login', [AdminAuthController::class, 'store'])->name('login.store');
@@ -422,29 +451,322 @@ Route::prefix('admin')->name('admin.')->middleware(EnsureAdminUser::class)->grou
         'resources' => config('admin.resources'),
     ]))->name('dashboard');
 
-    Route::get('/invoices', [AdminInvoiceController::class, 'index'])->name('invoices');
-    Route::get('/invoices/reports', [AdminInvoiceController::class, 'reports'])->name('invoices.reports');
-    Route::get('/invoices/create', [AdminInvoiceController::class, 'create'])->name('invoices.create');
-    Route::post('/invoices', [AdminInvoiceController::class, 'store'])->name('invoices.store');
-    Route::get('/invoices/{invoice}', [AdminInvoiceController::class, 'show'])->name('invoices.show');
-    Route::get('/invoices/{invoice}/download', [AdminInvoiceController::class, 'download'])->name('invoices.download');
-    Route::get('/invoices/{invoice}/edit', [AdminInvoiceController::class, 'edit'])->name('invoices.edit');
-    Route::put('/invoices/{invoice}', [AdminInvoiceController::class, 'update'])->name('invoices.update');
-    Route::patch('/invoices/{invoice}/status', [AdminInvoiceController::class, 'updateStatus'])->name('invoices.status');
-    Route::post('/invoices/{invoice}/payments', [AdminInvoiceController::class, 'addPayment'])->name('invoices.payments.store');
-    Route::delete('/invoices/{invoice}/payments/{payment}', [AdminInvoiceController::class, 'destroyPayment'])->name('invoices.payments.destroy');
-    Route::delete('/invoices/{invoice}', [AdminInvoiceController::class, 'destroy'])->name('invoices.destroy');
+    // Employee Self-Profile & HR Employee Management
+    Route::get('/my-profile', [EmployeeController::class, 'myProfile'])->name('employees.my-profile');
+    Route::get('/employees', [EmployeeController::class, 'index'])->name('employees');
+    Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create');
+    Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
+    Route::get('/employees/{employee}', [EmployeeController::class, 'show'])->name('employees.show');
+    Route::get('/employees/{employee}/edit', [EmployeeController::class, 'edit'])->name('employees.edit');
+    Route::put('/employees/{employee}', [EmployeeController::class, 'update'])->name('employees.update');
+    Route::delete('/employees/{employee}', [EmployeeController::class, 'destroy'])->name('employees.destroy');
+    Route::patch('/employees/{employee}/status', [EmployeeController::class, 'updateStatus'])->name('employees.status');
+    Route::patch('/employees/{employee}/link-user', [EmployeeController::class, 'linkUser'])->name('employees.link-user');
+    Route::get('/employees/{employee}/photo', [EmployeeController::class, 'photo'])->name('employees.photo');
+    Route::post('/employees/{employee}/documents', [EmployeeController::class, 'uploadDocument'])->name('employees.documents.store');
+    Route::get('/employees/{employee}/documents/{document}/download', [EmployeeController::class, 'downloadDocument'])->name('employees.documents.download');
+    Route::patch('/employees/{employee}/documents/{document}/verify', [EmployeeController::class, 'toggleVerifyDocument'])->name('employees.documents.verify');
+    Route::delete('/employees/{employee}/documents/{document}', [EmployeeController::class, 'destroyDocument'])->name('employees.documents.destroy');
 
-    foreach (array_keys(config('admin.resources')) as $slug) {
-        Route::get('/'.$slug, [AdminResourceController::class, 'index'])->defaults('resource', $slug)->name($slug);
-        Route::get('/'.$slug.'/create', [AdminResourceController::class, 'create'])->defaults('resource', $slug)->name($slug.'.create');
-        Route::post('/'.$slug, [AdminResourceController::class, 'store'])->defaults('resource', $slug)->name($slug.'.store');
-        Route::get('/'.$slug.'/{id}/edit', [AdminResourceController::class, 'edit'])->defaults('resource', $slug)->name($slug.'.edit');
-        Route::put('/'.$slug.'/{id}', [AdminResourceController::class, 'update'])->defaults('resource', $slug)->name($slug.'.update');
-        Route::delete('/'.$slug.'/{id}', [AdminResourceController::class, 'destroy'])->defaults('resource', $slug)->name($slug.'.destroy');
-    }
+    // Departments
+    Route::get('/departments', [DepartmentController::class, 'index'])->name('departments');
+    Route::get('/departments/create', [DepartmentController::class, 'create'])->name('departments.create');
+    Route::post('/departments', [DepartmentController::class, 'store'])->name('departments.store');
+    Route::get('/departments/{department}/edit', [DepartmentController::class, 'edit'])->name('departments.edit');
+    Route::put('/departments/{department}', [DepartmentController::class, 'update'])->name('departments.update');
+    Route::delete('/departments/{department}', [DepartmentController::class, 'destroy'])->name('departments.destroy');
+
+    // Designations
+    Route::get('/designations', [DesignationController::class, 'index'])->name('designations');
+    Route::get('/designations/create', [DesignationController::class, 'create'])->name('designations.create');
+    Route::post('/designations', [DesignationController::class, 'store'])->name('designations.store');
+    Route::get('/designations/{designation}/edit', [DesignationController::class, 'edit'])->name('designations.edit');
+    Route::put('/designations/{designation}', [DesignationController::class, 'update'])->name('designations.update');
+    Route::delete('/designations/{designation}', [DesignationController::class, 'destroy'])->name('designations.destroy');
+
+    // Roles & Permissions
+    Route::get('/roles', [RoleController::class, 'index'])->name('roles');
+    Route::get('/roles/create', [RoleController::class, 'create'])->name('roles.create');
+    Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
+    Route::get('/roles/{role}/edit', [RoleController::class, 'edit'])->name('roles.edit');
+    Route::put('/roles/{role}', [RoleController::class, 'update'])->name('roles.update');
+    Route::delete('/roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
+
+    // Audit Logs
+    Route::get('/audit-logs', [AuditLogController::class, 'index'])
+        ->middleware('permission:audit_logs.view')
+        ->name('audit-logs');
+
+    // Notifications
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+
+    // Employee Self-Service Resignation
+    Route::get('/my-resignation', [HrLifecycleController::class, 'myResignation'])->name('hr.my-resignation');
+    Route::post('/my-resignation', [HrLifecycleController::class, 'submitResignation'])->name('hr.my-resignation.store');
+    Route::patch('/my-resignation/{resignation}/withdraw', [HrLifecycleController::class, 'withdrawResignation'])->name('hr.my-resignation.withdraw');
+
+    // HR Lifecycle (Onboarding, Probation, Promotions/Transfers, Resignation Processing)
+    Route::middleware('permission:hr_lifecycle.manage')->group(function () {
+        Route::get('/hr/lifecycle', [HrLifecycleController::class, 'index'])->name('hr.lifecycle');
+        Route::post('/hr/onboarding/init', [HrLifecycleController::class, 'initOnboarding'])->name('hr.onboarding.init');
+        Route::post('/hr/onboarding/tasks', [HrLifecycleController::class, 'storeOnboardingTask'])->name('hr.onboarding.tasks.store');
+        Route::patch('/hr/onboarding/tasks/{task}', [HrLifecycleController::class, 'updateOnboardingTask'])->name('hr.onboarding.tasks.update');
+        Route::post('/hr/probation', [HrLifecycleController::class, 'storeProbationReview'])->name('hr.probation.store');
+        Route::patch('/hr/probation/{review}/decide', [HrLifecycleController::class, 'decideProbation'])->name('hr.probation.decide');
+        Route::post('/hr/movements', [HrLifecycleController::class, 'storeMovement'])->name('hr.movements.store');
+        Route::patch('/hr/resignations/{resignation}/process', [HrLifecycleController::class, 'processResignation'])->name('hr.resignations.process');
+    });
+
+    // Announcements
+    Route::get('/announcements', [AnnouncementController::class, 'index'])
+        ->middleware('permission:announcements.view,announcements.manage')
+        ->name('announcements');
+    Route::middleware('permission:announcements.manage')->group(function () {
+        Route::get('/announcements/create', [AnnouncementController::class, 'create'])->name('announcements.create');
+        Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+        Route::get('/announcements/{announcement}/edit', [AnnouncementController::class, 'edit'])->name('announcements.edit');
+        Route::put('/announcements/{announcement}', [AnnouncementController::class, 'update'])->name('announcements.update');
+        Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+    });
+
+    // Holiday Calendar
+    Route::get('/holidays', [HolidayController::class, 'index'])
+        ->middleware('permission:holidays.view,holidays.manage')
+        ->name('holidays');
+    Route::middleware('permission:holidays.manage')->group(function () {
+        Route::post('/holidays', [HolidayController::class, 'store'])->name('holidays.store');
+        Route::delete('/holidays/{holiday}', [HolidayController::class, 'destroy'])->name('holidays.destroy');
+    });
+
+    // Configurable Attendance & Leave Rules
+    Route::middleware('permission:hr_settings.manage')->group(function () {
+        Route::get('/hr/settings', [HrConfigurationController::class, 'edit'])->name('hr.settings');
+        Route::put('/hr/settings', [HrConfigurationController::class, 'update'])->name('hr.settings.update');
+    });
+
+    // Attendance
+    Route::get('/my-attendance', [AttendanceController::class, 'myAttendance'])->name('attendance.my');
+    Route::post('/my-attendance/check-in', [AttendanceController::class, 'checkIn'])->name('attendance.check-in');
+    Route::post('/my-attendance/check-out', [AttendanceController::class, 'checkOut'])->name('attendance.check-out');
+    Route::post('/my-attendance/corrections', [AttendanceController::class, 'requestCorrection'])->name('attendance.corrections.store');
+    Route::get('/attendance/team', [AttendanceController::class, 'team'])->name('attendance.team');
+    Route::get('/attendance/reports', [AttendanceController::class, 'reports'])->name('attendance.reports');
+    Route::post('/attendance/mark', [AttendanceController::class, 'markManual'])
+        ->middleware('permission:attendance.manage')
+        ->name('attendance.mark');
+    Route::patch('/attendance/corrections/{correction}/review', [AttendanceController::class, 'reviewCorrection'])
+        ->name('attendance.corrections.review');
+
+    // Leave Management
+    Route::get('/my-leaves', [LeaveController::class, 'myLeaves'])->name('leaves.my');
+    Route::post('/my-leaves/apply', [LeaveController::class, 'apply'])->name('leaves.apply');
+    Route::patch('/my-leaves/{application}/cancel', [LeaveController::class, 'cancel'])->name('leaves.cancel');
+    Route::get('/leaves/approvals', [LeaveController::class, 'approvals'])->name('leaves.approvals');
+    Route::patch('/leaves/{application}/manager', [LeaveController::class, 'managerDecision'])->name('leaves.manager');
+    Route::patch('/leaves/{application}/hr', [LeaveController::class, 'hrDecision'])->name('leaves.hr');
+    Route::middleware('permission:leave.manage_types')->group(function () {
+        Route::get('/leaves/types', [LeaveController::class, 'types'])->name('leaves.types');
+        Route::post('/leaves/types', [LeaveController::class, 'storeType'])->name('leaves.types.store');
+        Route::patch('/leaves/types/{leaveType}/toggle', [LeaveController::class, 'toggleType'])->name('leaves.types.toggle');
+    });
+    Route::middleware('permission:leave.allocate')->group(function () {
+        Route::get('/leaves/allocations', [LeaveController::class, 'allocations'])->name('leaves.allocations');
+        Route::post('/leaves/allocations', [LeaveController::class, 'storeAllocation'])->name('leaves.allocations.store');
+    });
+
+    // Payroll & Compensation Management
+    Route::get('/my-payslips', [PayrollController::class, 'myPayslips'])->name('payroll.my-payslips');
+    Route::get('/payslips/{item}/download', [PayrollController::class, 'downloadPayslip'])->name('payroll.payslip.download');
+
+    Route::middleware('permission:payroll.manage_structures')->group(function () {
+        Route::get('/payroll/structures', [SalaryStructureController::class, 'index'])->name('payroll.structures');
+        Route::post('/payroll/structures', [SalaryStructureController::class, 'store'])->name('payroll.structures.store');
+        Route::get('/payroll/adjustments', [PayrollComponentController::class, 'adjustments'])->name('payroll.adjustments');
+        Route::post('/payroll/adjustments', [PayrollComponentController::class, 'storeAdjustment'])->name('payroll.adjustments.store');
+        Route::delete('/payroll/adjustments/{adjustment}', [PayrollComponentController::class, 'destroyAdjustment'])->name('payroll.adjustments.destroy');
+        Route::get('/payroll/advances', [PayrollComponentController::class, 'advances'])->name('payroll.advances');
+        Route::post('/payroll/advances', [PayrollComponentController::class, 'storeAdvance'])->name('payroll.advances.store');
+        Route::patch('/payroll/advances/{advance}/decide', [PayrollComponentController::class, 'decideAdvance'])->name('payroll.advances.decide');
+    });
+
+    Route::middleware('permission:payroll.configure')->group(function () {
+        Route::get('/payroll/settings', [PayrollConfigurationController::class, 'edit'])->name('payroll.settings');
+        Route::put('/payroll/settings', [PayrollConfigurationController::class, 'update'])->name('payroll.settings.update');
+    });
+
+    Route::get('/payroll/accounting', [PayrollController::class, 'accounting'])
+        ->middleware('permission:payroll.post_accounting,payroll.view')
+        ->name('payroll.accounting');
+
+    Route::get('/payroll', [PayrollController::class, 'index'])
+        ->middleware('permission:payroll.view,payroll.process,payroll.approve,payroll.pay')
+        ->name('payroll.index');
+    Route::post('/payroll', [PayrollController::class, 'store'])
+        ->middleware('permission:payroll.process')
+        ->name('payroll.store');
+    Route::get('/payroll/{run}', [PayrollController::class, 'show'])->name('payroll.show');
+    Route::post('/payroll/{run}/calculate', [PayrollController::class, 'calculate'])
+        ->middleware('permission:payroll.process')
+        ->name('payroll.calculate');
+    Route::patch('/payroll/{run}/review', [PayrollController::class, 'review'])
+        ->middleware('permission:payroll.process')
+        ->name('payroll.review');
+    Route::patch('/payroll/{run}/approve', [PayrollController::class, 'approve'])
+        ->middleware('permission:payroll.approve')
+        ->name('payroll.approve');
+    Route::post('/payroll/items/{item}/pay', [PayrollController::class, 'recordPayment'])
+        ->middleware('permission:payroll.pay')
+        ->name('payroll.items.pay');
+    Route::post('/payroll/{run}/pay-all', [PayrollController::class, 'markBatchPaid'])
+        ->middleware('permission:payroll.pay')
+        ->name('payroll.pay-all');
+    Route::post('/payroll/{run}/post-accounting', [PayrollController::class, 'postAccounting'])
+        ->middleware('permission:payroll.post_accounting')
+        ->name('payroll.post-accounting');
+
+    // Finance & Accounts (Phase 6)
+    Route::prefix('finance')->name('finance.')->group(function () {
+        Route::get('/dashboard', [FinanceDashboardController::class, 'index'])
+            ->middleware('permission:finance.dashboard')
+            ->name('dashboard');
+
+        Route::middleware('permission:finance.income')->group(function () {
+            Route::get('/incomes', [FinanceIncomeController::class, 'index'])->name('incomes');
+            Route::post('/incomes', [FinanceIncomeController::class, 'store'])->name('incomes.store');
+            Route::post('/incomes/sync-payment/{payment}', [FinanceIncomeController::class, 'syncInvoicePayment'])->name('incomes.sync-payment');
+            Route::post('/incomes/sync-payroll/{payrollEntry}', [FinanceIncomeController::class, 'syncPayrollEntry'])->name('incomes.sync-payroll');
+        });
+
+        Route::middleware('permission:finance.expenses')->group(function () {
+            Route::get('/expenses', [FinanceExpenseController::class, 'index'])->name('expenses');
+            Route::post('/expenses', [FinanceExpenseController::class, 'store'])->name('expenses.store');
+            Route::post('/expenses/{expense}/settle', [FinanceExpenseController::class, 'settle'])->name('expenses.settle');
+            Route::get('/categories', [FinanceExpenseController::class, 'categories'])->name('categories');
+            Route::post('/categories', [FinanceExpenseController::class, 'storeCategory'])->name('categories.store');
+            Route::get('/vendors', [FinanceExpenseController::class, 'vendors'])->name('vendors');
+            Route::post('/vendors', [FinanceExpenseController::class, 'storeVendor'])->name('vendors.store');
+            Route::get('/recurring-expenses', [FinanceExpenseController::class, 'recurring'])->name('recurring');
+            Route::post('/recurring-expenses', [FinanceExpenseController::class, 'storeRecurring'])->name('recurring.store');
+            Route::post('/recurring-expenses/process', [FinanceExpenseController::class, 'runDueRecurring'])->name('recurring.process');
+        });
+
+        Route::middleware('permission:finance.banking')->group(function () {
+            Route::get('/banking', [FinanceBankingController::class, 'accounts'])->name('banking');
+            Route::post('/banking/accounts', [FinanceBankingController::class, 'storeAccount'])->name('banking.accounts.store');
+            Route::post('/banking/transfer', [FinanceBankingController::class, 'transfer'])->name('banking.transfer');
+            Route::get('/reconciliations', [FinanceBankingController::class, 'reconciliations'])->name('reconciliations');
+            Route::post('/reconciliations', [FinanceBankingController::class, 'startReconciliation'])->name('reconciliations.store');
+            Route::get('/reconciliations/{reconciliation}', [FinanceBankingController::class, 'showReconciliation'])->name('reconciliations.show');
+            Route::post('/reconciliations/{reconciliation}/finalize', [FinanceBankingController::class, 'finalizeReconciliation'])->name('reconciliations.finalize');
+        });
+
+        Route::middleware('permission:finance.ledger')->group(function () {
+            Route::get('/chart-of-accounts', [FinanceLedgerController::class, 'chartOfAccounts'])->name('coa');
+            Route::post('/chart-of-accounts', [FinanceLedgerController::class, 'storeGlAccount'])->name('coa.store');
+            Route::get('/general-ledger', [FinanceLedgerController::class, 'generalLedger'])->name('gl');
+            Route::get('/journals', [FinanceLedgerController::class, 'journals'])->name('journals');
+            Route::post('/journals', [FinanceLedgerController::class, 'storeJournal'])->name('journals.store');
+            Route::post('/journals/{entry}/post', [FinanceLedgerController::class, 'postDraft'])->name('journals.post');
+            Route::post('/journals/{entry}/reverse', [FinanceLedgerController::class, 'reverse'])->name('journals.reverse');
+        });
+
+        Route::middleware('permission:finance.budgets')->group(function () {
+            Route::get('/budgets', [FinanceReportController::class, 'budgets'])->name('budgets');
+            Route::post('/budgets', [FinanceReportController::class, 'storeBudget'])->name('budgets.store');
+        });
+
+        Route::middleware('permission:finance.reports')->group(function () {
+            Route::get('/statements/pnl', [FinanceReportController::class, 'profitAndLoss'])->name('statements.pnl');
+            Route::get('/statements/balance-sheet', [FinanceReportController::class, 'balanceSheet'])->name('statements.balance-sheet');
+            Route::get('/statements/cash-flow', [FinanceReportController::class, 'cashFlow'])->name('statements.cash-flow');
+            Route::get('/statements/{statement}/export/{format}', [FinanceReportController::class, 'exportStatement'])
+                ->whereIn('statement', ['pnl', 'balance-sheet', 'cash-flow', 'general-ledger'])
+                ->whereIn('format', ['csv', 'pdf'])
+                ->name('statements.export');
+        });
+    });
+
+    // Invoices & Financial Reports
+    Route::middleware('permission:invoices.view,invoices.reports')->group(function () {
+        Route::get('/invoices', [AdminInvoiceController::class, 'index'])->middleware('permission:invoices.view')->name('invoices');
+        Route::get('/invoices/reports', [AdminInvoiceController::class, 'reports'])->middleware('permission:invoices.reports')->name('invoices.reports');
+        Route::get('/invoices/create', [AdminInvoiceController::class, 'create'])->middleware('permission:invoices.create')->name('invoices.create');
+        Route::post('/invoices', [AdminInvoiceController::class, 'store'])->middleware('permission:invoices.create')->name('invoices.store');
+        Route::get('/invoices/{invoice}', [AdminInvoiceController::class, 'show'])->middleware('permission:invoices.view')->name('invoices.show');
+        Route::get('/invoices/{invoice}/download', [AdminInvoiceController::class, 'download'])->middleware('permission:invoices.view')->name('invoices.download');
+        Route::get('/invoices/{invoice}/edit', [AdminInvoiceController::class, 'edit'])->middleware('permission:invoices.edit')->name('invoices.edit');
+        Route::put('/invoices/{invoice}', [AdminInvoiceController::class, 'update'])->middleware('permission:invoices.edit')->name('invoices.update');
+        Route::patch('/invoices/{invoice}/status', [AdminInvoiceController::class, 'updateStatus'])->middleware('permission:invoices.edit')->name('invoices.status');
+        Route::post('/invoices/{invoice}/payments', [AdminInvoiceController::class, 'addPayment'])->middleware('permission:invoices.edit')->name('invoices.payments.store');
+        Route::delete('/invoices/{invoice}/payments/{payment}', [AdminInvoiceController::class, 'destroyPayment'])->middleware('permission:invoices.edit')->name('invoices.payments.destroy');
+        Route::post('/invoices/{invoice}/refund', [AdminInvoiceController::class, 'recordRefund'])->middleware('permission:invoices.edit')->name('invoices.refund');
+        Route::delete('/invoices/{invoice}', [AdminInvoiceController::class, 'destroy'])->middleware('permission:invoices.delete')->name('invoices.destroy');
+    });
+
+    // Projects & Tasks (Admin / Project Manager views)
+    Route::prefix('projects')->name('projects.')->group(function () {
+        Route::get('/', [ErpProjectController::class, 'index'])->middleware('permission:projects.view,projects.manage')->name('index');
+        Route::get('/reports', [ErpProjectController::class, 'reports'])->middleware('permission:projects.view,projects.manage')->name('reports');
+        Route::post('/', [ErpProjectController::class, 'store'])->middleware('permission:projects.manage')->name('store');
+        Route::get('/{project}', [ErpProjectController::class, 'show'])->name('show');
+        Route::patch('/{project}/status', [ErpProjectController::class, 'updateStatus'])->name('status');
+        Route::post('/{project}/members', [ErpProjectController::class, 'assignMember'])->name('members.store');
+        Route::delete('/{project}/members/{employee}', [ErpProjectController::class, 'removeMember'])->name('members.destroy');
+        Route::post('/{project}/tasks', [ErpProjectController::class, 'storeTask'])->name('tasks.store');
+        Route::get('/tasks/{task}', [ErpProjectController::class, 'showTask'])->name('tasks.show');
+        Route::patch('/tasks/{task}', [ErpProjectController::class, 'updateTask'])->name('tasks.update');
+        Route::post('/tasks/{task}/comments', [ErpProjectController::class, 'addComment'])->name('tasks.comments.store');
+    });
+
+    Route::middleware('permission:cms.manage')->group(function () {
+        foreach (array_keys(config('admin.resources')) as $slug) {
+            Route::get('/'.$slug, [AdminResourceController::class, 'index'])->defaults('resource', $slug)->name($slug);
+            Route::get('/'.$slug.'/create', [AdminResourceController::class, 'create'])->defaults('resource', $slug)->name($slug.'.create');
+            Route::post('/'.$slug, [AdminResourceController::class, 'store'])->defaults('resource', $slug)->name($slug.'.store');
+            Route::get('/'.$slug.'/{id}/edit', [AdminResourceController::class, 'edit'])->defaults('resource', $slug)->name($slug.'.edit');
+            Route::put('/'.$slug.'/{id}', [AdminResourceController::class, 'update'])->defaults('resource', $slug)->name($slug.'.update');
+            Route::delete('/'.$slug.'/{id}', [AdminResourceController::class, 'destroy'])->defaults('resource', $slug)->name($slug.'.destroy');
+        }
+    });
+});
+
+// Employee Self-Service Portal (Uses existing authentication via EnsureAdminUser)
+Route::prefix('portal')->name('employee.')->middleware(EnsureAdminUser::class)->group(function () {
+    Route::get('/', [EmployeePortalController::class, 'dashboard'])->name('dashboard');
+    Route::get('/profile', [EmployeePortalController::class, 'profile'])->name('profile');
+    Route::get('/profile/edit', [EmployeePortalController::class, 'editProfile'])->name('profile.edit');
+    Route::put('/profile', [EmployeePortalController::class, 'updateProfile'])->name('profile.update');
+    Route::get('/profile/photo', [EmployeePortalController::class, 'photo'])->name('profile.photo');
+    Route::get('/attendance', [AttendanceController::class, 'myAttendance'])->name('attendance');
+    Route::post('/attendance/check-in', [EmployeePortalController::class, 'checkIn'])->name('attendance.check-in');
+    Route::post('/attendance/check-out', [EmployeePortalController::class, 'checkOut'])->name('attendance.check-out');
+    Route::post('/attendance/corrections', [AttendanceController::class, 'requestCorrection'])->name('attendance.corrections.store');
+    Route::get('/leaves', [LeaveController::class, 'myLeaves'])->name('leaves');
+    Route::post('/leaves/apply', [EmployeePortalController::class, 'applyLeave'])->name('leaves.apply');
+    Route::patch('/leaves/{application}/cancel', [EmployeePortalController::class, 'cancelLeave'])->name('leaves.cancel');
+    Route::get('/payslips', [PayrollController::class, 'myPayslips'])->name('payslips');
+    Route::get('/payslips/{item}/download', [EmployeePortalController::class, 'downloadPayslip'])->name('payslips.download');
+    Route::get('/documents/{document}/download', [EmployeePortalController::class, 'downloadDocument'])->name('documents.download');
+    Route::get('/announcements', [AnnouncementController::class, 'index'])
+        ->middleware('permission:announcements.view,announcements.manage')
+        ->name('announcements');
+    Route::get('/holidays', [HolidayController::class, 'index'])
+        ->middleware('permission:holidays.view,holidays.manage')
+        ->name('holidays');
+    Route::get('/resignation', [HrLifecycleController::class, 'myResignation'])->name('resignation');
+    Route::post('/resignation', [HrLifecycleController::class, 'submitResignation'])->name('resignation.store');
+    Route::patch('/resignation/{resignation}/withdraw', [HrLifecycleController::class, 'withdrawResignation'])->name('resignation.withdraw');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
+    Route::get('/projects', [EmployeePortalController::class, 'projects'])->name('projects');
+    Route::get('/tasks/{task}', [EmployeePortalController::class, 'showTask'])->name('tasks.show');
+    Route::patch('/tasks/{task}/status', [EmployeePortalController::class, 'updateTaskStatus'])->name('tasks.status');
+    Route::post('/tasks/{task}/comments', [EmployeePortalController::class, 'addTaskComment'])->name('tasks.comments.store');
 });
 
 Route::get('/{slug}/', [PublicContentController::class, 'page'])
-    ->where('slug', '^(?!admin|blog|wordpress-content).+')
+    ->where('slug', '^(?!admin|portal|blog|wordpress-content|login|logout).+')
     ->name('pages.show');

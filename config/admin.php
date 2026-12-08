@@ -13,16 +13,17 @@ return [
     'resources' => [
         'users' => [
             'title' => 'Users',
-            'description' => 'Manage admin accounts, content editors, roles and access.',
+            'description' => 'Manage admin accounts, ERP staff users, roles and access.',
             'model' => User::class,
             'primary' => 'Add User',
             'search' => ['name', 'email', 'role', 'status'],
-            'columns' => ['name' => 'Name', 'email' => 'Email', 'role' => 'Role', 'status' => 'Status'],
+            'columns' => ['name' => 'Name', 'email' => 'Email', 'role' => 'Legacy Role', 'erpRole.name' => 'ERP Role', 'status' => 'Status'],
             'fields' => [
                 ['name' => 'name', 'label' => 'Name', 'type' => 'text', 'required' => true],
                 ['name' => 'email', 'label' => 'Email', 'type' => 'email', 'required' => true],
                 ['name' => 'password', 'label' => 'Password', 'type' => 'password', 'store_only' => false],
-                ['name' => 'role', 'label' => 'Role', 'type' => 'select', 'options' => ['administrator', 'editor', 'seo-manager']],
+                ['name' => 'role', 'label' => 'Account Type', 'type' => 'select', 'options' => ['staff', 'administrator', 'editor', 'seo-manager']],
+                ['name' => 'role_id', 'label' => 'ERP Role', 'type' => 'erp_role'],
                 ['name' => 'status', 'label' => 'Status', 'type' => 'select', 'options' => ['active', 'invited', 'disabled']],
             ],
         ],

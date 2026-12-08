@@ -8,6 +8,7 @@ use App\Models\InvoiceItem;
 use App\Models\InvoicePayment;
 use App\Models\Lead;
 use App\Models\SiteSetting;
+use App\Services\Finance\InvoiceAccountingIntegrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -16,9 +17,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use InvalidArgumentException;
 
 class AdminInvoiceController extends Controller
 {
+    public function __construct(protected InvoiceAccountingIntegrationService $invoiceAccounting) {}
     public function index(Request $request): View
     {
         $status = strtoupper($request->string('status')->trim()->toString());
@@ -318,6 +321,8 @@ class AdminInvoiceController extends Controller
                 ]);
             }
 
+            $this->invoiceAccounting->syncAllPayments($invoice, Auth::user());
+
             return $invoice;
         });
 
@@ -328,11 +333,34 @@ class AdminInvoiceController extends Controller
 
     public function show(Invoice $invoice): View
     {
-        $invoice->load('items', 'payments', 'creator');
+        $invoice->load('items', 'payments', 'refunds.journalEntry', 'creator');
+
+        $glEntries = \Illuminate\Support\Facades\Schema::hasTable('journal_entries')
+            ? \App\Models\Finance\JournalEntry::with('lines.account')
+                ->where(function ($q) use ($invoice): void {
+                    $q->whereIn('reference_type', ['invoice', 'invoice_advance'])
+                        ->where('reference_id', $invoice->id);
+                })
+                ->orWhere(function ($q) use ($invoice): void {
+                    $paymentIds = $invoice->payments->pluck('id')->all();
+                    if ($paymentIds !== []) {
+                        $q->where('reference_type', 'invoice_payment')->whereIn('reference_id', $paymentIds);
+                    }
+                })
+                ->orderBy('entry_date')
+                ->orderBy('id')
+                ->get()
+            : collect();
+
+        $bankCashAccounts = \Illuminate\Support\Facades\Schema::hasTable('bank_cash_accounts')
+            ? \App\Models\Finance\BankCashAccount::where('is_active', true)->orderBy('account_name')->get()
+            : collect();
 
         return view('admin.invoices.show', [
             'invoice' => $invoice,
             'company' => $this->companyDetails(),
+            'glEntries' => $glEntries,
+            'bankCashAccounts' => $bankCashAccounts,
         ]);
     }
 
@@ -418,6 +446,8 @@ class AdminInvoiceController extends Controller
                     ]);
                 }
             }
+
+            $this->invoiceAccounting->syncAllPayments($invoice, Auth::user());
         });
 
         return redirect()
@@ -439,13 +469,23 @@ class AdminInvoiceController extends Controller
             'notes' => ['nullable', 'string', 'max:255'],
         ]);
 
+        if (! empty($validated['reference_number'])) {
+            $duplicateRef = $invoice->payments()
+                ->where('reference_number', $validated['reference_number'])
+                ->exists();
+            if ($duplicateRef) {
+                return back()->with('alert', "Duplicate payment prevented: reference '{$validated['reference_number']}' is already recorded on {$invoice->invoice_number}.");
+            }
+        }
+
         DB::transaction(function () use ($invoice, $validated): void {
-            $invoice->payments()->create([
+            $payment = $invoice->payments()->create([
                 ...$validated,
                 'created_by' => Auth::id(),
             ]);
 
             $this->syncInvoicePayments($invoice);
+            $this->invoiceAccounting->syncPayment($invoice->fresh(), $payment, Auth::user());
         });
 
         return back()->with('status', 'Payment recorded on invoice '.$invoice->invoice_number.'.');
@@ -456,6 +496,7 @@ class AdminInvoiceController extends Controller
         abort_unless($payment->invoice_id === $invoice->id, 404);
 
         DB::transaction(function () use ($invoice, $payment): void {
+            $this->invoiceAccounting->reversePaymentAccounting($payment, Auth::user());
             $payment->delete();
             $this->syncInvoicePayments($invoice);
         });
@@ -471,23 +512,67 @@ class AdminInvoiceController extends Controller
 
         $newStatus = $validated['status'];
 
-        $updates = ['status' => $newStatus];
+        DB::transaction(function () use ($invoice, $newStatus): void {
+            $updates = ['status' => $newStatus];
 
-        if ($newStatus === Invoice::STATUS_PAID) {
-            $updates['paid_amount'] = $invoice->total_amount;
-            $updates['balance_due'] = 0.00;
-            $updates['paid_at'] = now();
-        } elseif ($newStatus === Invoice::STATUS_CANCELLED) {
-            $updates['cancelled_at'] = now();
-        } elseif ($newStatus === Invoice::STATUS_SENT) {
-            $updates['sent_at'] = $invoice->sent_at ?? now();
-        } elseif ($newStatus === Invoice::STATUS_VIEWED) {
-            $updates['viewed_at'] = $invoice->viewed_at ?? now();
-        }
+            if ($newStatus === Invoice::STATUS_PAID) {
+                $remaining = round(max(0.0, (float) $invoice->balance_due), 2);
+                if ($remaining > 0 && $this->invoiceAccounting->isFinanceLedgerReady()) {
+                    $payment = $invoice->payments()->create([
+                        'payment_date' => now()->toDateString(),
+                        'payment_method' => $invoice->payment_mode ?: 'Account Transfer',
+                        'reference_number' => 'SETTLE-'.$invoice->invoice_number.'-'.($invoice->payments()->count() + 1),
+                        'amount' => $remaining,
+                        'notes' => 'Marked Paid via quick status action',
+                        'created_by' => Auth::id(),
+                    ]);
+                    $this->syncInvoicePayments($invoice);
+                    $this->invoiceAccounting->syncPayment($invoice->fresh(), $payment, Auth::user());
 
-        $invoice->update($updates);
+                    return;
+                }
+
+                $updates['paid_amount'] = $invoice->total_amount;
+                $updates['balance_due'] = 0.00;
+                $updates['paid_at'] = now();
+            } elseif ($newStatus === Invoice::STATUS_CANCELLED) {
+                $updates['cancelled_at'] = now();
+            } elseif ($newStatus === Invoice::STATUS_SENT) {
+                $updates['sent_at'] = $invoice->sent_at ?? now();
+            } elseif ($newStatus === Invoice::STATUS_VIEWED) {
+                $updates['viewed_at'] = $invoice->viewed_at ?? now();
+            }
+
+            $invoice->update($updates);
+
+            if ($newStatus === Invoice::STATUS_CANCELLED) {
+                $this->invoiceAccounting->handleCancellation($invoice->fresh(), Auth::user());
+            } elseif (in_array($newStatus, [Invoice::STATUS_SENT, Invoice::STATUS_VIEWED, Invoice::STATUS_OVERDUE, Invoice::STATUS_PAID], true)) {
+                $this->invoiceAccounting->ensureInvoiceAccrued($invoice->fresh(), Auth::user());
+            }
+        });
 
         return back()->with('status', "Invoice {$invoice->invoice_number} marked as {$newStatus}.");
+    }
+
+    public function recordRefund(Request $request, Invoice $invoice): RedirectResponse
+    {
+        $validated = $request->validate([
+            'refund_date' => ['required', 'date'],
+            'bank_cash_account_id' => ['nullable', 'integer', 'exists:bank_cash_accounts,id'],
+            'payment_method' => ['required', 'string', 'max:40'],
+            'reference_number' => ['nullable', 'string', 'max:100'],
+            'amount' => ['required', 'numeric', 'gt:0'],
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        try {
+            $refund = $this->invoiceAccounting->recordRefund($invoice, $validated, $request->user());
+        } catch (InvalidArgumentException $e) {
+            return back()->with('alert', $e->getMessage());
+        }
+
+        return back()->with('status', "Refund {$refund->refund_number} recorded against {$invoice->invoice_number}.");
     }
 
     public function download(Request $request, Invoice $invoice): Response

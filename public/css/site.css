@@ -7390,3 +7390,200 @@ input, textarea {
         grid-column: span 1;
     }
 }
+
+
+/* ==========================================================================
+   Frontend Employee Login & Navigation Button
+   ========================================================================== */
+.navlinks .login-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid var(--line, #e2e8f0);
+    background: #f8fafc;
+    color: #1d2430;
+    font-weight: 700;
+    transition: border-color .15s ease, color .15s ease, background .15s ease;
+}
+.navlinks .login-link:hover {
+    border-color: var(--orange, #ff5b00);
+    color: var(--orange, #ff5b00);
+    background: #fff7ed;
+}
+@media (max-width: 1100px) {
+    .navlinks .login-link {
+        justify-content: center;
+        margin: 8px 0 0;
+    }
+}
+
+.site-auth-section {
+    padding: 64px max(20px, calc((100vw - var(--container)) / 2));
+    background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    border-top: 1px solid var(--line, #e2e8f0);
+}
+.site-auth-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 48px;
+    align-items: center;
+}
+.site-auth-eyebrow {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 91, 0, 0.1);
+    color: var(--orange, #ff5b00);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+.site-auth-info h1 {
+    font-size: clamp(28px, 3.2vw, 40px);
+    line-height: 1.15;
+    color: #172033;
+    font-weight: 800;
+    margin: 0 0 14px;
+}
+.site-auth-info p {
+    color: #475569;
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0 0 22px;
+}
+.site-auth-features {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 10px;
+}
+.site-auth-features li {
+    position: relative;
+    padding-left: 24px;
+    color: #334155;
+    font-weight: 600;
+    font-size: 14.5px;
+}
+.site-auth-features li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--orange, #ff5b00);
+    font-weight: 800;
+}
+.site-auth-card {
+    background: #ffffff;
+    border: 1px solid var(--line, #e2e8f0);
+    border-radius: 16px;
+    padding: 34px 32px;
+    box-shadow: 0 20px 45px rgba(23, 32, 51, 0.08);
+}
+.site-auth-card-head h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #172033;
+}
+.site-auth-card-head p {
+    margin: 0 0 22px;
+    color: #64748b;
+    font-size: 14px;
+}
+.site-auth-error {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+.site-auth-form {
+    display: grid;
+    gap: 16px;
+}
+.site-auth-form label {
+    display: grid;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #172033;
+}
+.site-auth-form input[type="email"],
+.site-auth-form input[type="password"] {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 500;
+    color: #172033;
+    background: #ffffff;
+}
+.site-auth-form input:focus {
+    outline: none;
+    border-color: var(--orange, #ff5b00);
+    box-shadow: 0 0 0 3px rgba(255, 91, 0, 0.14);
+}
+.site-auth-remember {
+    grid-template-columns: auto 1fr !important;
+    align-items: center;
+    gap: 10px !important;
+    font-weight: 600 !important;
+    color: #475569 !important;
+}
+.site-auth-remember input {
+    width: 18px;
+    height: 18px;
+}
+.site-auth-submit {
+    min-height: 46px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--orange, #ff5b00);
+    color: #ffffff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+.site-auth-submit:hover {
+    background: #e65000;
+}
+.site-auth-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: #64748b;
+}
+.site-auth-footer a {
+    color: var(--orange, #ff5b00);
+    font-weight: 700;
+}
+@media (max-width: 900px) {
+    .site-auth-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+    .site-auth-section {
+        padding-top: 36px;
+        padding-bottom: 44px;
+    }
+    .site-auth-card {
+        padding: 24px 20px;
+    }
+}

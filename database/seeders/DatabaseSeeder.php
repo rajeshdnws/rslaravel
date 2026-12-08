@@ -428,5 +428,10 @@ class DatabaseSeeder extends Seeder
 
         $this->call(InventoryControlSeeder::class);
         $this->call(InvoiceSeeder::class);
+        $this->call(RolePermissionSeeder::class);
+        $this->call(ItDepartmentDesignationSeeder::class);
+        $this->call(LeaveTypeSeeder::class);
+        $this->call(PayrollConfigurationSeeder::class);
+        $this->call(FinanceSeeder::class);
     }
 }

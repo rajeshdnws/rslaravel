@@ -1,99 +1,98 @@
 @extends('admin.layout', ['heading' => $section['title'], 'title' => $section['title']])
 
+@section('content')
 @php
-    function admin_value($record, string $key) {
-        return data_get($record, $key) instanceof \Carbon\CarbonInterface
-            ? data_get($record, $key)->format('Y-m-d H:i')
-            : data_get($record, $key);
+    if (! function_exists('admin_value')) {
+        function admin_value($record, string $key) {
+            return data_get($record, $key) instanceof \Carbon\CarbonInterface
+                ? data_get($record, $key)->format('Y-m-d H:i')
+                : data_get($record, $key);
+        }
     }
+    $selectFields = collect($section['fields'] ?? [])->where('type', 'select');
+    $clearKeys = array_merge(['q'], $selectFields->pluck('name')->toArray());
 @endphp
 
-@section('content')
+<x-admin.page-header :title="$section['title']" :subtitle="$section['description']" :eyebrow="'Records (' . $records->total() . ')'">
+    <x-slot:actions>
+        <a class="admin-button btn-sm" href="{{ route('admin.'.$slug.'.create') }}">{{ $section['primary'] }}</a>
+    </x-slot:actions>
+</x-admin.page-header>
+
 @if (session('status'))
-    <div class="admin-notice">{{ session('status') }}</div>
+    <x-admin.alert type="success">{{ session('status') }}</x-admin.alert>
 @endif
 
 <section class="panel">
-    <div class="panel-head">
-        <div>
-            <h2>{{ $section['title'] }}</h2>
-            <p>{{ $section['description'] }}</p>
-        </div>
-        <a class="admin-button" href="{{ route('admin.'.$slug.'.create') }}">{{ $section['primary'] }}</a>
-    </div>
+    <form class="toolbar" method="get" action="{{ route('admin.'.$slug) }}">
+        <input name="q" type="search" value="{{ request('q') }}" placeholder="Search {{ strtolower($section['title']) }}..." style="min-width: 220px; flex: 1; max-width: 340px;">
 
-    <form class="toolbar" method="get" action="{{ route('admin.'.$slug) }}" style="display: flex; gap: 10px; flex-wrap: wrap;">
-        <input name="q" type="search" value="{{ request('q') }}" placeholder="Search {{ strtolower($section['title']) }}" style="min-width: 200px;">
-        
-        @foreach($section['fields'] as $field)
-            @if(isset($field['type']) && $field['type'] === 'select')
+        @foreach ($section['fields'] as $field)
+            @if (isset($field['type']) && $field['type'] === 'select')
                 <select name="{{ $field['name'] }}" onchange="this.form.submit()">
                     <option value="">All {{ $field['label'] }}s</option>
-                    @foreach($field['options'] as $option)
-                        <option value="{{ $option }}" {{ request($field['name']) == $option ? 'selected' : '' }}>{{ ucfirst(str_replace('-', ' ', $option)) }}</option>
+                    @foreach ($field['options'] as $option)
+                        <option value="{{ $option }}" @selected((string) request($field['name']) === (string) $option)>
+                            {{ ucfirst(str_replace('-', ' ', $option)) }}
+                        </option>
                     @endforeach
                 </select>
             @endif
         @endforeach
 
-        <button type="submit" class="admin-button secondary">Search</button>
-        @if(request()->anyFilled(['q', ...collect($section['fields'])->where('type', 'select')->pluck('name')->toArray()]))
-            <a href="{{ route('admin.'.$slug) }}" class="admin-button" style="background: transparent; color: #64748b; border: 1px solid #e2e8f0;">Clear</a>
+        <button type="submit" class="admin-button secondary btn-sm">Filter</button>
+        @if (request()->anyFilled($clearKeys))
+            <a href="{{ route('admin.'.$slug) }}" class="admin-button secondary btn-sm">Clear</a>
         @endif
     </form>
 
-    <div class="table-wrap">
-        <table>
-            <thead>
+    <x-admin.table>
+        <thead>
+            <tr>
+                @foreach ($section['columns'] as $key => $column)
+                    <th data-sort-col="{{ $loop->index }}">{{ $column }}</th>
+                @endforeach
+                <th style="width:140px; text-align:right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse ($records as $record)
                 <tr>
-                    @foreach ($section['columns'] as $column)
-                        <th>{{ $column }}</th>
-                    @endforeach
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($records as $record)
-                    <tr>
-                        @foreach ($section['columns'] as $key => $column)
-                            <td>{{ admin_value($record, $key) ?: '-' }}</td>
-                        @endforeach
-                        <td class="actions-cell">
-                            <a href="{{ route('admin.'.$slug.'.edit', $record->getKey()) }}">Edit</a>
-                            <form method="post" action="{{ route('admin.'.$slug.'.destroy', $record->getKey()) }}" onsubmit="return confirm('Delete this record?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit">Delete</button>
-                            </form>
+                    @foreach ($section['columns'] as $key => $column)
+                        @php
+                            $val = admin_value($record, $key);
+                        @endphp
+                        <td>
+                            @if ($key === 'status' && is_string($val) && $val !== '')
+                                <x-admin.badge :variant="$val">{{ ucfirst(str_replace('_', ' ', $val)) }}</x-admin.badge>
+                            @else
+                                {{ $val ?: '-' }}
+                            @endif
                         </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="{{ count($section['columns']) + 1 }}">No records yet. Create one to start saving data in MySQL.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+                    @endforeach
+                    <td class="actions-cell" style="justify-content:flex-end;">
+                        <a href="{{ route('admin.'.$slug.'.edit', $record->getKey()) }}" title="Edit record">Edit</a>
+                        <form method="post" action="{{ route('admin.'.$slug.'.destroy', $record->getKey()) }}" data-confirm="Delete this record permanently?" data-confirm-title="Delete {{ $section['title'] }}">
+                            @csrf
+                            @method('delete')
+                            <button type="submit" title="Delete record">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="{{ count($section['columns']) + 1 }}" style="padding:0; border:0;">
+                        <x-admin.empty-state icon="folder" title="No {{ strtolower($section['title']) }} yet" description="Create your first record to populate this module.">
+                            <x-slot:action>
+                                <a class="admin-button btn-sm" href="{{ route('admin.'.$slug.'.create') }}">{{ $section['primary'] }}</a>
+                            </x-slot:action>
+                        </x-admin.empty-state>
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </x-admin.table>
 
-    @if ($records->hasPages())
-        <nav class="pagination" aria-label="{{ $section['title'] }} pagination">
-            @if ($records->onFirstPage())
-                <span class="page-link disabled">Previous</span>
-            @else
-                <a class="page-link" href="{{ $records->previousPageUrl() }}">Previous</a>
-            @endif
-
-            <span class="page-status">
-                Page {{ $records->currentPage() }} of {{ $records->lastPage() }}
-            </span>
-
-            @if ($records->hasMorePages())
-                <a class="page-link" href="{{ $records->nextPageUrl() }}">Next</a>
-            @else
-                <span class="page-link disabled">Next</span>
-            @endif
-        </nav>
-    @endif
+    <x-admin.pagination :paginator="$records" />
 </section>
 @endsection
