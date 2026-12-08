@@ -27,6 +27,12 @@
                 <p>Enter your credentials to continue to the employee portal.</p>
             </div>
 
+            @if (session('status'))
+                <div class="site-auth-success" role="status">
+                    {{ session('status') }}
+                </div>
+            @endif
+
             @if ($errors->any())
                 <div class="site-auth-error" role="alert">
                     {{ $errors->first() }}
@@ -45,10 +51,13 @@
                     <input type="password" name="password" placeholder="Enter your password" required>
                 </label>
 
-                <label class="site-auth-remember">
-                    <input type="checkbox" name="remember" value="1">
-                    <span>Keep me signed in</span>
-                </label>
+                <div class="site-auth-row">
+                    <label class="site-auth-remember">
+                        <input type="checkbox" name="remember" value="1">
+                        <span>Keep me signed in</span>
+                    </label>
+                    <a class="site-auth-link" href="{{ route('password.request') }}">Forgot Password?</a>
+                </div>
 
                 <button type="submit" class="site-auth-submit">Sign In to Employee Portal</button>
             </form>

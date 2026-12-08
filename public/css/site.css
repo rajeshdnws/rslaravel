@@ -7587,3 +7587,29 @@ input, textarea {
         padding: 24px 20px;
     }
 }
+
+.site-auth-success {
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #065f46;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+.site-auth-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.site-auth-link {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--orange, #ff5b00);
+}
+.site-auth-link:hover {
+    text-decoration: underline;
+}

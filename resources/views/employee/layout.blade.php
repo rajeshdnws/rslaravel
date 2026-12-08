@@ -65,6 +65,10 @@
                         <span class="erp-nav-icon"><x-admin.icon name="user" :size="18" /></span>
                         <span class="erp-nav-label">My Profile</span>
                     </a>
+                    <a class="erp-nav-single {{ request()->routeIs('employee.password*') ? 'active' : '' }}" href="{{ route('employee.password.edit') }}" data-tooltip="Change Password">
+                        <span class="erp-nav-icon"><x-admin.icon name="lock" :size="18" /></span>
+                        <span class="erp-nav-label">Change Password</span>
+                    </a>
                     <a class="erp-nav-single {{ request()->routeIs('employee.attendance*', 'admin.attendance.my') ? 'active' : '' }}" href="{{ route('employee.attendance') }}" data-tooltip="Attendance Details">
                         <span class="erp-nav-icon"><x-admin.icon name="clock" :size="18" /></span>
                         <span class="erp-nav-label">Attendance Details</span>
@@ -167,6 +171,9 @@
                         <div class="erp-dropdown-menu" data-dropdown-menu>
                             <a class="erp-dropdown-item" href="{{ route('employee.profile') }}">
                                 <x-admin.icon name="user" :size="15" /><span>My Profile</span>
+                            </a>
+                            <a class="erp-dropdown-item" href="{{ route('employee.password.edit') }}">
+                                <x-admin.icon name="lock" :size="15" /><span>Change Password</span>
                             </a>
                             <a class="erp-dropdown-item" href="{{ route('employee.notifications') }}">
                                 <x-admin.icon name="bell" :size="15" /><span>Notifications</span>

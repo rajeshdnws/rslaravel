@@ -46,10 +46,13 @@
                     <input type="password" name="password" placeholder="Enter your password" required>
                 </label>
 
-                <label class="remember-row">
-                    <input type="checkbox" name="remember" value="1">
-                    <span style="font-weight:600; color:var(--muted);">Keep me signed in on this device</span>
-                </label>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <label class="remember-row" style="margin:0;">
+                        <input type="checkbox" name="remember" value="1">
+                        <span style="font-weight:600; color:var(--muted);">Keep me signed in</span>
+                    </label>
+                    <a href="{{ route('password.request') }}" style="font-size:12.5px; font-weight:700; color:var(--orange);">Forgot password?</a>
+                </div>
 
                 <button class="admin-button" type="submit" style="width:100%; margin-top:4px;">Sign In</button>
             </form>

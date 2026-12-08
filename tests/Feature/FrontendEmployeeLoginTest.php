@@ -10,8 +10,11 @@ use App\Models\Security\Role;
 use App\Models\User;
 use Database\Seeders\ItDepartmentDesignationSeeder;
 use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -292,5 +295,150 @@ class FrontendEmployeeLoginTest extends TestCase
         $this->delete(route('employee.documents.destroy', $panDoc))
             ->assertRedirect('/portal/profile?tab=documents');
         $this->assertDatabaseMissing('employee_documents', ['id' => $panDoc->id]);
+    }
+
+    public function test_employee_can_change_password_inside_portal(): void
+    {
+        $employeeRole = Role::where('slug', 'employee')->firstOrFail();
+
+        $user = User::factory()->create([
+            'email' => 'changepass.emp@rsorangetech.test',
+            'password' => 'OldPass@123',
+            'role' => 'staff',
+            'role_id' => $employeeRole->id,
+            'status' => 'active',
+        ]);
+
+        Employee::create([
+            'employee_code' => 'RS-PASS-01',
+            'user_id' => $user->id,
+            'first_name' => 'Riya',
+            'last_name' => 'Sen',
+            'email' => $user->email,
+            'joining_date' => now()->subMonth()->toDateString(),
+            'employment_type' => 'full_time',
+            'employment_status' => 'active',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('employee.password.edit'))
+            ->assertOk()
+            ->assertSee('Change Password')
+            ->assertDontSee('/admin/');
+
+        // Wrong current password rejected
+        $this->actingAs($user)
+            ->put(route('employee.password.update'), [
+                'current_password' => 'WrongPass@123',
+                'password' => 'NewPass@456',
+                'password_confirmation' => 'NewPass@456',
+            ])
+            ->assertSessionHasErrors(['current_password']);
+
+        // Same password rejected
+        $this->actingAs($user)
+            ->put(route('employee.password.update'), [
+                'current_password' => 'OldPass@123',
+                'password' => 'OldPass@123',
+                'password_confirmation' => 'OldPass@123',
+            ])
+            ->assertSessionHasErrors(['password']);
+
+        // Valid change succeeds
+        $this->actingAs($user)
+            ->put(route('employee.password.update'), [
+                'current_password' => 'OldPass@123',
+                'password' => 'NewPass@456',
+                'password_confirmation' => 'NewPass@456',
+            ])
+            ->assertRedirect(route('employee.password.edit'));
+
+        $this->assertTrue(Hash::check('NewPass@456', $user->fresh()->password));
+
+        $this->post(route('logout'))->assertRedirect(route('login'));
+
+        $this->post(route('login.store'), [
+            'email' => $user->email,
+            'password' => 'NewPass@456',
+        ])->assertRedirect('/portal');
+    }
+
+    public function test_employee_can_request_and_complete_forgot_password_reset(): void
+    {
+        Notification::fake();
+
+        $employeeRole = Role::where('slug', 'employee')->firstOrFail();
+
+        $activeUser = User::factory()->create([
+            'email' => 'forgot.emp@rsorangetech.test',
+            'password' => 'Initial@123',
+            'role' => 'staff',
+            'role_id' => $employeeRole->id,
+            'status' => 'active',
+        ]);
+
+        Employee::create([
+            'employee_code' => 'RS-RST-01',
+            'user_id' => $activeUser->id,
+            'first_name' => 'Manav',
+            'last_name' => 'Roy',
+            'email' => $activeUser->email,
+            'joining_date' => now()->subMonth()->toDateString(),
+            'employment_type' => 'full_time',
+            'employment_status' => 'active',
+        ]);
+
+        $inactiveUser = User::factory()->create([
+            'email' => 'inactive.emp@rsorangetech.test',
+            'password' => 'Initial@123',
+            'role' => 'staff',
+            'role_id' => $employeeRole->id,
+            'status' => 'inactive',
+        ]);
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Forgot Password?')
+            ->assertSee(route('password.request'));
+
+        $this->get(route('password.request'))
+            ->assertOk()
+            ->assertSee('Forgot Password');
+
+        // Inactive user receives generic message without dispatching reset token
+        $this->post(route('password.email'), ['email' => $inactiveUser->email])
+            ->assertRedirect();
+        Notification::assertNothingSentTo($inactiveUser);
+
+        // Active employee receives reset link notification
+        $this->post(route('password.email'), ['email' => $activeUser->email])
+            ->assertRedirect();
+
+        $resetToken = null;
+        Notification::assertSentTo($activeUser, ResetPassword::class, function (ResetPassword $notification) use (&$resetToken): bool {
+            $resetToken = $notification->token;
+
+            return true;
+        });
+
+        $this->assertNotNull($resetToken);
+
+        $this->get(route('password.reset', ['token' => $resetToken, 'email' => $activeUser->email]))
+            ->assertOk()
+            ->assertSee('Set New Password');
+
+        $this->post(route('password.update'), [
+            'token' => $resetToken,
+            'email' => $activeUser->email,
+            'password' => 'ResetPass@789',
+            'password_confirmation' => 'ResetPass@789',
+        ])->assertRedirect(route('login'));
+
+        $this->assertTrue(Hash::check('ResetPass@789', $activeUser->fresh()->password));
+
+        $this->post(route('login.store'), [
+            'email' => $activeUser->email,
+            'password' => 'ResetPass@789',
+        ])->assertRedirect('/portal');
     }
 }

@@ -25,6 +25,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -437,6 +438,38 @@ class EmployeePortalController extends Controller
         return redirect()
             ->route('employee.profile', ['tab' => 'documents'])
             ->with('status', "Document '{$title}' deleted.");
+    }
+
+    public function editPassword(): View
+    {
+        return view('employee.change-password');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string', 'current_password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+        ], [
+            'current_password.current_password' => 'Your current password is incorrect.',
+            'password.different' => 'New password must be different from your current password.',
+        ]);
+
+        $user->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        AuditLogger::log(
+            action: 'self_password_changed',
+            auditable: $user->employee ?? $user,
+            summary: "Employee {$user->email} changed portal login password"
+        );
+
+        return redirect()
+            ->route('employee.password.edit')
+            ->with('status', 'Your password has been updated successfully.');
     }
 
     public function downloadDocument(Request $request, EmployeeDocument $document): StreamedResponse

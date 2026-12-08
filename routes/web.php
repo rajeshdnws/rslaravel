@@ -439,6 +439,10 @@ Route::post('/chatbot-submit', [\App\Http\Controllers\ChatbotController::class, 
 Route::get('/login', [FrontendAuthController::class, 'create'])->name('login');
 Route::post('/login', [FrontendAuthController::class, 'store'])->name('login.store');
 Route::post('/logout', [FrontendAuthController::class, 'destroy'])->name('logout');
+Route::get('/forgot-password', [FrontendAuthController::class, 'forgotPassword'])->name('password.request');
+Route::post('/forgot-password', [FrontendAuthController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('password.email');
+Route::get('/reset-password/{token}', [FrontendAuthController::class, 'showResetForm'])->name('password.reset');
+Route::post('/reset-password', [FrontendAuthController::class, 'resetPassword'])->name('password.update');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/login', [AdminAuthController::class, 'create'])->name('login');
@@ -738,6 +742,8 @@ Route::prefix('portal')->name('employee.')->middleware(EnsureAdminUser::class)->
     Route::get('/profile', [EmployeePortalController::class, 'profile'])->name('profile');
     Route::get('/profile/edit', [EmployeePortalController::class, 'editProfile'])->name('profile.edit');
     Route::put('/profile', [EmployeePortalController::class, 'updateProfile'])->name('profile.update');
+    Route::get('/password', [EmployeePortalController::class, 'editPassword'])->name('password.edit');
+    Route::put('/password', [EmployeePortalController::class, 'updatePassword'])->name('password.update');
     Route::post('/profile/documents', [EmployeePortalController::class, 'uploadDocument'])->name('documents.store');
     Route::get('/profile/photo', [EmployeePortalController::class, 'photo'])->name('profile.photo');
     Route::get('/attendance', [AttendanceController::class, 'myAttendance'])->name('attendance');
@@ -770,5 +776,5 @@ Route::prefix('portal')->name('employee.')->middleware(EnsureAdminUser::class)->
 });
 
 Route::get('/{slug}/', [PublicContentController::class, 'page'])
-    ->where('slug', '^(?!admin|portal|blog|wordpress-content|login|logout).+')
+    ->where('slug', '^(?!admin|portal|blog|wordpress-content|login|logout|forgot-password|reset-password).+')
     ->name('pages.show');

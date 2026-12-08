@@ -59,6 +59,7 @@
             @endif
             @if ($isPortalRoute && auth()->user()->can('updateOwnProfile', $employee))
                 <a class="admin-button" href="{{ route('employee.profile.edit') }}">Edit My Profile</a>
+                <a class="admin-button secondary" href="{{ route('employee.password.edit') }}">Change Password</a>
             @elseif (! $isPortalRoute)
                 @can('update', $employee)
                     <a class="admin-button" href="{{ route('admin.employees.edit', $employee) }}">Edit Profile</a>
