@@ -10,12 +10,16 @@ use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\Payroll\PayrollAccountingEntry;
 use App\Services\Finance\FinancialStatementService;
+use App\Services\Finance\InvoiceAccountingIntegrationService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class FinanceDashboardController extends Controller
 {
-    public function __construct(protected FinancialStatementService $statements) {}
+    public function __construct(
+        protected FinancialStatementService $statements,
+        protected InvoiceAccountingIntegrationService $invoiceAccounting
+    ) {}
 
     public function index(Request $request): View
     {
@@ -51,6 +55,18 @@ class FinanceDashboardController extends Controller
             ->limit(6)
             ->get();
 
+        $paidInvoices = Invoice::query()
+            ->where('status', Invoice::STATUS_PAID)
+            ->orderByDesc('paid_at')
+            ->orderByDesc('invoice_date')
+            ->orderByDesc('id')
+            ->limit(8)
+            ->get();
+
+        $paidInvoicesTotal = round((float) Invoice::where('status', Invoice::STATUS_PAID)->sum('total_amount'), 2);
+        $paidInvoicesCount = Invoice::where('status', Invoice::STATUS_PAID)->count();
+        $unsyncedInvoiceIds = $this->invoiceAccounting->unsyncedInvoiceIds()->all();
+
         $pendingExpenses = FinanceExpense::with('vendor')
             ->whereIn('payment_status', ['unpaid', 'partial'])
             ->orderBy('due_date')
@@ -60,9 +76,14 @@ class FinanceDashboardController extends Controller
         return view('admin.finance.dashboard', [
             'metrics' => $metrics,
             'unsyncedInvoicePaymentsCount' => $unsyncedInvoicePaymentsCount,
+            'unsyncedInvoicesCount' => count($unsyncedInvoiceIds),
+            'unsyncedInvoiceIds' => $unsyncedInvoiceIds,
             'unsyncedPayrollCount' => $unsyncedPayrollCount,
             'recentEntries' => $recentEntries,
             'outstandingInvoices' => $outstandingInvoices,
+            'paidInvoices' => $paidInvoices,
+            'paidInvoicesTotal' => $paidInvoicesTotal,
+            'paidInvoicesCount' => $paidInvoicesCount,
             'pendingExpenses' => $pendingExpenses,
         ]);
     }

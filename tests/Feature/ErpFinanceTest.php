@@ -480,6 +480,99 @@ class ErpFinanceTest extends TestCase
             $this->actingAs($this->hrUser)->get(route($name))->assertForbidden();
             $this->actingAs($this->employeeUser)->get(route($name))->assertForbidden();
         }
+
+        $this->actingAs($this->hrUser)->post(route('admin.finance.incomes.sync-all-invoices'))->assertForbidden();
+        $this->actingAs($this->employeeUser)->post(route('admin.finance.incomes.sync-all-invoices'))->assertForbidden();
+    }
+
+    public function test_paid_invoices_display_on_finance_dashboard_and_sync_to_ledger(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-08 14:00:00'));
+
+        $admin = User::factory()->create([
+            'role' => 'administrator',
+            'status' => 'active',
+        ]);
+
+        // 1. Legacy PAID invoice created without payment rows or GL entries (e.g. before Finance GL setup)
+        $legacyPaid = Invoice::create([
+            'invoice_number' => 'INV-5-0026',
+            'customer_name' => 'Harsh',
+            'invoice_date' => '2026-12-02',
+            'due_date' => '2026-12-09',
+            'currency' => 'INR',
+            'subtotal' => 10000,
+            'gst_rate' => 18,
+            'tax_amount' => 1800,
+            'total_amount' => 11800,
+            'paid_amount' => 11800,
+            'balance_due' => 0,
+            'paid_at' => '2026-12-03',
+            'status' => Invoice::STATUS_PAID,
+        ]);
+
+        $this->actingAs($this->financeUser)
+            ->get(route('admin.finance.dashboard'))
+            ->assertOk()
+            ->assertSee('Paid Invoices')
+            ->assertSee('INV-5-0026')
+            ->assertSee('Harsh')
+            ->assertSee('INR 11,800.00')
+            ->assertSee('Sync to Ledger')
+            ->assertSee('Sync Invoices to Ledger');
+
+        // Clicking bulk sync posts accrual + receipt for INV-5-0026 without duplication
+        $this->actingAs($this->financeUser)
+            ->post(route('admin.finance.incomes.sync-all-invoices'))
+            ->assertRedirect();
+
+        $this->assertSame(1, InvoicePayment::where('invoice_id', $legacyPaid->id)->count());
+        $this->assertSame(1, FinanceIncome::where('invoice_id', $legacyPaid->id)->count());
+        $this->assertSame(10000.0, FinanceAccount::where('code', FinanceAccount::CODE_SERVICE_REVENUE)->firstOrFail()->balance());
+        $this->assertSame(11800.0, BankCashAccount::where('account_kind', 'bank')->firstOrFail()->glAccount->balance());
+        $this->assertSame(0.0, FinanceAccount::where('code', FinanceAccount::CODE_AR)->firstOrFail()->balance());
+
+        // Calling sync again must not duplicate entries
+        $this->actingAs($this->financeUser)
+            ->post(route('admin.finance.incomes.sync-all-invoices'))
+            ->assertRedirect();
+
+        $this->assertSame(1, InvoicePayment::where('invoice_id', $legacyPaid->id)->count());
+        $this->assertSame(1, FinanceIncome::where('invoice_id', $legacyPaid->id)->count());
+
+        // 2. New PAID invoice created via AdminInvoiceController without explicit payment lines auto-syncs immediately
+        $this->actingAs($admin)->post(route('admin.invoices.store'), [
+            'invoice_number' => 'INV-5-0028',
+            'status' => Invoice::STATUS_PAID,
+            'customer_name' => 'Kiran Tech',
+            'invoice_date' => '2026-12-08',
+            'due_date' => '2026-12-15',
+            'currency' => 'INR',
+            'gst_rate' => 18,
+            'discount_rate' => 0,
+            'items' => [
+                [
+                    'description' => 'Cloud Setup',
+                    'quantity' => 1,
+                    'unit_price' => 5000,
+                ],
+            ],
+        ])->assertRedirect(route('admin.invoices'));
+
+        $newPaid = Invoice::where('invoice_number', 'INV-5-0028')->firstOrFail();
+        $this->assertSame(1, InvoicePayment::where('invoice_id', $newPaid->id)->count());
+        $this->assertSame(1, FinanceIncome::where('invoice_id', $newPaid->id)->count());
+        $this->assertSame(15000.0, FinanceAccount::where('code', FinanceAccount::CODE_SERVICE_REVENUE)->firstOrFail()->balance());
+        $this->assertSame(17700.0, BankCashAccount::where('account_kind', 'bank')->firstOrFail()->glAccount->balance());
+
+        $this->actingAs($this->financeUser)
+            ->get(route('admin.finance.dashboard'))
+            ->assertOk()
+            ->assertSee('INV-5-0026')
+            ->assertSee('INV-5-0028')
+            ->assertSee('15,000.00')
+            ->assertSee('Synced')
+            ->assertDontSee('Sync Invoices to Ledger');
     }
 
     private function makeUser(string $email, Role $role): User

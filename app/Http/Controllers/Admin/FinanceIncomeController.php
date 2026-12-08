@@ -7,17 +7,24 @@ use App\Models\Finance\BankCashAccount;
 use App\Models\Finance\FinanceAccount;
 use App\Models\Finance\FinanceIncome;
 use App\Models\Finance\JournalEntry;
+use App\Models\Invoice;
 use App\Models\InvoicePayment;
 use App\Models\Payroll\PayrollAccountingEntry;
 use App\Services\Finance\FinanceTransactionService;
+use App\Services\Finance\InvoiceAccountingIntegrationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use InvalidArgumentException;
 
 class FinanceIncomeController extends Controller
 {
-    public function __construct(protected FinanceTransactionService $transactions) {}
+    public function __construct(
+        protected FinanceTransactionService $transactions,
+        protected InvoiceAccountingIntegrationService $invoiceAccounting
+    ) {}
 
     public function index(Request $request): View
     {
@@ -105,6 +112,39 @@ class FinanceIncomeController extends Controller
         }
 
         return back()->with('status', "Invoice payment synced as {$income->income_number} ({$income->journalEntry?->entry_number}).");
+    }
+
+    public function syncSingleInvoice(Request $request, Invoice $invoice): RedirectResponse
+    {
+        if (in_array($invoice->status, [Invoice::STATUS_DRAFT, Invoice::STATUS_CANCELLED], true) || (float) $invoice->total_amount <= 0) {
+            return back()->with('alert', "Invoice {$invoice->invoice_number} is draft, cancelled, or zero-value and cannot be synced.");
+        }
+
+        if (! $this->invoiceAccounting->isFinanceLedgerReady() && Schema::hasTable('finance_accounts')) {
+            app(\Database\Seeders\FinanceSeeder::class)->run();
+        }
+
+        try {
+            DB::transaction(function () use ($invoice, $request): void {
+                $this->invoiceAccounting->syncAllPayments($invoice->fresh(), $request->user());
+            });
+        } catch (InvalidArgumentException $e) {
+            return back()->with('alert', $e->getMessage());
+        }
+
+        return back()->with('status', "Invoice {$invoice->invoice_number} synced to the Finance Ledger.");
+    }
+
+    public function syncAllInvoices(Request $request): RedirectResponse
+    {
+        $count = $this->invoiceAccounting->syncPendingInvoices($request->user());
+
+        return back()->with(
+            'status',
+            $count > 0
+                ? "Synced {$count} pending invoice(s) and receipts to the Finance Ledger."
+                : 'All eligible invoices are already synced to the Finance Ledger.'
+        );
     }
 
     public function syncPayrollEntry(Request $request, PayrollAccountingEntry $payrollEntry): RedirectResponse

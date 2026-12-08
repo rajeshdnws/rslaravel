@@ -59,10 +59,21 @@ class InvoiceAccountingIntegrationService
             return $existing;
         }
 
+        // Guard against double-recognizing revenue if invoice payments were previously synced without an accrual entry
+        if (FinanceIncome::where('invoice_id', $invoice->id)->exists()) {
+            $this->syncAdvanceReceived($invoice, $actor);
+
+            return null;
+        }
+
         $taxableRevenue = round(max(0.0, (float) $invoice->subtotal - (float) $invoice->discount_amount), 2);
         $taxAmount = round((float) $invoice->tax_amount, 2);
         $tdsAmount = round((float) $invoice->tds_amount, 2);
         $arAmount = round((float) $invoice->total_amount, 2);
+
+        if ($taxableRevenue <= 0 && $taxAmount <= 0 && $arAmount > 0) {
+            $taxableRevenue = $arAmount;
+        }
 
         $arAccount = $this->systemAccount(FinanceAccount::CODE_AR);
         $revAccount = $this->systemAccount(FinanceAccount::CODE_SERVICE_REVENUE);
@@ -143,14 +154,122 @@ class InvoiceAccountingIntegrationService
             return;
         }
 
+        if ($invoice->status === Invoice::STATUS_DRAFT || $invoice->status === Invoice::STATUS_CANCELLED) {
+            return;
+        }
+
         $this->ensureInvoiceAccrued($invoice, $actor);
         $invoice->load('payments');
+
+        $recordedSum = round((float) $invoice->advance_received + (float) $invoice->payments->sum('amount'), 2);
+        $paidTarget = $invoice->status === Invoice::STATUS_PAID
+            ? max((float) $invoice->total_amount, (float) $invoice->paid_amount)
+            : (float) $invoice->paid_amount;
+        $unrecordedPaid = round(max(0.0, $paidTarget - $recordedSum), 2);
+
+        if ($unrecordedPaid > 0.01) {
+            $invoice->payments()->create([
+                'payment_date' => ($invoice->paid_at?->toDateString()) ?? ($invoice->invoice_date?->toDateString()) ?? now()->toDateString(),
+                'payment_method' => $invoice->payment_mode ?: 'Account Transfer',
+                'reference_number' => 'SETTLE-'.$invoice->invoice_number.'-'.($invoice->payments->count() + 1),
+                'amount' => $unrecordedPaid,
+                'notes' => 'Auto-recorded receipt for paid invoice',
+                'created_by' => $actor->id,
+            ]);
+            $invoice->load('payments');
+        }
 
         foreach ($invoice->payments as $payment) {
             if (! FinanceIncome::where('invoice_payment_id', $payment->id)->exists()) {
                 $this->transactions->syncInvoicePaymentToFinance($payment, $actor);
             }
         }
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, int>
+     */
+    public function unsyncedInvoiceIds(): \Illuminate\Support\Collection
+    {
+        if (! Schema::hasTable('invoices') || ! Schema::hasTable('journal_entries') || ! Schema::hasTable('finance_incomes')) {
+            return collect();
+        }
+
+        $accruedIds = JournalEntry::query()
+            ->where('reference_type', 'invoice')
+            ->whereIn('status', ['posted', 'reversed'])
+            ->pluck('reference_id')
+            ->flip();
+
+        $incomeByInvoice = FinanceIncome::query()
+            ->whereNotNull('invoice_id')
+            ->selectRaw('invoice_id, SUM(total_amount) as synced_total')
+            ->groupBy('invoice_id')
+            ->pluck('synced_total', 'invoice_id');
+
+        $syncedPaymentIds = FinanceIncome::query()
+            ->whereNotNull('invoice_payment_id')
+            ->pluck('invoice_payment_id')
+            ->flip();
+
+        return Invoice::query()
+            ->with('payments:id,invoice_id,amount')
+            ->whereNotIn('status', [Invoice::STATUS_DRAFT, Invoice::STATUS_CANCELLED])
+            ->where('total_amount', '>', 0)
+            ->get()
+            ->filter(function (Invoice $invoice) use ($accruedIds, $incomeByInvoice, $syncedPaymentIds): bool {
+                $hasAccrual = $accruedIds->has($invoice->id);
+                $syncedIncomeTotal = (float) ($incomeByInvoice->get($invoice->id) ?? 0);
+
+                if (! $hasAccrual && $syncedIncomeTotal <= 0) {
+                    return true;
+                }
+
+                foreach ($invoice->payments as $payment) {
+                    if (! $syncedPaymentIds->has($payment->id)) {
+                        return true;
+                    }
+                }
+
+                $recordedSum = round((float) $invoice->advance_received + (float) $invoice->payments->sum('amount'), 2);
+                $paidTarget = $invoice->status === Invoice::STATUS_PAID
+                    ? max((float) $invoice->total_amount, (float) $invoice->paid_amount)
+                    : (float) $invoice->paid_amount;
+
+                return round($paidTarget - $recordedSum, 2) > 0.01;
+            })
+            ->pluck('id')
+            ->values();
+    }
+
+    public function syncPendingInvoices(?User $actor): int
+    {
+        if (! $actor) {
+            return 0;
+        }
+
+        if (! $this->isFinanceLedgerReady() && Schema::hasTable('finance_accounts') && FinanceAccount::count() === 0) {
+            app(\Database\Seeders\FinanceSeeder::class)->run();
+        }
+
+        if (! $this->isFinanceLedgerReady()) {
+            return 0;
+        }
+
+        $ids = $this->unsyncedInvoiceIds();
+        if ($ids->isEmpty()) {
+            return 0;
+        }
+
+        $synced = 0;
+        foreach (Invoice::whereIn('id', $ids)->orderBy('id')->get() as $invoice) {
+            DB::transaction(function () use ($invoice, $actor): void {
+                $this->syncAllPayments($invoice, $actor);
+            });
+            $synced++;
+        }
+
+        return $synced;
     }
 
     public function reversePaymentAccounting(InvoicePayment $payment, ?User $actor): void

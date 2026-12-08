@@ -39,16 +39,27 @@
         </form>
     </div>
 
-    @if ($unsyncedInvoicePaymentsCount > 0 || $unsyncedPayrollCount > 0)
-        <div class="admin-notice" style="margin-bottom:0;">
-            Integration Pending:
-            @if ($unsyncedInvoicePaymentsCount > 0)
-                <strong>{{ $unsyncedInvoicePaymentsCount }}</strong> invoice payment(s) &middot;
+    @if (($unsyncedInvoicesCount ?? 0) > 0 || $unsyncedInvoicePaymentsCount > 0 || $unsyncedPayrollCount > 0)
+        <div class="admin-notice" style="margin-bottom:0; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div>
+                Integration Pending:
+                @if (($unsyncedInvoicesCount ?? 0) > 0)
+                    <strong>{{ $unsyncedInvoicesCount }}</strong> invoice(s) &middot;
+                @endif
+                @if ($unsyncedInvoicePaymentsCount > 0)
+                    <strong>{{ $unsyncedInvoicePaymentsCount }}</strong> invoice payment(s) &middot;
+                @endif
+                @if ($unsyncedPayrollCount > 0)
+                    <strong>{{ $unsyncedPayrollCount }}</strong> approved payroll batch(es)
+                @endif
+                ready to sync on <a href="{{ route('admin.finance.incomes') }}" style="text-decoration:underline; font-weight:700;">Income &amp; Ledger Sync</a>.
+            </div>
+            @if (($unsyncedInvoicesCount ?? 0) > 0 && auth()->user()?->hasPermission('finance.income'))
+                <form method="POST" action="{{ route('admin.finance.incomes.sync-all-invoices') }}" style="margin:0;">
+                    @csrf
+                    <button type="submit" class="admin-button" style="padding:5px 12px; font-size:12px; min-height:32px;">Sync Invoices to Ledger</button>
+                </form>
             @endif
-            @if ($unsyncedPayrollCount > 0)
-                <strong>{{ $unsyncedPayrollCount }}</strong> approved payroll batch(es)
-            @endif
-            ready to sync on <a href="{{ route('admin.finance.incomes') }}" style="text-decoration:underline; font-weight:700;">Income &amp; Ledger Sync</a>.
         </div>
     @endif
 </section>
@@ -234,4 +245,72 @@
         </div>
     </section>
 </div>
+
+<section class="panel invoice-panel" style="margin-top:20px;">
+    <div class="invoice-panel-head">
+        <div>
+            <h2>Paid Invoices</h2>
+            <p class="invoice-subtitle" style="margin:2px 0 0;">
+                {{ $paidInvoicesCount }} paid invoice(s) &middot; Total: &#8377;{{ number_format((float) $paidInvoicesTotal, 2) }}
+            </p>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            @if (($unsyncedInvoicesCount ?? 0) > 0 && auth()->user()?->hasPermission('finance.income'))
+                <form method="POST" action="{{ route('admin.finance.incomes.sync-all-invoices') }}" style="margin:0;">
+                    @csrf
+                    <button type="submit" class="admin-button" style="padding:5px 10px; font-size:12px; min-height:32px;">Sync All ({{ $unsyncedInvoicesCount }})</button>
+                </form>
+            @endif
+            <a href="{{ route('admin.invoices', ['status' => \App\Models\Invoice::STATUS_PAID]) }}" class="admin-button secondary" style="padding:5px 10px; font-size:12px;">All Paid Invoices</a>
+        </div>
+    </div>
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Invoice #</th>
+                    <th>Customer</th>
+                    <th>Invoice Date</th>
+                    <th>Paid Date</th>
+                    <th>Total Amount</th>
+                    <th>Paid Amount</th>
+                    <th>Ledger Sync</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($paidInvoices as $inv)
+                    @php
+                        $isUnsynced = in_array($inv->id, $unsyncedInvoiceIds ?? [], true);
+                    @endphp
+                    <tr>
+                        <td>
+                            <a class="invoice-number-link" href="{{ route('admin.invoices.show', $inv) }}">
+                                <strong>{{ $inv->invoice_number }}</strong>
+                            </a>
+                        </td>
+                        <td>{{ $inv->customer_name }}</td>
+                        <td>{{ $inv->invoice_date?->format('M j, Y') ?? '-' }}</td>
+                        <td>{{ ($inv->paid_at ?? $inv->invoice_date)?->format('M j, Y') ?? '-' }}</td>
+                        <td><strong>{{ $inv->currency ?? 'INR' }} {{ number_format((float) $inv->total_amount, 2) }}</strong></td>
+                        <td>{{ $inv->currency ?? 'INR' }} {{ number_format((float) $inv->paid_amount, 2) }}</td>
+                        <td>
+                            @if (! $isUnsynced)
+                                <x-admin.badge variant="PAID">Synced</x-admin.badge>
+                            @elseif (auth()->user()?->hasPermission('finance.income'))
+                                <form method="POST" action="{{ route('admin.finance.incomes.sync-invoice', $inv) }}" style="margin:0;">
+                                    @csrf
+                                    <button type="submit" class="admin-button secondary" style="padding:4px 10px; font-size:11px; min-height:28px;">Sync to Ledger</button>
+                                </form>
+                            @else
+                                <x-admin.badge variant="OVERDUE">Pending Sync</x-admin.badge>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="7" style="text-align:center; color:#64748b;">No paid invoices recorded yet.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</section>
 @endsection

@@ -527,7 +527,7 @@ class AdminInvoiceController extends Controller
                         'created_by' => Auth::id(),
                     ]);
                     $this->syncInvoicePayments($invoice);
-                    $this->invoiceAccounting->syncPayment($invoice->fresh(), $payment, Auth::user());
+                    $this->invoiceAccounting->syncAllPayments($invoice->fresh(), Auth::user());
 
                     return;
                 }
@@ -547,7 +547,9 @@ class AdminInvoiceController extends Controller
 
             if ($newStatus === Invoice::STATUS_CANCELLED) {
                 $this->invoiceAccounting->handleCancellation($invoice->fresh(), Auth::user());
-            } elseif (in_array($newStatus, [Invoice::STATUS_SENT, Invoice::STATUS_VIEWED, Invoice::STATUS_OVERDUE, Invoice::STATUS_PAID], true)) {
+            } elseif ($newStatus === Invoice::STATUS_PAID) {
+                $this->invoiceAccounting->syncAllPayments($invoice->fresh(), Auth::user());
+            } elseif (in_array($newStatus, [Invoice::STATUS_SENT, Invoice::STATUS_VIEWED, Invoice::STATUS_OVERDUE], true)) {
                 $this->invoiceAccounting->ensureInvoiceAccrued($invoice->fresh(), Auth::user());
             }
         });

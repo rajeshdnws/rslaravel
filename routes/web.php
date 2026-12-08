@@ -640,6 +640,8 @@ Route::prefix('admin')->name('admin.')->middleware(EnsureAdminUser::class)->grou
             Route::get('/incomes', [FinanceIncomeController::class, 'index'])->name('incomes');
             Route::post('/incomes', [FinanceIncomeController::class, 'store'])->name('incomes.store');
             Route::post('/incomes/sync-payment/{payment}', [FinanceIncomeController::class, 'syncInvoicePayment'])->name('incomes.sync-payment');
+            Route::post('/incomes/sync-invoice/{invoice}', [FinanceIncomeController::class, 'syncSingleInvoice'])->name('incomes.sync-invoice');
+            Route::post('/incomes/sync-all-invoices', [FinanceIncomeController::class, 'syncAllInvoices'])->name('incomes.sync-all-invoices');
             Route::post('/incomes/sync-payroll/{payrollEntry}', [FinanceIncomeController::class, 'syncPayrollEntry'])->name('incomes.sync-payroll');
         });
 
