@@ -62,6 +62,10 @@
             @elseif (! $isPortalRoute)
                 @can('update', $employee)
                     <a class="admin-button" href="{{ route('admin.employees.edit', $employee) }}">Edit Profile</a>
+                @else
+                    @if (auth()->user()->can('updateOwnProfile', $employee))
+                        <a class="admin-button" href="{{ route('employee.profile.edit') }}">Edit My Profile</a>
+                    @endif
                 @endcan
             @endif
         </div>
@@ -122,6 +126,26 @@
                 @endif
             </div>
         </div>
+
+        @if ($isPortalRoute && auth()->user()->can('updateOwnProfile', $employee))
+            <div class="invoice-info-card" style="border-left:3px solid #f97316; margin-top:16px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                    <h3 style="margin:0;">Bank Account, PAN &amp; Aadhaar Details</h3>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <a class="admin-button secondary btn-sm" href="{{ route('employee.profile.edit') }}">Edit Bank / KYC</a>
+                        <a class="admin-button secondary btn-sm" href="{{ route('employee.profile', ['tab' => 'documents']) }}">Upload Aadhaar / PAN / Bank Proof</a>
+                    </div>
+                </div>
+                <div class="erp-kv-list">
+                    <div class="erp-kv-row"><span>Bank Name</span><strong>{{ $employee->bank_name ?: '-' }}</strong></div>
+                    <div class="erp-kv-row"><span>Account Holder</span><strong>{{ $employee->bank_account_holder ?: '-' }}</strong></div>
+                    <div class="erp-kv-row"><span>Account Number</span><strong>{{ $employee->bank_account_number ?: '-' }}</strong></div>
+                    <div class="erp-kv-row"><span>IFSC Code</span><strong>{{ $employee->bank_ifsc ?: '-' }}</strong></div>
+                    <div class="erp-kv-row"><span>PAN Number</span><strong>{{ $employee->pan_number ?: '-' }}</strong></div>
+                    <div class="erp-kv-row"><span>Aadhaar Number</span><strong>{{ $employee->aadhaar_number ?: '-' }}</strong></div>
+                </div>
+            </div>
+        @endif
 
         @if ($employee->notes && (auth()->user()->hasPermission('employees.view') || auth()->user()->hasPermission('employees.edit')))
             <div class="invoice-info-card">

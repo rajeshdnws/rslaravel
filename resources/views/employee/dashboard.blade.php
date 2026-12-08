@@ -87,7 +87,10 @@
         <section class="panel invoice-panel">
             <div class="invoice-panel-head">
                 <h2>Personal Profile</h2>
-                <a href="{{ route('employee.profile') }}" class="admin-button secondary" style="padding:4px 10px; font-size:12px;">Full Profile</a>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <a href="{{ route('employee.profile') }}" class="admin-button secondary" style="padding:4px 10px; font-size:12px;">Full Profile</a>
+                    <a href="{{ route('employee.profile.edit') }}" class="admin-button" style="padding:4px 10px; font-size:12px;">Edit Bank &amp; KYC</a>
+                </div>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; font-size:13.5px;">
                 <div><strong>Employee ID:</strong> {{ $employee->employee_code }}</div>

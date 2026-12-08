@@ -306,19 +306,6 @@
                     </label>
                 </div>
             </div>
-        @elseif ($employee->exists && auth()->user()->can('viewFinancial', $employee))
-            <div class="invoice-section-card" style="background:#F8FAFC; border-left:3px solid #94A3B8; opacity:0.9;">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-                    <h3 class="invoice-section-title" style="margin:0;">Bank &amp; Salary Details</h3>
-                    <span class="status-pill status-pill--draft">Read-only on own profile</span>
-                </div>
-                <div class="invoice-form-grid">
-                    <label>
-                        Monthly Salary / CTC (₹)
-                        <input type="text" value="{{ $employee->salary_monthly !== null ? number_format((float) $employee->salary_monthly, 2) : '-' }}" disabled>
-                    </label>
-                </div>
-            </div>
         @elseif ($isPortalRoute)
             <div class="invoice-section-card" style="border-left:3px solid #f97316;">
                 <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
@@ -326,6 +313,13 @@
                     <a class="admin-button secondary btn-sm" href="{{ route('employee.profile', ['tab' => 'documents']) }}">Upload Aadhaar / PAN / Bank Proof</a>
                 </div>
                 <div class="invoice-form-grid">
+                    @if ($employee->exists && auth()->user()->can('viewFinancial', $employee))
+                        <label>
+                            Monthly Salary / CTC (₹)
+                            <input type="text" value="{{ $employee->salary_monthly !== null ? number_format((float) $employee->salary_monthly, 2) : '-' }}" disabled>
+                        </label>
+                    @endif
+
                     <label>
                         PAN Number
                         <input type="text" name="pan_number" value="{{ old('pan_number', $employee->pan_number) }}" placeholder="e.g. ABCDE1234F" maxlength="10" style="text-transform:uppercase;">
@@ -360,6 +354,19 @@
                         IFSC Code
                         <input type="text" name="bank_ifsc" value="{{ old('bank_ifsc', $employee->bank_ifsc) }}" placeholder="e.g. HDFC0001234" maxlength="11" style="text-transform:uppercase;">
                         @error('bank_ifsc') <span class="field-error">{{ $message }}</span> @enderror
+                    </label>
+                </div>
+            </div>
+        @elseif ($employee->exists && auth()->user()->can('viewFinancial', $employee))
+            <div class="invoice-section-card" style="background:#F8FAFC; border-left:3px solid #94A3B8; opacity:0.9;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                    <h3 class="invoice-section-title" style="margin:0;">Bank &amp; Salary Details</h3>
+                    <span class="status-pill status-pill--draft">Read-only on own profile</span>
+                </div>
+                <div class="invoice-form-grid">
+                    <label>
+                        Monthly Salary / CTC (₹)
+                        <input type="text" value="{{ $employee->salary_monthly !== null ? number_format((float) $employee->salary_monthly, 2) : '-' }}" disabled>
                     </label>
                 </div>
             </div>
