@@ -330,6 +330,82 @@ p { margin: 0; color: var(--muted); }
     flex-shrink: 0;
 }
 
+.erp-nav-subgroup {
+    display: grid;
+    gap: 2px;
+}
+
+.erp-nav-subtrigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #9CA3AF;
+    font-size: 12.75px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.erp-nav-subtrigger:hover {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.erp-nav-subgroup.has-active > .erp-nav-subtrigger {
+    color: #FFFFFF;
+    background: rgba(249, 115, 22, 0.14);
+}
+
+.erp-nav-subtrigger-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.erp-nav-subgroup .erp-nav-subchevron {
+    transition: transform 0.2s ease;
+    color: #6B7280;
+    display: inline-flex;
+}
+
+.erp-nav-subgroup.is-open > .erp-nav-subtrigger .erp-nav-subchevron {
+    transform: rotate(90deg);
+    color: #D1D5DB;
+}
+
+.erp-nav-subchildren-wrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.2s ease;
+}
+
+.erp-nav-subgroup.is-open > .erp-nav-subchildren-wrap {
+    grid-template-rows: 1fr;
+}
+
+.erp-nav-subchildren {
+    overflow: hidden;
+    display: grid;
+    gap: 2px;
+    padding-left: 12px;
+    margin-left: 10px;
+    border-left: 1px dashed rgba(255, 255, 255, 0.14);
+}
+
+.erp-nav-subchildren .erp-nav-child {
+    font-size: 12.2px;
+    padding: 6px 9px;
+}
+
 .erp-nav-badge {
     margin-left: auto;
     padding: 1px 7px;

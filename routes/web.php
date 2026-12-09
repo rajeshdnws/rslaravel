@@ -17,6 +17,11 @@ use App\Http\Controllers\Admin\FinanceReportController;
 use App\Http\Controllers\Employee\EmployeePortalController;
 use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\HrConfigurationController;
+use App\Http\Controllers\Admin\HrDashboardController;
+use App\Http\Controllers\Admin\HrDocumentConfigController;
+use App\Http\Controllers\Admin\HrDocumentController;
+use App\Http\Controllers\Admin\HrDocumentTemplateController;
+use App\Http\Controllers\Admin\HrDocumentWizardController;
 use App\Http\Controllers\Admin\HrLifecycleController;
 use App\Http\Controllers\Admin\LeaveController;
 use App\Http\Controllers\Admin\NotificationController;
@@ -521,6 +526,83 @@ Route::prefix('admin')->name('admin.')->middleware(EnsureAdminUser::class)->grou
         Route::patch('/hr/probation/{review}/decide', [HrLifecycleController::class, 'decideProbation'])->name('hr.probation.decide');
         Route::post('/hr/movements', [HrLifecycleController::class, 'storeMovement'])->name('hr.movements.store');
         Route::patch('/hr/resignations/{resignation}/process', [HrLifecycleController::class, 'processResignation'])->name('hr.resignations.process');
+    });
+
+    // HR Management Overview, Recruitment, Internships & Company Policies
+    Route::get('/hr/dashboard', [HrDashboardController::class, 'dashboard'])
+        ->middleware('permission:hr_lifecycle.manage,hr_documents.view,hr_documents.create,hr_documents.templates')
+        ->name('hr.dashboard');
+    Route::middleware('permission:hr_lifecycle.manage')->group(function () {
+        Route::get('/hr/recruitment-onboarding', [HrDashboardController::class, 'recruitment'])->name('hr.recruitment');
+        Route::get('/hr/internships', [HrDashboardController::class, 'internships'])->name('hr.internships');
+    });
+    Route::get('/hr/policies', [HrDashboardController::class, 'policies'])
+        ->middleware('permission:hr_lifecycle.manage,hr_settings.manage,announcements.view')
+        ->name('hr.policies');
+
+    // HR Document Management & Automated Letter Templates (Phase 2)
+    Route::prefix('hr/documents')->name('hr.documents.')->group(function () {
+        Route::middleware('permission:hr_documents.view')->group(function () {
+            Route::get('/', [HrDocumentController::class, 'index'])->name('index');
+            Route::get('/dashboard', [HrDocumentController::class, 'index'])->name('dashboard');
+            Route::get('/employee-letters', [HrDocumentController::class, 'employeeLetters'])->name('employee-letters');
+            Route::get('/internship-certificates', [HrDocumentController::class, 'internshipCertificates'])->name('internship-certificates');
+            Route::get('/history', [HrDocumentController::class, 'history'])->name('history');
+        });
+
+        Route::middleware('permission:hr_documents.create')->group(function () {
+            Route::get('/create', [HrDocumentWizardController::class, 'create'])->name('create');
+            Route::get('/wizard/recipient/{employee}', [HrDocumentWizardController::class, 'recipientData'])->name('wizard.recipient');
+            Route::post('/wizard/preview', [HrDocumentWizardController::class, 'preview'])->name('wizard.preview');
+            Route::post('/', [HrDocumentWizardController::class, 'store'])->name('store');
+            Route::get('/{document}/edit', [HrDocumentWizardController::class, 'edit'])->name('edit');
+            Route::match(['put', 'patch'], '/{document}', [HrDocumentWizardController::class, 'update'])->name('update');
+        });
+
+        Route::middleware('permission:hr_documents.templates')->group(function () {
+            Route::get('/templates', [HrDocumentTemplateController::class, 'index'])->name('templates.index');
+            Route::get('/templates/create', [HrDocumentTemplateController::class, 'create'])->name('templates.create');
+            Route::post('/templates', [HrDocumentTemplateController::class, 'store'])->name('templates.store');
+            Route::get('/templates/{template}/edit', [HrDocumentTemplateController::class, 'edit'])->name('templates.edit');
+            Route::match(['put', 'patch'], '/templates/{template}', [HrDocumentTemplateController::class, 'update'])->name('templates.update');
+            Route::post('/templates/{template}/duplicate', [HrDocumentTemplateController::class, 'duplicate'])->name('templates.duplicate');
+            Route::patch('/templates/{template}/toggle', [HrDocumentTemplateController::class, 'toggleActive'])->name('templates.toggle');
+            Route::patch('/templates/{template}/versions/{version}/activate', [HrDocumentTemplateController::class, 'activateVersion'])->name('templates.versions.activate');
+            Route::match(['get', 'post'], '/templates/{template}/preview', [HrDocumentTemplateController::class, 'preview'])->name('templates.preview');
+
+            Route::get('/config/types', [HrDocumentConfigController::class, 'types'])->name('types.index');
+            Route::post('/config/types', [HrDocumentConfigController::class, 'storeType'])->name('types.store');
+            Route::match(['put', 'patch'], '/config/types/{type}', [HrDocumentConfigController::class, 'updateType'])->name('types.update');
+
+            Route::get('/config/signatories', [HrDocumentConfigController::class, 'signatories'])->name('signatories.index');
+            Route::post('/config/signatories', [HrDocumentConfigController::class, 'storeSignatory'])->name('signatories.store');
+            Route::patch('/config/signatories/{signatory}/toggle', [HrDocumentConfigController::class, 'toggleSignatory'])->name('signatories.toggle');
+            Route::get('/config/signatories/{signatory}/asset/{kind}', [HrDocumentConfigController::class, 'streamAsset'])
+                ->whereIn('kind', ['signature', 'stamp'])
+                ->name('signatories.asset');
+        });
+
+        Route::middleware('permission:hr_documents.approve')->group(function () {
+            Route::post('/{document}/review', [HrDocumentController::class, 'markUnderReview'])->whereNumber('document')->name('review');
+            Route::post('/{document}/approve', [HrDocumentController::class, 'approve'])->whereNumber('document')->name('approve');
+            Route::post('/{document}/reject', [HrDocumentController::class, 'reject'])->whereNumber('document')->name('reject');
+            Route::post('/{document}/acceptance', [HrDocumentController::class, 'updateAcceptance'])->whereNumber('document')->name('acceptance');
+        });
+
+        Route::middleware('permission:hr_documents.issue')->group(function () {
+            Route::post('/{document}/issue', [HrDocumentController::class, 'issue'])->whereNumber('document')->name('issue');
+            Route::post('/{document}/mark-sent', [HrDocumentController::class, 'markSent'])->whereNumber('document')->name('mark-sent');
+        });
+
+        Route::middleware('permission:hr_documents.create')->group(function () {
+            Route::post('/{document}/revise', [HrDocumentController::class, 'revise'])->whereNumber('document')->name('revise');
+        });
+
+        Route::middleware('permission:hr_documents.view')->group(function () {
+            Route::get('/{document}', [HrDocumentController::class, 'show'])->whereNumber('document')->name('show');
+            Route::get('/{document}/pdf', [HrDocumentController::class, 'streamPdf'])->whereNumber('document')->name('pdf');
+            Route::get('/{document}/download', [HrDocumentController::class, 'downloadPdf'])->whereNumber('document')->name('download');
+        });
     });
 
     // Announcements

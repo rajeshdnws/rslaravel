@@ -8,6 +8,8 @@ use App\Models\Hr\Department;
 use App\Models\Hr\Designation;
 use App\Models\Hr\Employee;
 use App\Models\Hr\LeaveApplication;
+use App\Models\HrDocuments\HrDocumentTemplate;
+use App\Models\HrDocuments\HrGeneratedDocument;
 use App\Models\Payroll\PayrollItem;
 use App\Models\Payroll\PayrollRun;
 use App\Models\Payroll\SalaryStructure;
@@ -21,6 +23,8 @@ use App\Policies\DesignationPolicy;
 use App\Policies\EmployeePolicy;
 use App\Policies\ErpProjectPolicy;
 use App\Policies\ErpTaskPolicy;
+use App\Policies\HrDocumentPolicy;
+use App\Policies\HrDocumentTemplatePolicy;
 use App\Policies\LeaveApplicationPolicy;
 use App\Policies\PayrollPolicy;
 use App\Policies\RolePolicy;
@@ -54,6 +58,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(SalaryStructure::class, PayrollPolicy::class);
         Gate::policy(ErpProject::class, ErpProjectPolicy::class);
         Gate::policy(ErpTask::class, ErpTaskPolicy::class);
+        Gate::policy(HrGeneratedDocument::class, HrDocumentPolicy::class);
+        Gate::policy(HrDocumentTemplate::class, HrDocumentTemplatePolicy::class);
 
         Gate::before(function (User $user, string $ability): ?bool {
             if ($user->isSuperAdmin()) {

@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateHrConfigurationRequest;
 use App\Models\Hr\HrConfiguration;
 use App\Services\Security\AuditLogger;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class HrConfigurationController extends Controller
@@ -19,20 +18,9 @@ class HrConfigurationController extends Controller
         ]);
     }
 
-    public function update(Request $request): RedirectResponse
+    public function update(UpdateHrConfigurationRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'work_start_time' => ['required', 'date_format:H:i'],
-            'work_end_time' => ['required', 'date_format:H:i'],
-            'grace_minutes' => ['required', 'integer', 'min:0', 'max:180'],
-            'half_day_hours' => ['required', 'numeric', 'min:1', 'max:12'],
-            'full_day_hours' => ['required', 'numeric', 'min:1', 'max:16'],
-            'weekly_off_days' => ['nullable', 'array'],
-            'weekly_off_days.*' => [Rule::in(array_keys(HrConfiguration::WEEKDAYS))],
-            'allow_wfh' => ['nullable', 'boolean'],
-            'require_manager_approval_for_leave' => ['nullable', 'boolean'],
-            'require_hr_approval_for_leave' => ['nullable', 'boolean'],
-        ]);
+        $validated = $request->validated();
 
         $config = HrConfiguration::current();
         $config->update([
@@ -45,12 +33,17 @@ class HrConfigurationController extends Controller
             'allow_wfh' => $request->boolean('allow_wfh'),
             'require_manager_approval_for_leave' => $request->boolean('require_manager_approval_for_leave'),
             'require_hr_approval_for_leave' => $request->boolean('require_hr_approval_for_leave'),
+            'probation_period_months' => $validated['probation_period_months'],
+            'probation_notice_days' => $validated['probation_notice_days'],
+            'notice_period_days' => $validated['notice_period_days'],
+            'lunch_break_timings' => $validated['lunch_break_timings'] ?? null,
+            'offer_validity_days' => $validated['offer_validity_days'],
         ]);
 
-        AuditLogger::log('hr_settings_updated', $config, 'Updated HR attendance and leave configuration rules', newValues: $config->toArray());
+        AuditLogger::log('hr_settings_updated', $config, 'Updated HR attendance, leave, and offer letter configuration rules', newValues: $config->toArray());
 
         return redirect()
             ->route('admin.hr.settings')
-            ->with('status', 'Attendance & Leave rules updated.');
+            ->with('status', 'HR rules & offer policy defaults updated.');
     }
 }

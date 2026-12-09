@@ -98,6 +98,16 @@ class RolePermissionSeeder extends Seeder
             ['module' => 'projects', 'slug' => 'projects.view', 'name' => 'View All Projects & Progress Reports'],
             ['module' => 'projects', 'slug' => 'projects.manage', 'name' => 'Create & Manage Projects, Assignments & Tasks'],
 
+            // HR Document Management & Automated Letters
+            ['module' => 'hr_documents', 'slug' => 'hr_documents.view', 'name' => 'View HR Documents & History'],
+            ['module' => 'hr_documents', 'slug' => 'hr_documents.view_confidential', 'name' => 'View Confidential Salary & Disciplinary Documents'],
+            ['module' => 'hr_documents', 'slug' => 'hr_documents.create', 'name' => 'Generate & Edit Draft HR Documents'],
+            ['module' => 'hr_documents', 'slug' => 'hr_documents.approve', 'name' => 'Approve or Reject Submitted HR Documents'],
+            ['module' => 'hr_documents', 'slug' => 'hr_documents.issue', 'name' => 'Issue Official HR Documents & Email Recipients'],
+            ['module' => 'hr_documents', 'slug' => 'hr_documents.manage', 'name' => 'Cancel Issued HR Documents & Manage Revisions'],
+            ['module' => 'hr_documents', 'slug' => 'hr_documents.templates', 'name' => 'Manage HR Document Templates, Types & Signatories'],
+            ['module' => 'hr_documents', 'slug' => 'hr_documents.view_own', 'name' => 'View & Download Own Issued HR Documents'],
+
             // CMS & Site Management
             ['module' => 'cms', 'slug' => 'cms.manage', 'name' => 'Manage Website CMS & Settings'],
         ];
@@ -143,6 +153,9 @@ class RolePermissionSeeder extends Seeder
                     'audit_logs.view',
                     'payroll.view_own', 'payroll.view', 'payroll.manage_structures', 'payroll.process', 'payroll.configure',
                     'projects.view_own', 'projects.view', 'projects.manage',
+                    'hr_documents.view', 'hr_documents.view_confidential', 'hr_documents.create',
+                    'hr_documents.approve', 'hr_documents.issue', 'hr_documents.manage',
+                    'hr_documents.templates', 'hr_documents.view_own',
                 ],
             ],
             [
@@ -161,6 +174,7 @@ class RolePermissionSeeder extends Seeder
                     'departments.view', 'designations.view',
                     'payroll.view_own',
                     'projects.view_own',
+                    'hr_documents.view', 'hr_documents.create', 'hr_documents.view_own',
                 ],
             ],
             [
@@ -177,6 +191,7 @@ class RolePermissionSeeder extends Seeder
                     'leave.own', 'leave.approve_team',
                     'payroll.view_own',
                     'projects.view_own', 'projects.view', 'projects.manage',
+                    'hr_documents.view_own',
                 ],
             ],
             [
@@ -194,6 +209,7 @@ class RolePermissionSeeder extends Seeder
                     'finance.dashboard', 'finance.income', 'finance.expenses', 'finance.banking',
                     'finance.ledger', 'finance.budgets', 'finance.reports',
                     'projects.view_own', 'projects.view',
+                    'hr_documents.view_own',
                 ],
             ],
             [
@@ -210,6 +226,7 @@ class RolePermissionSeeder extends Seeder
                     'leave.own',
                     'payroll.view_own',
                     'projects.view_own',
+                    'hr_documents.view_own',
                 ],
             ],
         ];

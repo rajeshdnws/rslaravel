@@ -90,7 +90,7 @@
             savedGroups.add(key);
         }
 
-        const trigger = group.querySelector('[data-nav-trigger]');
+        const trigger = group.querySelector(':scope > [data-nav-trigger]');
         trigger?.addEventListener('click', (e) => {
             // If sidebar is desktop-collapsed, expand it on parent click so children are visible
             if (window.innerWidth > 1024 && shell?.classList.contains('is-collapsed')) {
@@ -107,6 +107,31 @@
                 savedGroups.add(key);
             } else {
                 savedGroups.delete(key);
+            }
+            saveGroups(Array.from(savedGroups));
+        });
+    });
+
+    // 2b. Nested Sub-Group Accordions (e.g., HR Management -> Document Management)
+    document.querySelectorAll('[data-nav-subgroup]').forEach((subgroup) => {
+        const subKey = 'sub:' + (subgroup.getAttribute('data-nav-subgroup') || '');
+        const hasActiveSub = subgroup.getAttribute('data-has-active') === '1';
+
+        if (hasActiveSub || savedGroups.has(subKey)) {
+            subgroup.classList.add('is-open');
+            savedGroups.add(subKey);
+        }
+
+        const trigger = subgroup.querySelector(':scope > [data-nav-subtrigger]');
+        trigger?.setAttribute('aria-expanded', subgroup.classList.contains('is-open') ? 'true' : 'false');
+        trigger?.addEventListener('click', (e) => {
+            e.preventDefault();
+            const isOpen = subgroup.classList.toggle('is-open');
+            trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if (isOpen) {
+                savedGroups.add(subKey);
+            } else {
+                savedGroups.delete(subKey);
             }
             saveGroups(Array.from(savedGroups));
         });

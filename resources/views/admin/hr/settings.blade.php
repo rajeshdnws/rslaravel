@@ -84,6 +84,41 @@
             </div>
         </div>
 
+        <div class="invoice-section-card">
+            <h3 class="invoice-section-title">Offer Letter &amp; Employment Policy Defaults</h3>
+            <div class="invoice-form-grid">
+                <label>
+                    Standard Probation Period (Months)
+                    <input type="number" name="probation_period_months" value="{{ old('probation_period_months', $config->probation_period_months ?? 3) }}" min="0" max="24" required>
+                    @error('probation_period_months') <span class="field-error">{{ $message }}</span> @enderror
+                </label>
+
+                <label>
+                    Notice Period During Probation (Calendar Days)
+                    <input type="number" name="probation_notice_days" value="{{ old('probation_notice_days', $config->probation_notice_days ?? 15) }}" min="0" max="90" required>
+                    @error('probation_notice_days') <span class="field-error">{{ $message }}</span> @enderror
+                </label>
+
+                <label>
+                    Notice Period After Confirmation (Calendar Days)
+                    <input type="number" name="notice_period_days" value="{{ old('notice_period_days', $config->notice_period_days ?? 60) }}" min="0" max="180" required>
+                    @error('notice_period_days') <span class="field-error">{{ $message }}</span> @enderror
+                </label>
+
+                <label>
+                    Lunch &amp; Break Timings
+                    <input type="text" name="lunch_break_timings" value="{{ old('lunch_break_timings', $config->lunch_break_timings ?? '01:00 PM to 01:45 PM IST') }}" placeholder="e.g. 01:00 PM to 01:45 PM IST">
+                    @error('lunch_break_timings') <span class="field-error">{{ $message }}</span> @enderror
+                </label>
+
+                <label>
+                    Default Offer Validity (Days from Issue Date)
+                    <input type="number" name="offer_validity_days" value="{{ old('offer_validity_days', $config->offer_validity_days ?? 7) }}" min="1" max="90" required>
+                    @error('offer_validity_days') <span class="field-error">{{ $message }}</span> @enderror
+                </label>
+            </div>
+        </div>
+
         <div class="form-actions">
             <button type="submit" class="admin-button">Save HR Configuration</button>
         </div>

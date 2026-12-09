@@ -21,12 +21,20 @@
         || $canSelfService;
 
     $showHr = $authUser->hasPermission('hr_lifecycle.manage')
+        || $authUser->hasPermission('hr_documents.view')
+        || $authUser->hasPermission('hr_documents.create')
+        || $authUser->hasPermission('hr_documents.templates')
         || $authUser->hasPermission('announcements.view')
         || $authUser->hasPermission('announcements.manage')
         || $authUser->hasPermission('holidays.view')
         || $authUser->hasPermission('holidays.manage')
         || $authUser->hasPermission('hr_settings.manage')
         || (bool) $authUser->employee;
+
+    $isHrDocsActive = request()->routeIs('admin.hr.documents*');
+    $showHrDocs = $authUser->hasPermission('hr_documents.view')
+        || $authUser->hasPermission('hr_documents.create')
+        || $authUser->hasPermission('hr_documents.templates');
 
     $showAttendanceLeave = (bool) $authUser->employee
         || $authUser->hasPermission('attendance.approve_team')
@@ -149,14 +157,70 @@
 
             @if ($showHr)
                 <x-admin.nav-group id="hr" label="HR Management" icon="briefcase" :active="$isHrActive">
-                    @if ($authUser->hasPermission('hr_lifecycle.manage'))
-                        <a class="erp-nav-child {{ request()->routeIs('admin.hr.lifecycle*') ? 'active' : '' }}" href="{{ route('admin.hr.lifecycle') }}">
-                            <span class="erp-nav-child-dot"></span><span>HR Lifecycle</span>
+                    @if ($authUser->hasPermission('hr_lifecycle.manage') || $showHrDocs)
+                        <a class="erp-nav-child {{ request()->routeIs('admin.hr.dashboard*') ? 'active' : '' }}" href="{{ route('admin.hr.dashboard') }}">
+                            <span class="erp-nav-child-dot"></span><span>HR Dashboard</span>
                         </a>
+                    @endif
+                    @if ($authUser->hasPermission('hr_lifecycle.manage'))
+                        <a class="erp-nav-child {{ request()->routeIs('admin.hr.recruitment*') ? 'active' : '' }}" href="{{ route('admin.hr.recruitment') }}">
+                            <span class="erp-nav-child-dot"></span><span>Recruitment &amp; Onboarding</span>
+                        </a>
+                        <a class="erp-nav-child {{ request()->routeIs('admin.hr.lifecycle*') ? 'active' : '' }}" href="{{ route('admin.hr.lifecycle') }}">
+                            <span class="erp-nav-child-dot"></span><span>Employee Lifecycle</span>
+                        </a>
+                        <a class="erp-nav-child {{ request()->routeIs('admin.hr.internships*') ? 'active' : '' }}" href="{{ route('admin.hr.internships') }}">
+                            <span class="erp-nav-child-dot"></span><span>Internship &amp; Training</span>
+                        </a>
+                    @endif
+                    @if ($showHrDocs)
+                        <div class="erp-nav-subgroup {{ $isHrDocsActive ? 'has-active is-open' : '' }}" data-nav-subgroup="hr_documents" data-has-active="{{ $isHrDocsActive ? '1' : '0' }}">
+                            <button type="button" class="erp-nav-subtrigger" data-nav-subtrigger aria-expanded="{{ $isHrDocsActive ? 'true' : 'false' }}">
+                                <span class="erp-nav-subtrigger-left">
+                                    <span class="erp-nav-child-dot"></span><span>Document Management</span>
+                                </span>
+                                <span class="erp-nav-subchevron"><x-admin.icon name="chevron-right" :size="13" /></span>
+                            </button>
+                            <div class="erp-nav-subchildren-wrap">
+                                <div class="erp-nav-subchildren">
+                                    @if ($authUser->hasPermission('hr_documents.view'))
+                                        <a class="erp-nav-child {{ request()->routeIs('admin.hr.documents.index', 'admin.hr.documents.dashboard') ? 'active' : '' }}" href="{{ route('admin.hr.documents.index') }}">
+                                            <span class="erp-nav-child-dot"></span><span>All Documents</span>
+                                        </a>
+                                    @endif
+                                    @if ($authUser->hasPermission('hr_documents.create'))
+                                        <a class="erp-nav-child {{ request()->routeIs('admin.hr.documents.create') ? 'active' : '' }}" href="{{ route('admin.hr.documents.create') }}">
+                                            <span class="erp-nav-child-dot"></span><span>Generate New Document</span>
+                                        </a>
+                                    @endif
+                                    @if ($authUser->hasPermission('hr_documents.templates'))
+                                        <a class="erp-nav-child {{ request()->routeIs('admin.hr.documents.templates*', 'admin.hr.documents.types*', 'admin.hr.documents.signatories*') ? 'active' : '' }}" href="{{ route('admin.hr.documents.templates.index') }}">
+                                            <span class="erp-nav-child-dot"></span><span>Document Templates</span>
+                                        </a>
+                                    @endif
+                                    @if ($authUser->hasPermission('hr_documents.view'))
+                                        <a class="erp-nav-child {{ request()->routeIs('admin.hr.documents.employee-letters*') ? 'active' : '' }}" href="{{ route('admin.hr.documents.employee-letters') }}">
+                                            <span class="erp-nav-child-dot"></span><span>Employee Letters</span>
+                                        </a>
+                                        <a class="erp-nav-child {{ request()->routeIs('admin.hr.documents.internship-certificates*') ? 'active' : '' }}" href="{{ route('admin.hr.documents.internship-certificates') }}">
+                                            <span class="erp-nav-child-dot"></span><span>Internship Certificates</span>
+                                        </a>
+                                        <a class="erp-nav-child {{ request()->routeIs('admin.hr.documents.history*') ? 'active' : '' }}" href="{{ route('admin.hr.documents.history') }}">
+                                            <span class="erp-nav-child-dot"></span><span>Document History</span>
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
                     @endif
                     @if ($authUser->hasPermission('announcements.view') || $authUser->hasPermission('announcements.manage'))
                         <a class="erp-nav-child {{ request()->routeIs('admin.announcements*') ? 'active' : '' }}" href="{{ route('admin.announcements') }}">
                             <span class="erp-nav-child-dot"></span><span>Announcements</span>
+                        </a>
+                    @endif
+                    @if ($authUser->hasPermission('hr_lifecycle.manage') || $authUser->hasPermission('hr_settings.manage') || $authUser->hasPermission('announcements.view'))
+                        <a class="erp-nav-child {{ request()->routeIs('admin.hr.policies*') ? 'active' : '' }}" href="{{ route('admin.hr.policies') }}">
+                            <span class="erp-nav-child-dot"></span><span>Company Policies</span>
                         </a>
                     @endif
                     @if ($authUser->hasPermission('holidays.view') || $authUser->hasPermission('holidays.manage'))

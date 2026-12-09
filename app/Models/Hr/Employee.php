@@ -27,6 +27,7 @@ class Employee extends Model
         'part_time' => 'Part Time',
         'contract' => 'Contract',
         'intern' => 'Intern',
+        'trainee' => 'Trainee',
         'freelance' => 'Freelance',
     ];
 
@@ -61,6 +62,8 @@ class Employee extends Model
         'address',
         'date_of_birth',
         'joining_date',
+        'internship_start_date',
+        'internship_end_date',
         'department_id',
         'designation_id',
         'reporting_manager_id',
@@ -71,6 +74,9 @@ class Employee extends Model
         'emergency_contact_phone',
         'emergency_contact_relation',
         'salary_monthly',
+        'stipend_monthly',
+        'training_domain',
+        'college_institution',
         'bank_name',
         'bank_account_holder',
         'bank_account_number',
@@ -87,7 +93,10 @@ class Employee extends Model
         return [
             'date_of_birth' => 'date',
             'joining_date' => 'date',
+            'internship_start_date' => 'date',
+            'internship_end_date' => 'date',
             'salary_monthly' => 'decimal:2',
+            'stipend_monthly' => 'decimal:2',
         ];
     }
 
@@ -119,6 +128,16 @@ class Employee extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(EmployeeDocument::class)->latest();
+    }
+
+    public function generatedDocuments(): HasMany
+    {
+        return $this->hasMany(\App\Models\HrDocuments\HrGeneratedDocument::class, 'employee_id')->latest('id');
+    }
+
+    public function isInternOrTrainee(): bool
+    {
+        return in_array($this->employment_type, ['intern', 'trainee'], true);
     }
 
     public function creator(): BelongsTo
