@@ -6,6 +6,7 @@ use App\Models\HrDocuments\HrDocumentSignatory;
 use App\Models\HrDocuments\HrDocumentTemplate;
 use App\Models\HrDocuments\HrGeneratedDocument;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -39,12 +40,32 @@ class HrDocumentPdfService
             $html = str_replace(['₹ ', '₹'], ['Rs. ', 'Rs. '], $html);
         }
 
-        $makeDompdf = function (string $sourceHtml) use ($pageSize, $orientation) {
+        $tempDirs = [];
+        $makeDompdf = function (string $sourceHtml) use ($pageSize, $orientation, &$tempDirs) {
+            $tmpDir = sys_get_temp_dir().DIRECTORY_SEPARATOR.'rso-dompdf-'.Str::uuid();
+            if (@mkdir($tmpDir, 0775, true) || is_dir($tmpDir)) {
+                $tempDirs[] = $tmpDir;
+            } else {
+                $tmpDir = sys_get_temp_dir();
+            }
+
             return Pdf::loadHTML($sourceHtml)
                 ->setPaper($pageSize, $orientation)
+                ->setOption('tempDir', $tmpDir)
                 ->setOption('isRemoteEnabled', false)
                 ->setOption('isHtml5ParserEnabled', true)
                 ->getDomPDF();
+        };
+
+        $cleanup = function () use (&$tempDirs): void {
+            $this->clearDompdfImageCache();
+            if (function_exists('gc_collect_cycles')) {
+                gc_collect_cycles();
+            }
+            foreach ($tempDirs as $dir) {
+                @File::deleteDirectory($dir);
+            }
+            $tempDirs = [];
         };
 
         $this->clearDompdfImageCache();
@@ -56,59 +77,57 @@ class HrDocumentPdfService
 
                 return (string) $dompdf->output();
             } finally {
-                $this->clearDompdfImageCache();
-            }
-        }
-
-        $signInfo = null;
-        $dompdf->setCallbacks([
-            'end_frame' => [
-                'event' => 'end_frame',
-                'f' => function ($frame) use (&$signInfo): void {
-                    $node = $frame->get_node();
-                    if ($node && method_exists($node, 'getAttribute') && $node->getAttribute('id') === 'hr-sign-block') {
-                        $signInfo = [
-                            'pb' => $frame->get_padding_box(),
-                            'cb' => $frame->get_containing_block(),
-                        ];
-                    }
-                },
-            ],
-        ]);
-        $dompdf->render();
-
-        if ($signInfo !== null) {
-            $pb = $signInfo['pb'];
-            $cb = $signInfo['cb'];
-            $printableBottom = (float) ($cb['y'] ?? 0) + (float) ($cb['h'] ?? 0);
-            $signBottom = (float) ($pb['y'] ?? 0) + (float) ($pb['h'] ?? 0);
-            // Leave ~8pt (~2.8mm) breathing space above the branch footer line
-            $extraGapPt = round($printableBottom - $signBottom - 8.0, 2);
-
-            if ($extraGapPt > 8.0) {
                 unset($dompdf);
-                $this->clearDompdfImageCache();
-
-                $adjustedHtml = str_replace(
-                    '/* HR_SIGN_BOTTOM_CSS */',
-                    "#hr-sign-block { padding-top: {$extraGapPt}pt; }",
-                    $html
-                );
-                $adjustedDompdf = $makeDompdf($adjustedHtml);
-                try {
-                    $adjustedDompdf->render();
-
-                    return (string) $adjustedDompdf->output();
-                } finally {
-                    $this->clearDompdfImageCache();
-                }
+                $cleanup();
             }
         }
 
         try {
+            $signInfo = null;
+            $dompdf->setCallbacks([
+                'end_frame' => [
+                    'event' => 'end_frame',
+                    'f' => function ($frame) use (&$signInfo): void {
+                        $node = $frame->get_node();
+                        if ($node && method_exists($node, 'getAttribute') && $node->getAttribute('id') === 'hr-sign-block') {
+                            $signInfo = [
+                                'pb' => $frame->get_padding_box(),
+                                'cb' => $frame->get_containing_block(),
+                            ];
+                        }
+                    },
+                ],
+            ]);
+            $dompdf->render();
+
+            if ($signInfo !== null) {
+                $pb = $signInfo['pb'];
+                $cb = $signInfo['cb'];
+                $printableBottom = (float) ($cb['y'] ?? 0) + (float) ($cb['h'] ?? 0);
+                $signBottom = (float) ($pb['y'] ?? 0) + (float) ($pb['h'] ?? 0);
+                // Leave ~8pt (~2.8mm) breathing space above the branch footer line
+                $extraGapPt = round($printableBottom - $signBottom - 8.0, 2);
+
+                if ($extraGapPt > 8.0) {
+                    unset($dompdf);
+                    $this->clearDompdfImageCache();
+
+                    $adjustedHtml = str_replace(
+                        '/* HR_SIGN_BOTTOM_CSS */',
+                        "#hr-sign-block { padding-top: {$extraGapPt}pt; }",
+                        $html
+                    );
+                    $adjustedDompdf = $makeDompdf($adjustedHtml);
+                    $adjustedDompdf->render();
+
+                    return (string) $adjustedDompdf->output();
+                }
+            }
+
             return (string) $dompdf->output();
         } finally {
-            $this->clearDompdfImageCache();
+            unset($dompdf, $adjustedDompdf);
+            $cleanup();
         }
     }
 
