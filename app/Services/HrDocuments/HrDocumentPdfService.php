@@ -47,7 +47,7 @@ class HrDocumentPdfService
                 ->getDomPDF();
         };
 
-        \Dompdf\Image\Cache::clear();
+        $this->clearDompdfImageCache();
         $dompdf = $makeDompdf($html);
 
         if (! str_contains($html, '/* HR_SIGN_BOTTOM_CSS */')) {
@@ -56,7 +56,7 @@ class HrDocumentPdfService
 
                 return (string) $dompdf->output();
             } finally {
-                \Dompdf\Image\Cache::clear();
+                $this->clearDompdfImageCache();
             }
         }
 
@@ -87,7 +87,7 @@ class HrDocumentPdfService
 
             if ($extraGapPt > 8.0) {
                 unset($dompdf);
-                \Dompdf\Image\Cache::clear();
+                $this->clearDompdfImageCache();
 
                 $adjustedHtml = str_replace(
                     '/* HR_SIGN_BOTTOM_CSS */',
@@ -100,7 +100,7 @@ class HrDocumentPdfService
 
                     return (string) $adjustedDompdf->output();
                 } finally {
-                    \Dompdf\Image\Cache::clear();
+                    $this->clearDompdfImageCache();
                 }
             }
         }
@@ -108,6 +108,13 @@ class HrDocumentPdfService
         try {
             return (string) $dompdf->output();
         } finally {
+            $this->clearDompdfImageCache();
+        }
+    }
+
+    private function clearDompdfImageCache(): void
+    {
+        if (class_exists(\Dompdf\Image\Cache::class)) {
             \Dompdf\Image\Cache::clear();
         }
     }

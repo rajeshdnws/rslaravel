@@ -187,7 +187,7 @@
         border-bottom: 1.2pt solid #F97316;
     }
     .sign-block {
-        margin-top: 5mm;
+        margin-top: 3mm;
         page-break-inside: avoid;
     }
     /* HR_SIGN_BOTTOM_CSS */
@@ -277,7 +277,7 @@
                     <div style="font-size:9pt; color:#334155; margin-bottom:1.2mm;">Warm regards,</div>
                     @if (! empty($signAssets['signature_data_uri']))
                         <div style="margin-bottom:1mm;">
-                            <img src="{{ $signAssets['signature_data_uri'] }}" alt="Authorized Signatory" style="height:{{ $letterStampUri === '' ? '17mm' : '12mm' }}; width:auto;">
+                            <img src="{{ $signAssets['signature_data_uri'] }}" alt="Authorized Signatory" style="height:{{ $letterStampUri === '' ? '15mm' : '12mm' }}; width:auto;">
                         </div>
                     @else
                         <div style="height:8mm;"></div>

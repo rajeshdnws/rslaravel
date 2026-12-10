@@ -775,6 +775,336 @@ class HrDocumentWizardAndPdfTest extends TestCase
         $this->assertSame($originalSnapshotHtml, $firstOffer->rendered_body_html);
     }
 
+    public function test_enhanced_appointment_and_trainee_appointment_letters(): void
+    {
+        Storage::fake('local');
+        $this->seed(LeaveTypeSeeder::class);
+        $this->seed(PayrollConfigurationSeeder::class);
+
+        $mgr = Employee::create([
+            'employee_code' => 'EMP-950',
+            'first_name' => 'Rajesh',
+            'last_name' => 'Chaudhary',
+            'email' => 'rajesh.appt@rsorangetech.test',
+            'phone' => '+91 98100 00009',
+            'address' => 'Greater Noida, UP',
+            'joining_date' => '2024-01-01',
+            'employment_type' => 'full_time',
+            'employment_status' => 'active',
+        ]);
+
+        // 1. Official Employee Appointment Letter (EMP_APPOINTMENT)
+        $emp = Employee::create([
+            'employee_code' => 'EMP-951',
+            'first_name' => 'Neha',
+            'last_name' => 'Kapoor',
+            'email' => 'neha.kapoor@rsorangetech.com',
+            'phone' => '+91 98123 45678',
+            'address' => 'Indirapuram, Ghaziabad, UP 201014',
+            'reporting_manager_id' => $mgr->id,
+            'joining_date' => '2026-12-15',
+            'employment_type' => 'full_time',
+            'employment_status' => 'active',
+            'salary_monthly' => 70000,
+        ]);
+
+        $apptType = HrDocumentType::where('code', 'EMP_APPOINTMENT')->firstOrFail();
+        $apptTemplate = HrDocumentTemplate::where('document_type_id', $apptType->id)->firstOrFail();
+
+        $this->actingAs($this->hrExecutive)
+            ->post(route('admin.hr.documents.store'), [
+                'recipient_type' => 'employee',
+                'employee_id' => $emp->id,
+                'document_type_id' => $apptType->id,
+                'template_id' => $apptTemplate->id,
+                'issue_date' => '2026-12-15',
+                'action' => 'submit',
+                'overrides' => [
+                    'employee_designation' => 'Senior Laravel Developer',
+                    'employee_department' => 'Software Engineering',
+                    'annual_ctc' => '840000',
+                    'pf_applicable' => '1',
+                    'pt_applicable' => '1',
+                ],
+            ])
+            ->assertRedirect();
+
+        $apptDoc = HrGeneratedDocument::where('document_type_id', $apptType->id)->latest('id')->firstOrFail();
+        $this->assertStringContainsString('Appointment &amp; Employment Particulars', $apptDoc->rendered_body_html);
+        $this->assertStringContainsString('EMPLOYEE APPOINTMENT ACKNOWLEDGEMENT', $apptDoc->rendered_body_html);
+        $this->assertStringContainsString('EMP-951', $apptDoc->rendered_body_html);
+        $this->assertStringContainsString('Total Gross Salary (Subtotal A)', $apptDoc->rendered_body_html);
+        $this->assertStringContainsString('will not be withheld solely due to pending', $apptDoc->rendered_body_html);
+        $this->assertStringNotContainsString('{{', $apptDoc->rendered_body_html);
+
+        $apptPdf = app(HrDocumentPdfService::class)->renderPdfBytes($apptDoc);
+        $this->assertStringStartsWith('%PDF-', $apptPdf);
+
+        // 2. Official Trainee Appointment Letter (TRN_APPOINTMENT)
+        $trainee = Employee::create([
+            'employee_code' => 'TRN-102',
+            'first_name' => 'Aarav',
+            'last_name' => 'Mehta',
+            'email' => 'aarav.mehta@rsorangetech.com',
+            'phone' => '+91 98765 11122',
+            'address' => 'Sector 62, Noida, UP 201309',
+            'reporting_manager_id' => $mgr->id,
+            'joining_date' => '2026-12-16',
+            'internship_start_date' => '2026-12-16',
+            'internship_end_date' => '2027-06-15',
+            'employment_type' => 'trainee',
+            'employment_status' => 'active',
+            'stipend_monthly' => 15000,
+            'training_domain' => 'Full Stack Laravel & React',
+            'college_institution' => 'AKTU Engineering Institute',
+        ]);
+
+        $trnType = HrDocumentType::where('code', 'TRN_APPOINTMENT')->firstOrFail();
+        $trnTemplate = HrDocumentTemplate::where('document_type_id', $trnType->id)->firstOrFail();
+
+        $this->actingAs($this->hrExecutive)
+            ->post(route('admin.hr.documents.store'), [
+                'recipient_type' => 'trainee',
+                'employee_id' => $trainee->id,
+                'document_type_id' => $trnType->id,
+                'template_id' => $trnTemplate->id,
+                'issue_date' => '2026-12-16',
+                'action' => 'submit',
+                'overrides' => [
+                    'employee_designation' => 'Full Stack Trainee',
+                    'employee_department' => 'Internship & Trainee Program',
+                ],
+            ])
+            ->assertRedirect();
+
+        $trnDoc = HrGeneratedDocument::where('document_type_id', $trnType->id)->latest('id')->firstOrFail();
+        $this->assertStringContainsString('Trainee Program &amp; Appointment Summary', $trnDoc->rendered_body_html);
+        $this->assertStringContainsString('TRAINEE APPOINTMENT ACKNOWLEDGEMENT', $trnDoc->rendered_body_html);
+        $this->assertStringContainsString('Full Stack Laravel &amp; React', $trnDoc->rendered_body_html);
+        $this->assertStringContainsString('Rs. 15,000.00 / month', $trnDoc->rendered_body_html);
+        $this->assertStringContainsString('Trainee Completion Certificate', $trnDoc->rendered_body_html);
+        $this->assertStringNotContainsString('{{', $trnDoc->rendered_body_html);
+        $this->assertStringNotContainsString('#unless', $trnDoc->rendered_body_html);
+
+        $trnPdf = app(HrDocumentPdfService::class)->renderPdfBytes($trnDoc);
+        $this->assertStringStartsWith('%PDF-', $trnPdf);
+    }
+
+    public function test_enhanced_internship_offer_joining_and_project_assignment_letters(): void
+    {
+        Storage::fake('local');
+
+        $mgr = Employee::create([
+            'employee_code' => 'EMP-960',
+            'first_name' => 'Rajesh',
+            'last_name' => 'Chaudhary',
+            'email' => 'rajesh.int@rsorangetech.test',
+            'phone' => '+91 98100 00010',
+            'address' => 'Greater Noida, UP',
+            'joining_date' => '2024-01-01',
+            'employment_type' => 'full_time',
+            'employment_status' => 'active',
+        ]);
+
+        // 1. Internship Offer Letter (INT_OFFER) - pre-joining candidate without Intern ID
+        $offerType = HrDocumentType::where('code', 'INT_OFFER')->firstOrFail();
+        $offerTpl = HrDocumentTemplate::where('document_type_id', $offerType->id)->firstOrFail();
+
+        $this->actingAs($this->hrExecutive)
+            ->post(route('admin.hr.documents.store'), [
+                'recipient_type' => 'general',
+                'document_type_id' => $offerType->id,
+                'template_id' => $offerTpl->id,
+                'issue_date' => '2026-12-10',
+                'acceptance_deadline' => '2026-12-18',
+                'action' => 'submit',
+                'overrides' => [
+                    'employee_name' => 'Riya Tiwari',
+                    'employee_email' => 'riya.tiwari.personal@gmail.com',
+                    'employee_phone' => '+91 98999 12345',
+                    'employee_address' => 'Alpha 1, Greater Noida, UP 201308',
+                    'employee_designation' => 'Software Development Intern',
+                    'employee_department' => 'Internship & Trainee Program',
+                    'training_domain' => 'Laravel & Vue.js Engineering',
+                    'college_institution' => 'Galgotias University',
+                    'internship_start_date' => '2027-01-04',
+                    'internship_end_date' => '2027-06-30',
+                    'internship_duration' => '6 Months',
+                    'stipend' => '12000',
+                    'reporting_manager' => 'Rajesh Chaudhary',
+                ],
+            ])
+            ->assertRedirect();
+
+        $intOffer = HrGeneratedDocument::where('document_type_id', $offerType->id)->latest('id')->firstOrFail();
+        $this->assertStringContainsString('Internship Program Summary', $intOffer->rendered_body_html);
+        $this->assertStringContainsString('INTERNSHIP OFFER ACCEPTANCE DECLARATION', $intOffer->rendered_body_html);
+        $this->assertStringContainsString('To be assigned on joining', $intOffer->rendered_body_html);
+        $this->assertStringContainsString('Laravel &amp; Vue.js Engineering', $intOffer->rendered_body_html);
+        $this->assertStringNotContainsString('{{', $intOffer->rendered_body_html);
+        $this->assertStringNotContainsString('#unless', $intOffer->rendered_body_html);
+        $this->assertStringStartsWith('%PDF-', app(HrDocumentPdfService::class)->renderPdfBytes($intOffer));
+
+        // 2. Onboarded Intern for Joining Letter & Project Assignment Letter
+        $intern = Employee::create([
+            'employee_code' => 'INT-205',
+            'first_name' => 'Riya',
+            'last_name' => 'Tiwari',
+            'email' => 'riya.tiwari@rsorangetech.com',
+            'phone' => '+91 98999 12345',
+            'address' => 'Alpha 1, Greater Noida, UP 201308',
+            'reporting_manager_id' => $mgr->id,
+            'joining_date' => '2027-01-04',
+            'internship_start_date' => '2027-01-04',
+            'internship_end_date' => '2027-06-30',
+            'employment_type' => 'intern',
+            'employment_status' => 'active',
+            'stipend_monthly' => 12000,
+            'training_domain' => 'Laravel & Vue.js Engineering',
+            'college_institution' => 'Galgotias University',
+        ]);
+
+        // Internship Joining Letter (INT_JOINING)
+        $joinType = HrDocumentType::where('code', 'INT_JOINING')->firstOrFail();
+        $joinTpl = HrDocumentTemplate::where('document_type_id', $joinType->id)->firstOrFail();
+
+        $this->actingAs($this->hrExecutive)
+            ->post(route('admin.hr.documents.store'), [
+                'recipient_type' => 'intern',
+                'employee_id' => $intern->id,
+                'document_type_id' => $joinType->id,
+                'template_id' => $joinTpl->id,
+                'issue_date' => '2027-01-04',
+                'action' => 'submit',
+                'overrides' => [
+                    'employee_designation' => 'Software Development Intern',
+                    'employee_department' => 'Internship & Trainee Program',
+                ],
+            ])
+            ->assertRedirect();
+
+        $intJoin = HrGeneratedDocument::where('document_type_id', $joinType->id)->latest('id')->firstOrFail();
+        $this->assertStringContainsString('Internship Joining &amp; Onboarding Summary', $intJoin->rendered_body_html);
+        $this->assertStringContainsString('INTERN JOINING &amp; ONBOARDING ACKNOWLEDGEMENT', $intJoin->rendered_body_html);
+        $this->assertStringContainsString('INT-205', $intJoin->rendered_body_html);
+        $this->assertStringNotContainsString('{{', $intJoin->rendered_body_html);
+        $this->assertStringNotContainsString('#unless', $intJoin->rendered_body_html);
+        $this->assertStringStartsWith('%PDF-', app(HrDocumentPdfService::class)->renderPdfBytes($intJoin));
+
+        // 3. Internship Project Assignment Letter (INT_PROJECT_ASSIGN)
+        $projType = HrDocumentType::where('code', 'INT_PROJECT_ASSIGN')->firstOrFail();
+        $projTpl = HrDocumentTemplate::where('document_type_id', $projType->id)->firstOrFail();
+
+        $this->actingAs($this->hrExecutive)
+            ->post(route('admin.hr.documents.store'), [
+                'recipient_type' => 'intern',
+                'employee_id' => $intern->id,
+                'document_type_id' => $projType->id,
+                'template_id' => $projTpl->id,
+                'issue_date' => '2027-01-06',
+                'effective_date' => '2027-01-06',
+                'action' => 'submit',
+                'overrides' => [
+                    'employee_designation' => 'Software Development Intern',
+                    'employee_department' => 'Internship & Trainee Program',
+                    'special_conditions' => 'Project: RS ORANGETECH ERP HRMS Automation Portal (Modules: API Endpoints, Blade Views, Unit Tests).',
+                ],
+            ])
+            ->assertRedirect();
+
+        $intProj = HrGeneratedDocument::where('document_type_id', $projType->id)->latest('id')->firstOrFail();
+        $this->assertStringContainsString('Project Allocation &amp; Supervision Summary', $intProj->rendered_body_html);
+        $this->assertStringContainsString('PROJECT ASSIGNMENT ACKNOWLEDGEMENT', $intProj->rendered_body_html);
+        $this->assertStringContainsString('RS ORANGETECH ERP HRMS Automation Portal', $intProj->rendered_body_html);
+        $this->assertStringNotContainsString('{{', $intProj->rendered_body_html);
+        $this->assertStringNotContainsString('#unless', $intProj->rendered_body_html);
+        $this->assertStringStartsWith('%PDF-', app(HrDocumentPdfService::class)->renderPdfBytes($intProj));
+    }
+
+    public function test_all_53_corporate_document_templates_resolve_cleanly_without_unresolved_variables(): void
+    {
+        $resolver = app(\App\Services\HrDocuments\TemplateVariableResolverService::class);
+        $pdf = app(HrDocumentPdfService::class);
+
+        $templates = HrDocumentTemplate::with(['documentType', 'activeVersion', 'signatory'])->get();
+        $this->assertSame(53, $templates->count());
+
+        $richOverrides = [
+            'employee_name' => 'Arjun Kulkarni',
+            'employee_id' => 'EMP-0777',
+            'employee_email' => 'arjun.kulkarni@rsorangetech.com',
+            'employee_phone' => '+91 98111 77788',
+            'employee_address' => 'Sector 62, Noida, Uttar Pradesh 201309',
+            'employee_designation' => 'Senior Laravel Developer',
+            'employee_department' => 'Software Engineering',
+            'reporting_department' => 'Software Engineering',
+            'employment_type' => 'Full Time',
+            'joining_date' => '15 Jan 2025',
+            'effective_date' => '10 Dec 2026',
+            'last_working_date' => '31 Dec 2026',
+            'experience_duration' => '1 Year 11 Months',
+            'internship_start_date' => '01 Jul 2026',
+            'internship_end_date' => '31 Dec 2026',
+            'internship_duration' => '6 Months',
+            'stipend' => 'Rs. 15,000.00 / month',
+            'training_domain' => 'Laravel & DevOps Engineering',
+            'college_institution' => 'AKTU Technical University',
+            'annual_ctc' => '960000',
+            'pf_applicable' => '1',
+            'pt_applicable' => '1',
+            'reporting_manager' => 'Rajesh Chaudhary (Director)',
+            'acceptance_deadline' => '25 Dec 2026',
+            'acceptance_status' => 'Sent',
+            'special_conditions' => 'Standard HR and project handover guidelines apply.',
+            'additional_remarks' => 'Verified by Human Resources.',
+            'document_number' => 'RSOT/HR/TEST/2026/0001',
+            'document_version' => 'v2.0',
+        ];
+
+        $minimalOverrides = [
+            'employee_name' => 'Prejoining Candidate',
+            'employee_designation' => 'Software Developer',
+            'employee_department' => 'Software Engineering',
+            'document_number' => 'RSOT/HR/MIN/2026/0001',
+            'document_version' => 'v2.0',
+        ];
+
+        $richCtx = $resolver->buildContext(null, null, $richOverrides);
+        $minCtx = $resolver->buildContext(null, null, $minimalOverrides);
+
+        foreach ($templates as $tpl) {
+            $ver = $tpl->activeVersion;
+            $this->assertNotNull($ver, "Template {$tpl->code} missing active version");
+            $code = $tpl->documentType->code;
+
+            foreach ([$richCtx, $minCtx] as $ctx) {
+                $subject = $resolver->renderText($ver->subject_line, $ctx);
+                $body = $resolver->renderHtml($ver->body_html, $ctx);
+                $html = $pdf->renderViewHtml($tpl, $tpl->signatory, $ctx, $subject, $body, '', '', '', $ctx['document_number']);
+
+                $this->assertNotSame('', trim($subject), "Empty subject for {$code}");
+                $this->assertNotSame('', trim($body), "Empty body for {$code}");
+                $this->assertStringNotContainsString('{{', $subject, "Unresolved tag in subject for {$code}");
+                $this->assertStringNotContainsString('{{', $body, "Unresolved tag in body for {$code}");
+                $this->assertStringNotContainsString('{{', $html, "Unresolved tag in full HTML for {$code}");
+                $this->assertStringNotContainsString('#if', $body, "Unresolved #if in body for {$code}");
+                $this->assertStringNotContainsString('#unless', $body, "Unresolved #unless in body for {$code}");
+                $this->assertStringNotContainsString('issued in connection with your role as', strtolower($body), "Fallback generic stub still present for {$code}");
+            }
+        }
+
+        // Spot-check DomPDF rendering across varied categories (Agreement, Salary Revision, F&F, Evaluation, Asset Handover)
+        foreach (['EMP_AGREEMENT', 'EMP_SALARY_REVISION', 'EMP_FNF', 'INT_EVALUATION', 'GEN_ASSET_HANDOVER'] as $spotCode) {
+            $tpl = $templates->first(fn ($t) => $t->documentType?->code === $spotCode);
+            $this->assertNotNull($tpl);
+            $subject = $resolver->renderText($tpl->activeVersion->subject_line, $richCtx);
+            $body = $resolver->renderHtml($tpl->activeVersion->body_html, $richCtx);
+            $html = $pdf->renderViewHtml($tpl, $tpl->signatory, $richCtx, $subject, $body, '', '', '', 'RSOT/SPOT/2026/0001');
+            $bytes = $pdf->renderDompdfWithBottomSignature($html, 'a4', 'portrait');
+            $this->assertStringStartsWith('%PDF-', $bytes, "Failed PDF render for {$spotCode}");
+        }
+    }
+
     private function makeUser(string $email, string $roleSlug): User
     {
         $role = Role::where('slug', $roleSlug)->firstOrFail();

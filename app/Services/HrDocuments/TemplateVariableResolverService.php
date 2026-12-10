@@ -413,11 +413,12 @@ class TemplateVariableResolverService
      */
     private function evaluateConditionals(string $content, array $context): string
     {
+        $pattern = '/\{\{\s*#(if|unless)\s+([a-zA-Z0-9_]+)\s*\}\}((?:(?!\{\{\s*#(?:if|unless)\b).)*?)\{\{\s*\/\1\s*\}\}/s';
         $guard = 0;
-        while ($guard < 10 && preg_match('/\{\{\s*#(if|unless)\s+([a-zA-Z0-9_]+)\s*\}\}(.*?)\{\{\s*\/\1\s*\}\}/s', $content)) {
+        while ($guard < 10 && preg_match($pattern, $content)) {
             $guard++;
             $content = preg_replace_callback(
-                '/\{\{\s*#(if|unless)\s+([a-zA-Z0-9_]+)\s*\}\}(.*?)\{\{\s*\/\1\s*\}\}/s',
+                $pattern,
                 function (array $m) use ($context): string {
                     $directive = $m[1];
                     $key = $m[2];
