@@ -144,18 +144,38 @@ class PublicContentController extends Controller
     public function page(Request $request, ?string $slug = null)
     {
         $path = $slug ?: $request->path();
+        $normalizedSlug = $this->pageSlug($path);
+        $isHomeLanding = trim($path, '/') === 'home';
+
         $page = Page::query()
-            ->where('slug', $this->pageSlug($path))
+            ->where('slug', $normalizedSlug)
             ->where('status', 'published')
-            ->firstOrFail();
+            ->first();
+
+        if (! $page && $isHomeLanding) {
+            $page = new Page([
+                'title' => 'Best Affordable Web Solutions | RS Orange Tech',
+                'slug' => '/home/',
+                'template' => 'home-landing',
+                'status' => 'published',
+                'meta_title' => 'Best Affordable Web Solutions | Expert Website Design & Software | RS Orange Tech',
+                'meta_description' => 'RS Orange Tech delivers high-performing, SEO-ready websites, e-commerce platforms, CMS portals, and custom software solutions at transparent, competitive pricing.',
+            ]);
+        }
+
+        if (! $page) {
+            abort(404);
+        }
 
         if (!empty($page->template) && $page->template === 'portfolio-detail') {
             return redirect()->route('portfolio.show', ['slug' => trim($page->slug, '/')], 301);
         }
 
         $viewName = 'site.content-page';
-        
-        if (!empty($page->template)) {
+
+        if ($isHomeLanding || $page->template === 'home-landing') {
+            $viewName = 'site.home-landing';
+        } elseif (!empty($page->template)) {
             if ($page->template === 'services' && trim($page->slug, '/') !== 'services') {
                 $viewName = 'site.service-detail';
             } elseif (in_array($page->template, ['technology', 'technologies', 'technology-item']) && trim($page->slug, '/') !== 'our-technologies') {
@@ -169,11 +189,23 @@ class PublicContentController extends Controller
             }
         }
 
+        $title = $page->meta_title ?: $page->title;
+        $description = $page->meta_description ?: $this->excerpt($page->excerpt ?: $page->content);
+
+        if ($viewName === 'site.home-landing') {
+            if (strtolower(trim((string) $title)) === 'home' || trim((string) $title) === '') {
+                $title = 'Best Affordable Web Solutions | Expert Website Design & Software | RS Orange Tech';
+            }
+            if (empty($page->meta_description)) {
+                $description = 'RS Orange Tech delivers high-performing, SEO-ready websites, e-commerce platforms, CMS portals, and custom software solutions at transparent, competitive pricing.';
+            }
+        }
+
         return view($viewName, [
             'page' => $page,
             'content' => $this->cleanContent((string) $page->content),
-            'title' => $page->meta_title ?: $page->title,
-            'description' => $page->meta_description ?: $this->excerpt($page->excerpt ?: $page->content),
+            'title' => $title,
+            'description' => $description,
         ]);
     }
 

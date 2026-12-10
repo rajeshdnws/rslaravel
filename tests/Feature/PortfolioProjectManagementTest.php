@@ -250,4 +250,34 @@ class PortfolioProjectManagementTest extends TestCase
         $response->assertSee('Only List Excerpt Should Be Shown');
         $response->assertDontSee('Full Long Description That Should Not Be Shown On List Page');
     }
+
+    public function test_home_slug_renders_dedicated_enhanced_landing_without_altering_root_home(): void
+    {
+        // Root homepage keeps original experience intact
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Your On-Demand Technology Partner');
+
+        // /home works even without DB row and also when legacy /home/ Page row exists
+        $this->get('/home')
+            ->assertOk()
+            ->assertSee('Expert Website Design, E-Commerce &amp; Custom Software Built to Perform.', false)
+            ->assertSee(route('quote'))
+            ->assertSee(route('services'));
+
+        Page::create([
+            'title' => 'home',
+            'slug' => '/home/',
+            'template' => 'content',
+            'status' => 'published',
+            'meta_title' => 'home',
+            'content' => '<!-- wp:details --> legacy prices that make',
+        ]);
+
+        $this->get('/home/')
+            ->assertOk()
+            ->assertSee('Transparent, Competitive Pricing')
+            ->assertDontSee('prices that make')
+            ->assertDontSee('wp-block-details');
+    }
 }
