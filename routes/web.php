@@ -41,18 +41,19 @@ use App\Http\Middleware\EnsureAdminUser;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/sitemap.xml', function () {
-    $staticSlugs = [
-        '/', '/about-us/', '/our-approach/', '/services/', '/our-technologies/', 
-        '/portfolio/', '/plugins/', '/blog/', '/contact-us/', '/quote-requests/', 
+    $excludedSlugs = [
+        '/', '/about-us/', '/our-approach/', '/services/', '/our-technologies/',
+        '/portfolio/', '/plugins/', '/blog/', '/contact-us/', '/quote-requests/',
         '/privacy-policy/', '/terms-conditions/', '/web-software-development/',
         '/products/rs-inventory-solo', '/products/rs-inventory-lan', '/products/rs-inventory-business',
-        '/agency-partners/'
+        '/agency-partners/', '/cart/', '/checkout/', '/refund_returns/', '/wordpress-content/',
     ];
-    
+
     $pages = \App\Models\Page::where('status', 'published')
-        ->whereNotIn('slug', $staticSlugs)
+        ->whereNotIn('slug', $excludedSlugs)
+        ->where('slug', 'not like', '%__trashed%')
         ->get();
-        
+
     $posts = \App\Models\Post::where('status', 'published')->get();
 
     return response()->view('site.sitemap', [
@@ -61,6 +62,9 @@ Route::get('/sitemap.xml', function () {
     ])->header('Content-Type', 'text/xml');
 })->name('sitemap');
 
+Route::get('/llms.txt', [PublicContentController::class, 'llmsTxt'])->name('llms.txt');
+Route::get('/llms-full.txt', [PublicContentController::class, 'llmsFullTxt'])->name('llms-full.txt');
+
 Route::get('/', function () {
     $projects = \App\Models\PortfolioProject::query()
         ->where('status', 'published')
@@ -68,7 +72,7 @@ Route::get('/', function () {
         ->orderBy('sort_order')
         ->orderBy('created_at', 'desc')
         ->limit(6)
-        ->get();
+        ->get(['id', 'title', 'slug', 'category', 'image', 'excerpt', 'tech_stack', 'url', 'featured', 'sort_order']);
 
     if ($projects->isEmpty()) {
         $projects = \App\Models\PortfolioProject::query()
@@ -76,7 +80,7 @@ Route::get('/', function () {
             ->orderBy('sort_order')
             ->orderBy('created_at', 'desc')
             ->limit(6)
-            ->get();
+            ->get(['id', 'title', 'slug', 'category', 'image', 'excerpt', 'tech_stack', 'url', 'featured', 'sort_order']);
     }
 
     if ($projects->isEmpty()) {
@@ -95,17 +99,10 @@ Route::get('/', function () {
     $services = \App\Models\Page::query()
         ->where('status', 'published')
         ->where('template', 'services')
+        ->where('slug', '!=', '/services/')
         ->latest('updated_at')
         ->limit(9)
-        ->get();
-
-    if ($services->isEmpty()) {
-        $services = \App\Models\Page::query()
-            ->where('status', 'published')
-            ->latest('updated_at')
-            ->limit(9)
-            ->get();
-    }
+        ->get(['id', 'title', 'slug', 'excerpt', 'template', 'updated_at']);
 
     if ($services->isEmpty()) {
         $services = collect(config('site.services'))->map(function (array $service) {
@@ -114,13 +111,14 @@ Route::get('/', function () {
                 'excerpt' => $service['body'],
                 'content' => $service['body'],
                 'slug' => '/'.\Illuminate\Support\Str::slug($service['title']).'/',
+                'is_config_fallback' => true,
             ];
         });
     }
 
     return view('site.home', [
-        'title' => 'Web & Software Development Company | RS Orange Tech',
-        'description' => 'RS Orange Tech provides web, mobile, e-commerce, AI and custom software development for businesses and digital agencies. Partner with our experienced development team.',
+        'title' => 'RS Orange Tech | International Software Engineering & Digital Product Development Partner',
+        'description' => 'We partner with ambitious businesses and digital agencies to design, engineer and scale custom software, AI-powered applications, e-commerce platforms and digital experiences.',
         'services' => $services,
         'technologies' => config('site.technologies'),
         'projects' => $projects,
@@ -144,51 +142,48 @@ Route::get('/wordpress-content/', [WordPressContentController::class, 'index'])-
 Route::get('/wordpress-content/{slug}/', [WordPressContentController::class, 'show'])->name('wordpress.show');
 
 Route::get('/contact-us/', fn () => view('site.contact', [
-    'title' => 'Contact Our Development Team | RS Orange Tech',
-    'description' => 'Get in touch with RS Orange Tech. Reach out for web development, app creation, or AI automation inquiries in Noida and Delhi NCR.'
+    'title' => 'Contact Our Software Engineering Team | RS Orange Tech',
+    'description' => 'Connect with RS Orange Tech for custom software, SaaS, web, eCommerce, and AI engineering across the US, UK, Canada, Australia, UAE, and Europe.'
 ]))->name('contact');
-Route::post('/contact-us/', function (Request $request) {
-    if ($request->filled('my_custom_country_verify')) {
+Route::post('/contact-us/', function (Request $request, \App\Services\LeadNotificationService $leadNotifications) {
+    if ($leadNotifications->isSpam($request, ['name', 'subject', 'message'])) {
         return back()->with('status', 'Thanks. Your message has been sent successfully.');
     }
 
-    $name = (string) $request->input('name');
-    $subject = (string) $request->input('subject');
-    $message = (string) $request->input('message');
-
-    if (
-        str_contains($name, 'MichaeleresY') || 
-        stripos($subject, 'Jackpot') !== false || 
-        stripos($message, 'Jackpot') !== false
-    ) {
-        return back()->with('status', 'Thanks. Your message has been sent successfully.');
-    }
-
-    $validated = $request->validate([
+    $rules = [
         'name' => ['required', 'string', 'max:120'],
         'email' => ['required', 'email', 'max:160'],
-        'phone' => ['nullable', 'string', 'max:40'],
+        'phone' => ['nullable', 'string', 'max:40', 'regex:/^\+?[0-9\s().-]{7,25}$/'],
+        'company' => ['nullable', 'string', 'max:120'],
+        'country' => ['nullable', 'string', 'max:100'],
         'subject' => ['nullable', 'string', 'max:200'],
         'message' => ['required', 'string', 'max:2000'],
-    ]);
+        'lead_source' => ['nullable', 'string', 'max:160'],
+        'privacy_consent' => $request->input('form_version') === 'v2' ? ['required', 'accepted'] : ['nullable'],
+    ];
+    $validated = $request->validate($rules);
+
+    $referer = $request->headers->get('referer') ?? url()->previous();
+    $leadSource = $validated['lead_source']
+        ?? ($request->query('utm_source') ?: ($request->query('source') ?: ($referer ? 'Page Referer: ' . (parse_url($referer, PHP_URL_PATH) ?: $referer) : 'Direct Contact Form')));
 
     $lead = \App\Models\Lead::create([
         'type' => 'contact',
         'name' => $validated['name'],
         'email' => $validated['email'],
         'phone' => $validated['phone'] ?? null,
+        'company' => $validated['company'] ?? null,
+        'country' => $validated['country'] ?? null,
         'subject_or_service' => $validated['subject'] ?? null,
         'message' => $validated['message'],
-        'reference_page' => $request->headers->get('referer') ?? url()->previous(),
+        'reference_page' => $referer,
+        'lead_source' => \Illuminate\Support\Str::limit($leadSource, 160, ''),
+        'privacy_consent_at' => $request->boolean('privacy_consent') ? now() : null,
     ]);
 
-    defer(function () use ($lead) {
-        $adminEmail = env('MAIL_RECEIVER', \App\Models\SiteSetting::where('key', 'contact_email')->value('value') ?? 'info@rsorangetech.com');
-        \Illuminate\Support\Facades\Mail::to($adminEmail)->send(new \App\Mail\LeadNotification($lead));
-        \Illuminate\Support\Facades\Mail::to($lead->email)->send(new \App\Mail\LeadConfirmation($lead));
-    });
+    $leadNotifications->notify($lead, true);
 
-    return back()->with('status', 'Thanks. Your message has been sent successfully.');
+    return back()->with('status', 'Thanks. Your message has been sent successfully. A confirmation email has been sent to your address.');
 })->middleware('throttle:3,10')->name('contact.submit');
 
 Route::get('/quote-requests/', fn () => view('site.quote', [
@@ -217,6 +212,8 @@ Route::get('/portfolio/{slug}', [PublicContentController::class, 'portfolioShow'
 Route::get('/portfolio/{slug}/', [PublicContentController::class, 'portfolioShow'])->name('portfolio.show');
 Route::redirect('/gallery-plugin/', '/plugins/', 301);
 Route::redirect('/ai-website-fixer/', '/plugins/', 301);
+Route::redirect('/api-integration', '/apis-integrations/', 301);
+Route::redirect('/api-integration/', '/apis-integrations/', 301);
 Route::get('/agency-partners/', function () {
     $projects = \App\Models\PortfolioProject::query()
         ->where('status', 'published')
@@ -224,7 +221,7 @@ Route::get('/agency-partners/', function () {
         ->orderBy('sort_order')
         ->orderBy('created_at', 'desc')
         ->limit(6)
-        ->get();
+        ->get(['id', 'title', 'slug', 'category', 'image', 'excerpt', 'tech_stack', 'url', 'featured', 'sort_order']);
 
     if ($projects->isEmpty()) {
         $projects = \App\Models\PortfolioProject::query()
@@ -232,7 +229,7 @@ Route::get('/agency-partners/', function () {
             ->orderBy('sort_order')
             ->orderBy('created_at', 'desc')
             ->limit(6)
-            ->get();
+            ->get(['id', 'title', 'slug', 'category', 'image', 'excerpt', 'tech_stack', 'url', 'featured', 'sort_order']);
     }
 
     if ($projects->isEmpty()) {
@@ -256,24 +253,15 @@ Route::get('/agency-partners/', function () {
 })->name('agency-partners');
 
 
-Route::post('/agency-partners/', function (Illuminate\Http\Request $request) {
-    if ($request->filled('my_custom_country_verify')) {
-        return back()->with('status', 'Thanks. Your partnership inquiry has been received.');
-    }
-
-    $name = (string) $request->input('name');
-    $message = (string) $request->input('message');
-
-    if (
-        str_contains($name, 'MichaeleresY') || 
-        stripos($message, 'Jackpot') !== false
-    ) {
+Route::post('/agency-partners/', function (Illuminate\Http\Request $request, \App\Services\LeadNotificationService $leadNotifications) {
+    if ($leadNotifications->isSpam($request, ['name', 'message'])) {
         return back()->with('status', 'Thanks. Your partnership inquiry has been received.');
     }
 
     $validated = $request->validate([
         'name' => ['required', 'string', 'max:120'],
         'agency_name' => ['required', 'string', 'max:120'],
+        'partner_type' => ['nullable', 'string', 'max:100'],
         'email' => ['required', 'email', 'max:160'],
         'phone' => ['nullable', 'string', 'max:40'],
         'website' => ['nullable', 'string', 'max:200'],
@@ -285,7 +273,8 @@ Route::post('/agency-partners/', function (Illuminate\Http\Request $request) {
         'message' => ['required', 'string', 'max:2000'],
     ]);
 
-    $fullMessage = "Agency Website: " . ($validated['website'] ?? 'N/A') . "\n";
+    $fullMessage = !empty($validated['partner_type']) ? "Partner Profile: " . $validated['partner_type'] . "\n" : '';
+    $fullMessage .= "Agency Website: " . ($validated['website'] ?? 'N/A') . "\n";
     $fullMessage .= "Country: " . ($validated['country'] ?? 'N/A') . "\n\n";
     $fullMessage .= "Project Details:\n" . $validated['message'];
 
@@ -304,11 +293,7 @@ Route::post('/agency-partners/', function (Illuminate\Http\Request $request) {
         'reference_page' => $request->headers->get('referer') ?? url()->previous(),
     ]);
 
-    defer(function () use ($lead) {
-        $adminEmail = env('MAIL_RECEIVER', \App\Models\SiteSetting::where('key', 'contact_email')->value('value') ?? 'info@rsorangetech.com');
-        \Illuminate\Support\Facades\Mail::to($adminEmail)->send(new \App\Mail\LeadNotification($lead));
-        \Illuminate\Support\Facades\Mail::to($lead->email)->send(new \App\Mail\LeadConfirmation($lead));
-    });
+    $leadNotifications->notify($lead);
 
     return back()->with('status', 'Thanks. Your partnership inquiry has been received. Our team will contact you shortly.');
 })->middleware('throttle:3,10')->name('agency-partners.submit');
@@ -322,22 +307,12 @@ Route::get('/thank-you', function () {
 })->name('lp.thank-you');
 
 Route::redirect('/custom-web-development', '/web-software-development', 301);
-Route::redirect('/custom-software-development', '/web-software-development', 301);
 Route::redirect('/custom-web-development/', '/web-software-development', 301);
-Route::redirect('/custom-software-development/', '/web-software-development', 301);
+Route::redirect('/adobe-commerce-development', '/magento-adobe-commerce-development/', 301);
+Route::redirect('/adobe-commerce-development/', '/magento-adobe-commerce-development/', 301);
 
-Route::post('/web-software-development', function (Request $request) {
-    if ($request->filled('my_custom_country_verify')) {
-        return redirect()->route('lp.thank-you');
-    }
-
-    $name = (string) $request->input('name');
-    $message = (string) $request->input('message');
-
-    if (
-        str_contains($name, 'MichaeleresY') || 
-        stripos($message, 'Jackpot') !== false
-    ) {
+Route::post('/web-software-development', function (Request $request, \App\Services\LeadNotificationService $leadNotifications) {
+    if ($leadNotifications->isSpam($request, ['name', 'message'])) {
         return redirect()->route('lp.thank-you');
     }
 
@@ -365,47 +340,72 @@ Route::post('/web-software-development', function (Request $request) {
         'reference_page' => $request->headers->get('referer') ?? url()->previous(),
     ]);
 
-    defer(function () use ($lead) {
-        $adminEmail = env('MAIL_RECEIVER', \App\Models\SiteSetting::where('key', 'contact_email')->value('value') ?? 'info@rsorangetech.com');
-        \Illuminate\Support\Facades\Mail::to($adminEmail)->send(new \App\Mail\LeadNotification($lead));
-        \Illuminate\Support\Facades\Mail::to($lead->email)->send(new \App\Mail\LeadConfirmation($lead));
-    });
+    $leadNotifications->notify($lead);
 
     return redirect()->route('lp.thank-you');
 })->middleware('throttle:5,10')->name('lp.web-software.submit');
 
-Route::post('/quote-requests/', function (Request $request) {
-    if ($request->filled('my_custom_country_verify')) {
-        return back()->with('status', 'Thanks. Your quote request has been received.');
-    }
-
-    $name = (string) $request->input('name');
-    $message = (string) $request->input('message');
-
-    if (
-        str_contains($name, 'MichaeleresY') || 
-        stripos($message, 'Jackpot') !== false
-    ) {
+Route::post('/quote-requests/', function (Request $request, \App\Services\LeadNotificationService $leadNotifications) {
+    if ($leadNotifications->isSpam($request, ['name', 'message', 'company', 'website'])) {
         return back()->with('status', 'Thanks. Your quote request has been received.');
     }
 
     $validated = $request->validate([
         'name' => ['required', 'string', 'max:120'],
         'email' => ['required', 'email', 'max:160'],
-        'phone' => ['nullable', 'string', 'max:40'],
+        'phone' => ['nullable', 'string', 'max:40', 'regex:/^\+?[0-9\s().-]{7,25}$/'],
         'company' => ['nullable', 'string', 'max:120'],
+        'website' => ['nullable', 'string', 'max:200'],
+        'country' => ['nullable', 'string', 'max:100'],
+        'project_type' => ['nullable', 'string', 'max:120'],
         'service' => ['nullable', 'string', 'max:120'],
+        'services' => ['nullable', 'array'],
+        'services.*' => ['string', 'max:100'],
         'budget' => ['nullable', 'string', 'max:120'],
         'timeline' => ['nullable', 'string', 'max:120'],
+        'engagement_model' => ['nullable', 'string', 'max:120'],
+        'timezone' => ['nullable', 'string', 'max:100'],
         'message' => ['required', 'string', 'max:2000'],
-        'document' => ['nullable', 'file', 'max:10240'],
+        'document' => ['nullable', 'file', 'mimes:pdf,doc,docx,txt,png,jpg,jpeg,zip', 'max:10240'],
         'contact_method' => ['nullable', 'string', 'in:email,phone'],
+        'lead_source' => ['nullable', 'string', 'max:160'],
+        'privacy_consent' => $request->input('form_version') === 'v2' ? ['required', 'accepted'] : ['nullable'],
     ]);
 
     $documentPath = null;
     if ($request->hasFile('document')) {
-        $documentPath = $request->file('document')->store('leads', 'public');
+        $documentPath = $request->file('document')->store('leads', 'local');
     }
+
+    $combinedServices = collect([
+        $validated['service'] ?? null,
+        ! empty($validated['services']) ? implode(', ', $validated['services']) : null,
+    ])->filter()->unique()->implode(' | ');
+
+    $metaLines = [];
+    if (! empty($validated['timezone'])) {
+        $metaLines[] = "Region / Timezone: {$validated['timezone']}";
+    }
+    if (! empty($validated['country'])) {
+        $metaLines[] = "Country: {$validated['country']}";
+    }
+    if (! empty($validated['website'])) {
+        $metaLines[] = "Website: {$validated['website']}";
+    }
+    if (! empty($validated['project_type'])) {
+        $metaLines[] = "Project Type: {$validated['project_type']}";
+    }
+    if (! empty($validated['engagement_model'])) {
+        $metaLines[] = "Engagement Model: {$validated['engagement_model']}";
+    }
+
+    $quoteMessage = ! empty($metaLines)
+        ? implode("\n", $metaLines) . "\n\n{$validated['message']}"
+        : $validated['message'];
+
+    $referer = $request->headers->get('referer') ?? url()->previous();
+    $leadSource = $validated['lead_source']
+        ?? ($request->query('utm_source') ?: ($request->query('source') ?: ($referer ? 'Page Referer: ' . (parse_url($referer, PHP_URL_PATH) ?: $referer) : 'Direct Quote Form')));
 
     $lead = \App\Models\Lead::create([
         'type' => 'quote',
@@ -413,33 +413,53 @@ Route::post('/quote-requests/', function (Request $request) {
         'email' => $validated['email'],
         'phone' => $validated['phone'] ?? null,
         'company' => $validated['company'] ?? null,
-        'subject_or_service' => $validated['service'] ?? null,
+        'website' => $validated['website'] ?? null,
+        'country' => $validated['country'] ?? null,
+        'subject_or_service' => $combinedServices !== '' ? $combinedServices : null,
+        'project_type' => $validated['project_type'] ?? null,
         'budget' => $validated['budget'] ?? null,
         'timeline' => $validated['timeline'] ?? null,
+        'engagement_model' => $validated['engagement_model'] ?? null,
         'contact_method' => $validated['contact_method'] ?? null,
-        'message' => $validated['message'],
+        'message' => $quoteMessage,
         'document_path' => $documentPath,
-        'reference_page' => $request->headers->get('referer') ?? url()->previous(),
+        'reference_page' => $referer,
+        'lead_source' => \Illuminate\Support\Str::limit($leadSource, 160, ''),
+        'privacy_consent_at' => $request->boolean('privacy_consent') ? now() : null,
     ]);
 
-    defer(function () use ($lead) {
-        $adminEmail = env('MAIL_RECEIVER', \App\Models\SiteSetting::where('key', 'contact_email')->value('value') ?? 'info@rsorangetech.com');
-        \Illuminate\Support\Facades\Mail::to($adminEmail)->send(new \App\Mail\LeadNotification($lead));
-        \Illuminate\Support\Facades\Mail::to($lead->email)->send(new \App\Mail\LeadConfirmation($lead));
-    });
+    $leadNotifications->notify($lead, true);
 
     session()->flash('lead', $validated);
 
-    return back()->with('status', 'Thanks. Your quote request has been received.');
+    return back()->with('status', 'Thanks. Your project discovery request has been received. A confirmation email has been sent to your business email.');
 })->middleware('throttle:3,10')->name('quote.submit');
 
-Route::post('/newsletter/', function (Request $request) {
-    $request->validate(['email' => ['required', 'email', 'max:160']]);
+Route::post('/newsletter/', function (Request $request, \App\Services\LeadNotificationService $leadNotifications) {
+    if ($leadNotifications->isSpam($request, ['email'])) {
+        return back()->with('status', 'Thanks for subscribing.');
+    }
+
+    $validated = $request->validate(['email' => ['required', 'email', 'max:160']]);
+    $email = strtolower(trim($validated['email']));
+
+    \App\Models\Lead::firstOrCreate(
+        ['type' => 'newsletter', 'email' => $email],
+        [
+            'name' => 'Newsletter Subscriber',
+            'subject_or_service' => 'Newsletter Subscription',
+            'message' => 'Subscribed via website newsletter form.',
+            'status' => 'new',
+            'reference_page' => $request->headers->get('referer') ?? url()->previous(),
+        ]
+    );
 
     return back()->with('status', 'Thanks for subscribing.');
-})->name('newsletter');
+})->middleware('throttle:5,10')->name('newsletter');
 
-Route::post('/chatbot-submit', [\App\Http\Controllers\ChatbotController::class, 'submit'])->name('chatbot.submit');
+Route::post('/chatbot-submit', [\App\Http\Controllers\ChatbotController::class, 'submit'])
+    ->middleware('throttle:5,10')
+    ->name('chatbot.submit');
 
 Route::get('/login', [FrontendAuthController::class, 'create'])->name('login');
 Route::post('/login', [FrontendAuthController::class, 'store'])->name('login.store');
@@ -809,6 +829,20 @@ Route::prefix('admin')->name('admin.')->middleware(EnsureAdminUser::class)->grou
     });
 
     Route::middleware('permission:cms.manage')->group(function () {
+        Route::get('/leads/{lead}/document', function (\App\Models\Lead $lead) {
+            abort_unless($lead->document_path, 404);
+
+            if (\Illuminate\Support\Facades\Storage::disk('local')->exists($lead->document_path)) {
+                return \Illuminate\Support\Facades\Storage::disk('local')->download($lead->document_path);
+            }
+
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($lead->document_path)) {
+                return \Illuminate\Support\Facades\Storage::disk('public')->download($lead->document_path);
+            }
+
+            abort(404);
+        })->name('leads.document');
+
         foreach (array_keys(config('admin.resources')) as $slug) {
             Route::get('/'.$slug, [AdminResourceController::class, 'index'])->defaults('resource', $slug)->name($slug);
             Route::get('/'.$slug.'/create', [AdminResourceController::class, 'create'])->defaults('resource', $slug)->name($slug.'.create');

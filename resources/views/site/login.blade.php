@@ -1,6 +1,7 @@
 @extends('site.layout', [
     'title' => 'Employee Login | RS Orange Tech',
     'description' => 'Sign in to the RS Orange Tech Employee Self-Service Portal for attendance, leave management, salary slips, and project tasks.',
+    'robots' => 'noindex, nofollow',
 ])
 
 @section('content')

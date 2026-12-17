@@ -1,6 +1,7 @@
 @extends('site.layout', [
     'title' => 'Reset Password | RS Orange Tech',
     'description' => 'Set a new password for your RS Orange Tech Employee Portal account.',
+    'robots' => 'noindex, nofollow',
 ])
 
 @section('content')

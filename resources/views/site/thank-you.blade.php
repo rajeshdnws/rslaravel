@@ -4,6 +4,7 @@
     });
     $phone = $settings['phone'] ?? '+91 73035 36474';
     $email = $settings['contact_email'] ?? 'info@rsorangetech.com';
+    $tyAddress = trim((string) preg_replace('/(?:\s*,\s*|<br\s*\/?>\s*)+/i', ', ', strip_tags((string) ($settings['office_address'] ?? config('site.international.registered_location')))), " \t\n\r\0\x0B,");
     $phoneClean = preg_replace('/[^0-9+]/', '', $phone);
     $waLink = "https://wa.me/" . preg_replace('/[^0-9]/', '', $phone) . "?text=" . urlencode("Hello RS Orange Tech! I just submitted a project inquiry on your website.");
 @endphp
@@ -140,7 +141,7 @@
     <!-- Footer -->
     <footer class="lp-footer" style="padding: 24px 0;">
         <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.85rem;">
-            <div>&copy; {{ date('Y') }} RS Orange Tech. B-125, Sector 63, Noida, Uttar Pradesh 201301.</div>
+            <div>&copy; {{ date('Y') }} RS Orange Tech Private Limited. {{ $tyAddress }}.</div>
             <div><a href="mailto:{{ $email }}" style="color: var(--gray-300);">{{ $email }}</a></div>
         </div>
     </footer>

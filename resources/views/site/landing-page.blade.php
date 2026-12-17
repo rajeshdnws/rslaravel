@@ -45,7 +45,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <!-- Stylesheet -->
-    <link rel="stylesheet" href="{{ asset('css/landing-page.css') }}?v=1.30">
+    @php
+        $lpCss = (file_exists(public_path('css/landing-page.min.css')) && filemtime(public_path('css/landing-page.min.css')) >= filemtime(public_path('css/landing-page.css')))
+            ? 'css/landing-page.min.css'
+            : 'css/landing-page.css';
+    @endphp
+    <link rel="stylesheet" href="{{ asset($lpCss) }}?v={{ filemtime(public_path($lpCss)) }}">
 
     <!-- Schema.org JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -64,10 +69,10 @@
                 "email": "{{ $email }}",
                 "address": {
                     "@@type": "PostalAddress",
-                    "streetAddress": "B-125, Sector 63",
+                    "streetAddress": "{{ trim((string) preg_replace('/(?:\s*,\s*|<br\s*\/?>\s*)+/i', ', ', strip_tags((string) ($settings['office_address'] ?? 'B 120, Harsh Vihar, Chipiyana Noida Extension'))), " \t\n\r\0\x0B,") }}",
                     "addressLocality": "Noida",
                     "addressRegion": "Uttar Pradesh",
-                    "postalCode": "201301",
+                    "postalCode": "201009",
                     "addressCountry": "IN"
                 },
                 "priceRange": "$$",
@@ -175,15 +180,15 @@
                 <div class="lp-hero-trust-row">
                     <div class="trust-check-item">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                        <span>9+ Years Experience</span>
+                        <span>Mutual NDA &amp; Full IP Ownership</span>
                     </div>
                     <div class="trust-check-item">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                        <span>500+ Projects Delivered</span>
+                        <span>Dedicated Pods &amp; White-Label Delivery</span>
                     </div>
                     <div class="trust-check-item">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                        <span>200+ Clients Worldwide</span>
+                        <span>EST, GMT, GST &amp; AEST Timezone Overlap</span>
                     </div>
                 </div>
             </div>
@@ -248,19 +253,19 @@
         <div class="container">
             <div class="stats-grid">
                 <div class="stat-item">
-                    <div class="stat-number">9+</div>
-                    <div class="stat-title">Years Experience</div>
-                    <div class="stat-desc">Proven technology expertise</div>
+                    <div class="stat-number">NDA</div>
+                    <div class="stat-title">Confidentiality &amp; IP</div>
+                    <div class="stat-desc">Mutual NDA &amp; client code ownership</div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-number">500+</div>
-                    <div class="stat-title">Projects Delivered</div>
-                    <div class="stat-desc">Web apps, SaaS & custom software</div>
+                    <div class="stat-number">India</div>
+                    <div class="stat-title">Engineering Hub</div>
+                    <div class="stat-desc">RS Orange Tech Pvt. Ltd. (Est. 2025)</div>
                 </div>
                 <div class="stat-item">
-                    <div class="stat-number">200+</div>
-                    <div class="stat-title">Clients Worldwide</div>
-                    <div class="stat-desc">India, USA, UK, Australia, UAE & Canada</div>
+                    <div class="stat-number">Global</div>
+                    <div class="stat-title">Remote Overlap</div>
+                    <div class="stat-desc">US EST, UK GMT, UAE GST &amp; AU AEST</div>
                 </div>
             </div>
         </div>
@@ -537,7 +542,7 @@
             <!-- Micro CTA Prompt -->
             <div class="section-micro-cta">
                 <div>
-                    <h4>Not sure which architecture best matches your goals?</h4>
+                    <h4>Not sure which architecture fits your roadmap?</h4>
                     <p>Talk directly with our development team to explore tailored options suited to your budget and roadmap.</p>
                 </div>
                 <a href="#consultation-form" class="btn btn-primary btn-sm" data-track-event="consultation_click">
@@ -847,8 +852,8 @@
                     <div class="why-icon">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
                     </div>
-                    <h3>Experienced Team</h3>
-                    <p>9+ years of development experience across different business domains, from custom web applications to SaaS.</p>
+                    <h3>Experienced Engineering Team</h3>
+                    <p>Seasoned full-stack, SaaS, AI, and commerce engineers solving practical business challenges across international markets.</p>
                 </div>
 
                 <div class="why-card">
@@ -1300,7 +1305,10 @@
             </div>
 
             <div class="footer-bottom-row">
-                <p>&copy; {{ date('Y') }} RS Orange Tech. All rights reserved. B-125, Sector 63, Noida, Uttar Pradesh 201301.</p>
+                @php
+                    $lpFooterAddress = trim((string) preg_replace('/(?:\s*,\s*|<br\s*\/?>\s*)+/i', ', ', strip_tags((string) ($settings['office_address'] ?? config('site.international.registered_location')))), " \t\n\r\0\x0B,");
+                @endphp
+                <p>&copy; {{ date('Y') }} RS Orange Tech Private Limited. {{ $lpFooterAddress }}.</p>
                 <div class="footer-legal-links">
                     <a href="{{ route('privacy') }}" target="_blank">Privacy Policy</a>
                     <a href="{{ route('terms') }}" target="_blank">Terms & Conditions</a>

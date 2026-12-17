@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Page;
+use Illuminate\Database\Seeder;
 
 class AboutUsSeeder extends Seeder
 {
@@ -15,49 +15,21 @@ class AboutUsSeeder extends Seeder
                 'title' => 'About RS Orange Tech',
                 'template' => 'about',
                 'status' => 'published',
-                'excerpt' => 'We are a forward-thinking digital agency combining human creativity with modern technologies to build scalable, premium software solutions.',
+                'excerpt' => 'RS Orange Tech Private Limited (est. 2025, Noida Extension, India) unites software engineers with individual development backgrounds dating back to 2017 to deliver custom web software, AI automation, e-commerce, and white-label engineering globally.',
                 'content' => '
 <div class="about-grid">
     <div class="about-card">
-        <h3>Our Mission</h3>
-        <p>To empower growing businesses by delivering enterprise-grade web and mobile applications without the enterprise bloat. We believe in writing clean, scalable code that solves real-world problems.</p>
+        <h3>Company Incorporation &amp; Team Background</h3>
+        <p>RS Orange Tech Private Limited (CIN: U62012UP2025PTC222598) was formally incorporated in 2025 in Uttar Pradesh, India. Rather than blurring corporate age with team history, we clearly note that our incorporated company brings together engineers and technical leads whose individual hands-on engineering backgrounds span since 2017 across PHP, Laravel, Node.js, React, Magento, WordPress, mobile apps, and AI integrations.</p>
     </div>
     <div class="about-card">
-        <h3>Our Vision</h3>
-        <p>To become the leading digital innovation partner for startups and SMEs, recognized for our uncompromising commitment to quality, performance, and user experience.</p>
-    </div>
-</div>
-
-<h2 class="mt-5 mb-4">Why Choose Us?</h2>
-<ul class="premium-list">
-    <li><strong>Uncompromising Quality:</strong> Every project we build undergoes rigorous testing and peer reviews.</li>
-    <li><strong>Modern Stack:</strong> We utilize Laravel, Vue, Next.js, and Tailwind to ensure future-proof products.</li>
-    <li><strong>Transparent Communication:</strong> You are always in the loop with dedicated project management channels.</li>
-    <li><strong>Post-Launch Support:</strong> We don’t just launch and leave. We maintain, scale, and optimize your software.</li>
-</ul>
-
-<h2 class="mt-5 mb-4">By the Numbers</h2>
-<div class="stats-grid">
-    <div class="stat-item">
-        <h4>150+</h4>
-        <p>Projects Delivered</p>
-    </div>
-    <div class="stat-item">
-        <h4>50+</h4>
-        <p>Happy Clients</p>
-    </div>
-    <div class="stat-item">
-        <h4>99%</h4>
-        <p>Client Retention</p>
-    </div>
-    <div class="stat-item">
-        <h4>10+</h4>
-        <p>Years Experience</p>
+        <h3>Engineering Philosophy &amp; Focus</h3>
+        <p>We partner with international businesses, funded startups, and digital agencies that want maintainable architectures, direct engineer communication, and verified technical craftsmanship without agency bloat.</p>
     </div>
 </div>
 ',
-                'meta_title' => 'About Us - RS Orange Tech',
-                'meta_description' => 'Learn about RS Orange Tech, our mission, vision, and the human-centric approach we take to software development.',
+                'meta_title' => 'About RS Orange Tech | International Software Engineering Partner (India)',
+                'meta_description' => 'Learn about RS Orange Tech Private Limited (incorporated 2025 in India), our developers’ engineering background, remote international delivery model, NDA confidentiality, and IP ownership standards.',
             ]
         );
     }

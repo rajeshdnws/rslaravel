@@ -16,6 +16,29 @@ class AgencyPartnershipFormTest extends TestCase
         $response = $this->get('/agency-partners/');
         $response->assertStatus(200);
         $response->assertSee('Your Development Team Behind the Scenes');
+
+        // All 6 international partner profiles
+        $response->assertSee('Digital Agencies');
+        $response->assertSee('Web Development Agencies');
+        $response->assertSee('Creative Studios');
+        $response->assertSee('Marketing Agencies');
+        $response->assertSee('Software Consultancies');
+        $response->assertSee('Freelancers &amp; Independent Consultants', false);
+
+        // Collaboration & security emphasis
+        $response->assertSee('NDA-based collaboration');
+        $response->assertSee('Strict client confidentiality');
+        $response->assertSee('White-label delivery');
+        $response->assertSee('Flexible project capacity');
+        $response->assertSee('Existing Stack Compatibility');
+        $response->assertSee('Dedicated Developers &amp; Leads', false);
+        $response->assertSee('Project-Based');
+        $response->assertSee('Long-Term Technical Partnerships');
+        $response->assertSee('name="partner_type"', false);
+
+        // No exaggerated claims
+        $response->assertDontSee('unlimited capacity');
+        $response->assertDontSee('guaranteed delivery');
     }
 
     public function test_form_submission_fails_validation_with_missing_required_fields(): void
@@ -68,5 +91,29 @@ class AgencyPartnershipFormTest extends TestCase
         $this->assertStringContainsString('Country: United States', $lead->message);
         $this->assertStringContainsString('Project Details:', $lead->message);
         $this->assertStringContainsString('We need backend engineering help on a Laravel portal.', $lead->message);
+    }
+
+    public function test_form_submission_persists_partner_profile_when_provided(): void
+    {
+        Mail::fake();
+
+        $response = $this->post('/agency-partners/', [
+            'name' => 'Elena Vance',
+            'agency_name' => 'Northbridge Studio',
+            'partner_type' => 'Creative Studio',
+            'email' => 'elena@northbridgestudio.co.uk',
+            'country' => 'United Kingdom',
+            'services' => ['Web Development', 'Dedicated Developer'],
+            'engagement' => 'Project-Based',
+            'message' => 'Looking for a white-label engineering partner for Figma-to-Laravel builds.',
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHasNoErrors();
+
+        $lead = Lead::where('email', 'elena@northbridgestudio.co.uk')->first();
+        $this->assertNotNull($lead);
+        $this->assertStringContainsString('Partner Profile: Creative Studio', $lead->message);
+        $this->assertStringContainsString('Country: United Kingdom', $lead->message);
     }
 }

@@ -5,35 +5,115 @@
     });
     $phone = $settings['phone'] ?? '+91 73035 36474';
     $email = $settings['contact_email'] ?? 'info@rsorangetech.com';
-    $address = $settings['office_address'] ?? 'B-125, Sector 63, Noida, Gautam Buddha Nagar, Uttar Pradesh 201301';
+    $address = $settings['office_address'] ?? 'B 120, Harsh Vihar, Chipiyana Noida Extension, Gautam Buddha Nagar, Uttar Pradesh 201009';
     
     $phoneLink = preg_replace('/[^0-9+]/', '', $phone);
-    $inlineAddress = strip_tags(str_replace(['<br>', '<br/>', '<br />'], ', ', $address));
+    $inlineAddress = trim((string) preg_replace('/(?:\s*,\s*|<br\s*\/?>\s*)+/i', ', ', strip_tags((string) $address)), " \t\n\r\0\x0B,");
+    $seoTitle = $title ?? 'RS Orange Tech | International Software Engineering Partner';
+    $seoDescription = $description ?? 'We partner with ambitious businesses and digital agencies to design, engineer and scale custom software, AI-powered applications, e-commerce platforms and digital experiences.';
+    $canonicalUrl = $canonical ?? url()->current();
+    $resolvedOgType = $ogType ?? 'website';
+    $resolvedOgImage = $ogImage ?? asset('site-assets/banner1.webp');
+    $resolvedOgImageAlt = $ogImageAlt ?? 'RS Orange Tech — International Software Engineering & Digital Product Development Partner';
+    $resolvedRobots = $robots ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    $inDomain = rtrim((string) config('site.international.in_domain', 'https://rsorangetech.in'), '/');
+    $isSharedRegionalHomepage = request()->is('/');
 @endphp
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'RS Orange Tech | Web, App & Software Solutions' }}</title>
+    <title>{{ $seoTitle }}</title>
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="icon" type="image/png" sizes="96x96" href="{{ asset('favicon-96x96.png') }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
-    <meta name="description" content="{{ $description ?? 'RS Orange Tech builds affordable web solutions, Laravel apps, e-commerce platforms, mobile apps and AI automation for growing businesses.' }}">
-    <link rel="canonical" href="{{ url()->current() }}">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="{{ $title ?? 'RS Orange Tech | Web, App & Software Solutions' }}">
-    <meta property="og:description" content="{{ $description ?? 'RS Orange Tech builds affordable web solutions, Laravel apps, e-commerce platforms, mobile apps and AI automation for growing businesses.' }}">
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ asset('site-assets/banner1.webp') }}">
+    <meta name="description" content="{{ $seoDescription }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <link rel="alternate" hreflang="en" href="{{ $canonicalUrl }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl }}">
+    @if ($isSharedRegionalHomepage)
+        <link rel="alternate" hreflang="en-in" href="{{ $inDomain }}/">
+    @endif
+    <link rel="alternate" type="text/plain" title="RS Orange Tech LLM Context" href="{{ url('/llms.txt') }}">
+    <meta property="og:site_name" content="RS Orange Tech">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:type" content="{{ $resolvedOgType }}">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
+    <meta property="og:image" content="{{ $resolvedOgImage }}">
+    <meta property="og:image:alt" content="{{ $resolvedOgImageAlt }}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $title ?? 'RS Orange Tech | Web, App & Software Solutions' }}">
-    <meta name="twitter:description" content="{{ $description ?? 'RS Orange Tech builds affordable web solutions, Laravel apps, e-commerce platforms, mobile apps and AI automation for growing businesses.' }}">
-    <meta name="twitter:image" content="{{ asset('site-assets/banner1.webp') }}">
-    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDescription }}">
+    <meta name="twitter:image" content="{{ $resolvedOgImage }}">
+    <meta name="twitter:image:alt" content="{{ $resolvedOgImageAlt }}">
+    <meta name="robots" content="{{ $resolvedRobots }}">
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@' . 'context' => 'https://schema.org',
+        '@type' => 'Organization',
+        '@id' => route('home') . '#organization',
+        'name' => 'RS Orange Tech',
+        'legalName' => config('site.international.legal_name', 'RS ORANGE TECH PRIVATE LIMITED'),
+        'alternateName' => ['RS Orange Tech Pvt. Ltd.', 'rsorangetech'],
+        'foundingDate' => (string) config('site.international.established_year', 2025),
+        'identifier' => [
+            '@type' => 'PropertyValue',
+            'propertyID' => 'CIN',
+            'value' => config('site.international.cin', 'U62012UP2025PTC222598'),
+        ],
+        'url' => route('home'),
+        'logo' => [
+            '@type' => 'ImageObject',
+            'url' => asset('rslogo.png'),
+        ],
+        'email' => $email,
+        'telephone' => $phone,
+        'address' => [
+            '@type' => 'PostalAddress',
+            'streetAddress' => $inlineAddress,
+            'addressLocality' => 'Noida Extension, Gautam Buddha Nagar',
+            'addressRegion' => 'Uttar Pradesh',
+            'postalCode' => '201009',
+            'addressCountry' => 'IN',
+        ],
+        'knowsAbout' => [
+            'Custom Software Development',
+            'AI Development and Business Automation',
+            'Laravel Development',
+            'PHP Development',
+            'Node.js Development',
+            'React and Next.js Development',
+            'Magento and Adobe Commerce Development',
+            'E-Commerce Engineering',
+            'REST and GraphQL API Integration',
+            'Mobile Application Development',
+            'White-Label Web Development',
+            'Dedicated Software Developers',
+        ],
+        'sameAs' => [
+            config('site.international.linkedin_url', 'https://www.linkedin.com/company/rsorangetech'),
+        ],
+        'contactPoint' => [
+            '@type' => 'ContactPoint',
+            'telephone' => $phone,
+            'email' => $email,
+            'contactType' => 'sales',
+            'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE', 'IN'],
+            'availableLanguage' => ['English'],
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+    </script>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700,800" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('css/site.css') }}?v={{ filemtime(public_path('css/site.css')) }}">
+    @php
+        $siteCssFile = (app()->isProduction() && file_exists(public_path('css/site.min.css')))
+            ? 'css/site.min.css'
+            : (file_exists(public_path('css/site.min.css')) && filemtime(public_path('css/site.min.css')) >= filemtime(public_path('css/site.css')) ? 'css/site.min.css' : 'css/site.css');
+    @endphp
+    <link rel="stylesheet" href="{{ asset($siteCssFile) }}?v={{ filemtime(public_path($siteCssFile)) }}">
     @stack('head')
     
     @if (config('services.google.analytics_id'))
@@ -49,26 +129,45 @@
     @endif
 </head>
 <body>
+    <a class="skip-to-content" href="#main-content">Skip to main content</a>
+    @php
+        $frontAuthUser = auth()->user();
+        $canShowPortal = $frontAuthUser && $frontAuthUser->status === 'active' && ($frontAuthUser->canAccessAdmin() || $frontAuthUser->employee !== null);
+        $portalHref = $canShowPortal ? route('employee.dashboard') : route('login');
+        $portalLabel = $canShowPortal ? 'Employee Portal' : 'Employee Login';
+        $linkedinUrl = config('site.international.linkedin_url', 'https://www.linkedin.com/company/rsorangetech');
+    @endphp
     <header class="topbar">
         <div class="topline">
             <div class="topline-inner">
                 <div class="top-contact">
-                    <span>Location</span>
+                    <span class="top-global">US • UK • CA • AU • UAE • Europe</span>
                     <a href="tel:{{ $phoneLink }}">{{ $phone }}</a>
                     <a href="mailto:{{ $email }}">{{ $email }}</a>
                 </div>
-                <div class="top-social" aria-label="Social links">
-                    <a href="#">f</a>
-                    <a href="#">x</a>
-                    <a href="#">ig</a>
-                    <a href="https://www.linkedin.com/company/rsorangetech" target="_blank" rel="noopener noreferrer">in</a>
+                <div class="top-social" aria-label="Secondary navigation: products, plugins, and staff portal">
+                    <div class="top-dropdown">
+                        <a class="top-products-link" href="{{ route('products.rs-inventory-solo') }}" aria-haspopup="true" aria-expanded="false">Products &amp; Plugins</a>
+                        <div class="top-dropdown-menu" role="menu">
+                            <a href="{{ route('products.rs-inventory-solo') }}" role="menuitem">RS Inventory – Solo</a>
+                            <a href="{{ route('products.rs-inventory-lan') }}" role="menuitem">RS Inventory – LAN</a>
+                            <a href="{{ route('products.rs-inventory-business') }}" role="menuitem">RS Inventory – Business</a>
+                            <a href="{{ route('plugins') }}" role="menuitem">WordPress Plugins</a>
+                            <a href="{{ route('pages.show', 'rs-gallery') }}" role="menuitem">Gallery Plugin</a>
+                            <a href="{{ route('pages.show', 'ai-website-fixer-auto-repair-seo-optimizer') }}" role="menuitem">AI Website Fixer</a>
+                        </div>
+                    </div>
+                    <a class="top-portal-link" href="{{ $portalHref }}">{{ $portalLabel }}</a>
+                    <a href="{{ $linkedinUrl }}" target="_blank" rel="noopener noreferrer" aria-label="RS Orange Tech on LinkedIn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                    </a>
                 </div>
             </div>
         </div>
     </header>
-    <nav class="nav">
+    <nav class="nav" aria-label="Primary navigation">
         <a class="brand" href="{{ route('home') }}">
-            <img src="{{ asset('rslogo.png') }}" alt="RS Orange Tech">
+            <img src="{{ asset('rslogo.png') }}" alt="RS Orange Tech" width="300" height="74" decoding="async">
         </a>
         <button class="nav-toggle" type="button" aria-controls="site-navlinks" aria-expanded="false" aria-label="Open navigation">
             <span></span>
@@ -76,38 +175,38 @@
             <span></span>
         </button>
         <div class="navlinks" id="site-navlinks">
-            <a href="{{ route('home') }}">Home</a>
-            <a href="{{ route('services') }}">Services</a>
             <div class="nav-dropdown">
-                <a class="dropdown-toggle" href="{{ route('products.rs-inventory-solo') }}" aria-haspopup="true" aria-expanded="false">Products</a>
+                <a class="dropdown-toggle" href="{{ route('services') }}" aria-haspopup="true" aria-expanded="false">Services</a>
                 <div class="dropdown-menu">
-                    <a href="{{ route('products.rs-inventory-solo') }}">RS Inventory – Solo</a>
-                    <a href="{{ route('products.rs-inventory-lan') }}">RS Inventory – LAN</a>
-                    <a href="{{ route('products.rs-inventory-business') }}">RS Inventory – Business</a>
+                    <a href="{{ route('services') }}">All Engineering Services</a>
+                    <a href="{{ route('pages.show', 'custom-software-development') }}">Custom Software Development</a>
+                    <a href="{{ route('pages.show', 'ai-automation') }}">AI &amp; Business Automation</a>
+                    <a href="{{ route('pages.show', 'laravel-development') }}">Laravel &amp; PHP Development</a>
+                    <a href="{{ route('pages.show', 'ecommerce-development') }}">E-Commerce &amp; Magento</a>
+                    <a href="{{ route('pages.show', 'apis-integrations') }}">API &amp; System Integration</a>
+                    <a href="{{ route('pages.show', 'dedicated-developers') }}">Dedicated Developers</a>
                 </div>
             </div>
-            <a href="/agency-partners">For Agencies</a>
-            <a href="{{ route('portfolio') }}">Portfolio</a>
-            <a href="{{ route('technologies') }}">Technologies</a>
-            <a href="{{ route('about') }}">About Us</a>
-            <a href="{{ route('contact') }}">Contact Us</a>
             <div class="nav-dropdown">
-                <a class="dropdown-toggle" href="{{ route('plugins') }}" aria-haspopup="true" aria-expanded="false">Plugins</a>
+                <a class="dropdown-toggle" href="{{ route('technologies') }}" aria-haspopup="true" aria-expanded="false">Industries / Solutions</a>
                 <div class="dropdown-menu">
-                    <a href="{{ route('pages.show', 'rs-gallery') }}">Gallery Plugin</a>
-                    <a href="{{ route('pages.show', 'ai-website-fixer-auto-repair-seo-optimizer') }}">AI Website Fixer</a>
+                    <a href="{{ route('technologies') }}">Technology Stack Overview</a>
+                    <a href="{{ route('pages.show', 'nodejs-development') }}">Node.js &amp; Real-Time APIs</a>
+                    <a href="{{ route('pages.show', 'react-nextjs-development') }}">React &amp; Next.js Platforms</a>
+                    <a href="{{ route('pages.show', 'magento-adobe-commerce-development') }}">Adobe Commerce / Magento</a>
+                    <a href="{{ route('pages.show', 'mobile-app-development') }}">Mobile Applications</a>
+                    <a href="{{ route('pages.show', 'website-maintenance') }}">Modernization &amp; Maintenance</a>
                 </div>
             </div>
-            @php
-                $frontAuthUser = auth()->user();
-                $canShowPortal = $frontAuthUser && $frontAuthUser->status === 'active' && ($frontAuthUser->canAccessAdmin() || $frontAuthUser->employee !== null);
-            @endphp
-            @if ($canShowPortal)
-                <a class="login-link" href="{{ route('employee.dashboard') }}">Employee Portal</a>
-            @else
-                <a class="login-link" href="{{ route('login') }}">Employee Login</a>
-            @endif
-            <a class="quote-link" href="{{ route('quote') }}">Get a Quote</a>
+            <a href="{{ route('portfolio') }}">Selected Work</a>
+            <a href="{{ route('agency-partners') }}">For Agencies</a>
+            <a href="{{ route('about') }}">About</a>
+            <a href="{{ route('blog') }}">Insights</a>
+            <a href="{{ route('contact') }}">Contact</a>
+            <a class="mobile-only-utility" href="{{ route('products.rs-inventory-solo') }}">Products &amp; Inventory</a>
+            <a class="mobile-only-utility" href="{{ route('plugins') }}">WordPress Plugins</a>
+            <a class="login-link mobile-only-utility" href="{{ $portalHref }}">{{ $portalLabel }}</a>
+            <a class="quote-link" href="{{ route('quote') }}">Start a Project</a>
         </div>
     </nav>
 
@@ -115,52 +214,75 @@
         <div class="notice">{{ session('status') }}</div>
     @endif
 
-    <main>
+    <main id="main-content" tabindex="-1">
         @yield('content')
     </main>
 
     <footer class="footer">
         <div class="footer-about">
             <a class="footer-brand" href="{{ route('home') }}">
-                <img src="{{ asset('rslogo.png') }}" alt="RS Orange Tech">
+                <img src="{{ asset('rslogo.png') }}" alt="RS Orange Tech" width="360" height="92" loading="lazy" decoding="async">
             </a>
-            <p>We deliver smart, scalable and affordable web solutions that help businesses grow online.</p>
+            <p>International software engineering partner delivering custom SaaS, web platforms, eCommerce, mobile apps, and dedicated teams across the US, UK, Canada, Australia, UAE, and Europe.</p>
+            <div class="footer-trust-pills">
+                <span>NDA &amp; 100% IP Ownership</span>
+                <span>EST • GMT • GST • AEST Overlap</span>
+            </div>
             <div class="footer-social">
-                <a href="#">f</a>
-                <a href="#">x</a>
-                <a href="#">ig</a>
-                <a href="https://www.linkedin.com/company/rsorangetech" target="_blank" rel="noopener noreferrer">in</a>
+                <a href="{{ $linkedinUrl }}" target="_blank" rel="noopener noreferrer" aria-label="RS Orange Tech on LinkedIn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/></svg>
+                </a>
+                <a href="mailto:{{ $email }}" aria-label="Email RS Orange Tech">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </a>
             </div>
         </div>
+        <div class="footer-links">
+            <h3>Explore</h3>
+            <a href="{{ route('services') }}">Services &amp; Capabilities</a>
+            <a href="{{ route('agency-partners') }}">For Digital Agencies</a>
+            <a href="{{ route('portfolio') }}">Portfolio &amp; Case Studies</a>
+            <a href="{{ route('technologies') }}">Technology Stack</a>
+            <a href="{{ route('about') }}">About RS Orange Tech</a>
+            <a href="{{ route('our-approach') }}">Engineering Approach</a>
+            <a href="{{ route('blog') }}">Engineering Blog</a>
+            <a href="{{ route('quote') }}">Request a Quote</a>
+            <a href="{{ route('contact') }}">Contact Us</a>
+        </div>
         <div class="footer-address">
-            <h3>Address</h3>
+            <h3>Global Desk &amp; Products</h3>
             <p><span>●</span>{{ $inlineAddress }}</p>
             <p><span>●</span><a href="tel:{{ $phoneLink }}">{{ $phone }}</a></p>
             <p><span>●</span><a href="mailto:{{ $email }}">{{ $email }}</a></p>
-        </div>
-        <div class="footer-links">
-            <h3>Quick Links</h3>
-            <a href="{{ route('products.rs-inventory-solo') }}">RS Inventory – Solo</a>
-            <a href="{{ route('products.rs-inventory-lan') }}">RS Inventory – LAN</a>
-            <a href="{{ route('products.rs-inventory-business') }}">RS Inventory – Business</a>
-            <a href="{{ route('about') }}">About Us</a>
-            <a href="{{ route('our-approach') }}">Our Approach</a>
-            <a href="{{ route('services') }}">Services</a>
-            <a href="{{ route('blog') }}">Blog</a>
-            <a href="{{ route('privacy') }}">Privacy Policy</a>
-            <a href="{{ route('terms') }}">Terms & Conditions</a>
-            <a href="{{ route('login') }}">Employee Login</a>
+            <div class="footer-mini-links">
+                <a href="{{ route('products.rs-inventory-solo') }}">RS Inventory – Solo</a>
+                <a href="{{ route('products.rs-inventory-lan') }}">RS Inventory – LAN</a>
+                <a href="{{ route('products.rs-inventory-business') }}">RS Inventory – Business</a>
+                <a href="{{ route('plugins') }}">WordPress Plugins</a>
+            </div>
         </div>
         <form class="newsletter" method="post" action="{{ route('newsletter') }}">
             @csrf
-            <h3>Newsletter</h3>
-            <p>Subscribe to our newsletter to get the latest news, updates and offers delivered straight to your inbox.</p>
-            <input name="email" type="email" placeholder="Your email address" required>
-            <input name="name" type="text" placeholder="Your name">
-            <button type="submit">Subscribe Now <span>→</span></button>
+            <div style="display: none;" aria-hidden="true">
+                <input type="text" name="my_custom_country_verify" autocomplete="off" tabindex="-1">
+            </div>
+            <h3>Engineering Updates</h3>
+            <p>Receive technical architecture insights, product releases, and agency delivery updates.</p>
+            <input name="email" type="email" placeholder="Work email address" required>
+            <input name="name" type="text" placeholder="Your name (optional)">
+            <button type="submit">Subscribe Now <span aria-hidden="true">→</span></button>
         </form>
     </footer>
-    <div class="copyright">© 2026 <span>RS Orange Tech</span> | All Rights Reserved.</div>
+    <div class="copyright">
+        <div class="copyright-inner">
+            <div>© {{ date('Y') }} <span>RS Orange Tech Pvt. Ltd.</span> | Global Software Engineering Partner.</div>
+            <div class="copyright-links">
+                <a href="{{ route('privacy') }}">Privacy Policy</a>
+                <a href="{{ route('terms') }}">Terms &amp; Conditions</a>
+                <a href="{{ $portalHref }}">{{ $portalLabel }}</a>
+            </div>
+        </div>
+    </div>
     <script>
         const navToggle = document.querySelector('.nav-toggle');
         const navLinks = document.querySelector('#site-navlinks');
@@ -180,7 +302,31 @@
                     navLinks.classList.remove('is-open');
                 });
             });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    navToggle.setAttribute('aria-expanded', 'false');
+                    navToggle.setAttribute('aria-label', 'Open navigation');
+                    navLinks.classList.remove('is-open');
+                    if (document.activeElement && document.activeElement.closest('.nav-dropdown, .top-dropdown')) {
+                        document.activeElement.blur();
+                    }
+                }
+            });
         }
+
+        document.querySelectorAll('.nav-dropdown, .top-dropdown').forEach((drop) => {
+            const trigger = drop.querySelector('a[aria-haspopup="true"]');
+            if (!trigger) return;
+            drop.addEventListener('mouseenter', () => trigger.setAttribute('aria-expanded', 'true'));
+            drop.addEventListener('mouseleave', () => trigger.setAttribute('aria-expanded', 'false'));
+            drop.addEventListener('focusin', () => trigger.setAttribute('aria-expanded', 'true'));
+            drop.addEventListener('focusout', (e) => {
+                if (!drop.contains(e.relatedTarget)) {
+                    trigger.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
     </script>
     @stack('scripts')
     @include('site.partials.chatbot')

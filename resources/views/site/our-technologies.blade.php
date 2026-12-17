@@ -1,6 +1,12 @@
 @extends('site.layout')
 
 @push('head')
+@include('site.partials.breadcrumbs-schema', [
+    'items' => [
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => 'Technologies', 'url' => route('technologies')],
+    ],
+])
 <style>
     /* Premium Page Header */
     .premium-page-hero {
@@ -221,9 +227,9 @@
 
 @section('content')
 <section class="premium-page-hero">
-    <span class="hero-eyebrow">Innovation Driven</span>
-    <h1>{!! $page?->title ? str_replace('Technology', '<span>Technology</span>', $page->title) : 'Our Premium <span>Technology</span> Stack' !!}</h1>
-    <p>{{ $page?->excerpt ?: 'We build scalable, secure, and lightning-fast digital products using the most powerful tools and frameworks available in the modern web ecosystem.' }}</p>
+    <span class="hero-eyebrow">Global Enterprise Tech Stack &bull; US &bull; UK &bull; CA &bull; AU &bull; UAE &bull; Europe</span>
+    <h1>{!! $page?->title ? str_replace('Technology', '<span>Technology</span>', $page->title) : 'Our Modern <span>Technology</span> Stack' !!}</h1>
+    <p>{{ $page?->excerpt ?: 'We architect scalable SaaS applications, headless storefronts, cloud APIs, and AI automation pipelines for global businesses and digital agencies.' }}</p>
 </section>
 
 

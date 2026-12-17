@@ -6,12 +6,29 @@
     });
     $phone = $settings['phone'] ?? '+91 73035 36474';
     $email = $settings['contact_email'] ?? 'info@rsorangetech.com';
-    $address = $settings['office_address'] ?? 'B-125, Sector 63,<br>Noida, Gautam Buddha Nagar,<br>Uttar Pradesh 201301';
+    $address = $settings['office_address'] ?? 'B 120, Harsh Vihar,<br>Chipiyana Noida Extension, Gautam Buddha Nagar,<br>Uttar Pradesh 201009';
     
     $phoneLink = preg_replace('/[^0-9+]/', '', $phone);
 @endphp
 
 @push('head')
+@include('site.partials.breadcrumbs-schema', [
+    'items' => [
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => 'Contact Us', 'url' => route('contact')],
+    ],
+])
+<script type="application/ld+json">
+{!! json_encode([
+    '@' . 'context' => 'https://schema.org',
+    '@type' => 'ProfessionalService',
+    'name' => 'RS Orange Tech',
+    'url' => route('contact'),
+    'email' => $email,
+    'telephone' => $phone,
+    'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE', 'IN'],
+], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
 <style>
     .contact-page-hero {
         background: radial-gradient(circle at top center, #0f172a 0%, #020617 100%);
@@ -222,9 +239,9 @@
 
 @section('content')
 <section class="contact-page-hero">
-    <span class="contact-eyebrow">Get in Touch</span>
+    <span class="contact-eyebrow">Global Engineering Desk &bull; US &bull; UK &bull; CA &bull; AU &bull; UAE &bull; Europe</span>
     <h1>Let’s Start a Conversation</h1>
-    <p>Have a question, need technical support, or want to discuss a partnership? Send us a message and we'll reply promptly.</p>
+    <p>Looking for a dedicated software engineering partner, custom SaaS build, or white-label agency support? Reach out across US, UK, UAE, and APAC overlap hours.</p>
 </section>
 
 <section class="contact-content-section">
@@ -232,13 +249,13 @@
         
         <!-- Left: Contact Details -->
         <div class="contact-info-card">
-            <h2>RS Orange Tech</h2>
-            <p class="subtitle">Innovation Beyond Limits. We build digital products that perform, scale, and convert.</p>
+            <h2>RS Orange Tech Private Limited</h2>
+            <p class="subtitle">Registered in India (CIN: {{ config('site.international.cin', 'U62012UP2025PTC222598') }}, Est. {{ config('site.international.established_year', 2025) }}). Delivering remote custom software, AI automation, e-commerce, and white-label engineering for international clients under Mutual NDA &amp; client IP ownership.</p>
             
             <div class="contact-detail-item">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
                 <div class="contact-detail-text">
-                    <h4>Phone</h4>
+                    <h4>Direct Telephone (India)</h4>
                     <p><a href="tel:{{ $phoneLink }}">{{ $phone }}</a></p>
                 </div>
             </div>
@@ -246,17 +263,30 @@
             <div class="contact-detail-item">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                 <div class="contact-detail-text">
-                    <h4>Email</h4>
+                    <h4>Official Email</h4>
                     <p><a href="mailto:{{ $email }}">{{ $email }}</a></p>
+                </div>
+            </div>
+
+            <div class="contact-detail-item">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <div class="contact-detail-text">
+                    <h4>Remote Collaboration Windows</h4>
+                    <p>Mon&ndash;Fri &bull; US EST, UK GMT, UAE GST &amp; Australia AEST overlap (&lt;1 business day reply)</p>
                 </div>
             </div>
             
             <div class="contact-detail-item">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                 <div class="contact-detail-text">
-                    <h4>Office Address</h4>
-                    <p>{!! $address !!}</p>
+                    <h4>Registered Indian Office</h4>
+                    <p>{!! $address !!}, India</p>
                 </div>
+            </div>
+
+            <div style="margin-top: 24px; padding: 18px 20px; border-radius: 14px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12); font-size: 13px; line-height: 1.6; color: #cbd5e1;">
+                <strong style="color:#FFB985; display:block; margin-bottom:6px;">Transparency &amp; Confidentiality Commitment</strong>
+                All work is executed by our India-based engineering team (no hidden third-party brokers or fake local addresses). Mutual NDA is available before reviewing specs or code, and clients retain ownership of custom deliverables.
             </div>
         </div>
 
@@ -269,9 +299,21 @@
                     {{ session('status') }}
                 </div>
             @endif
+
+            @if ($errors->any())
+                <div class="form-errors" style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); color: #b91c1c; padding: 14px 18px; border-radius: 12px; margin-bottom: 20px;">
+                    <ul style="margin: 0; padding-left: 18px;">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             
             <form action="{{ route('contact.submit') }}" method="POST">
                 @csrf
+                <input type="hidden" name="form_version" value="v2">
+                <input type="hidden" id="contact-lead-source" name="lead_source" value="{{ old('lead_source', request('utm_source', request('source', ''))) }}">
                 <div style="display: none;" aria-hidden="true">
                     <input type="text" name="my_custom_country_verify" autocomplete="off" tabindex="-1">
                 </div>
@@ -281,23 +323,45 @@
                 </div>
                 
                 <div class="form-group">
-                    <label for="email">Email Address <span style="color: #ef4444;">*</span></label>
-                    <input type="email" id="email" name="email" required placeholder="john@example.com" value="{{ old('email') }}">
+                    <label for="email">Business Email <span style="color: #ef4444;">*</span></label>
+                    <input type="email" id="email" name="email" required placeholder="name@company.com" value="{{ old('email') }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="company">Company / Organization</label>
+                    <input type="text" id="company" name="company" placeholder="Your Company Ltd." value="{{ old('company') }}">
+                </div>
+
+                <div class="form-group">
+                    <label for="country">Country</label>
+                    <select id="country" name="country" style="width:100%;padding:16px 20px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc;font-size:16px;color:#0f172a;">
+                        <option value="">Select country (optional)</option>
+                        @foreach (['United States', 'United Kingdom', 'Canada', 'Australia', 'United Arab Emirates', 'Germany', 'Netherlands', 'France', 'Ireland', 'Switzerland', 'Singapore', 'India', 'Other International'] as $countryOpt)
+                            <option value="{{ $countryOpt }}" @selected(old('country') === $countryOpt)>{{ $countryOpt }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 
                 <div class="form-group">
-                    <label for="phone">Phone Number <span style="color: #ef4444;">*</span></label>
+                    <label for="phone">International Phone Number <span style="color: #ef4444;">*</span></label>
                     <input type="tel" id="phone" name="phone" required value="{{ old('phone') }}">
                 </div>
                 
                 <div class="form-group">
                     <label for="subject">Subject</label>
-                    <input type="text" id="subject" name="subject" placeholder="How can we help you?" value="{{ old('subject') }}">
+                    <input type="text" id="subject" name="subject" placeholder="How can our engineering team help?" value="{{ old('subject') }}">
                 </div>
                 
                 <div class="form-group">
                     <label for="message">Message <span style="color: #ef4444;">*</span></label>
-                    <textarea id="message" name="message" rows="4" required placeholder="Write your message here...">{{ old('message') }}</textarea>
+                    <textarea id="message" name="message" rows="4" required placeholder="Tell us about your project, technical challenge, or timeline...">{{ old('message') }}</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="consent-check">
+                        <input type="checkbox" name="privacy_consent" value="1" @checked(old('privacy_consent')) required>
+                        <span>I agree to RS Orange Tech processing this enquiry in line with the <a href="{{ route('privacy') }}" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+                    </label>
                 </div>
                 
                 <button type="submit" class="submit-btn">
@@ -333,6 +397,14 @@
                 phoneInputField.value = phoneInput.getNumber();
             }
         });
+
+        const contactSource = document.getElementById("contact-lead-source");
+        if (contactSource && !contactSource.value) {
+            const params = new URLSearchParams(window.location.search);
+            const utm = params.get("utm_source") || params.get("source") || "";
+            const ref = document.referrer ? new URL(document.referrer).hostname : "";
+            contactSource.value = utm ? ("Campaign: " + utm) : (ref ? ("Referrer: " + ref) : "Direct Contact Form");
+        }
     });
 </script>
 @endpush

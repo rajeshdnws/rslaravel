@@ -2,6 +2,15 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /api/
+Disallow: /portal/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /thank-you
+Disallow: /cart/
+Disallow: /checkout/
+Disallow: /wordpress-content/
 
 # AI Crawlers and Semantic Search Indexing
 # Explicitly allowing AI bots for RAG / semantic indexing
@@ -26,11 +35,18 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
 User-agent: OmgiliBot
 Allow: /
 
 User-agent: Omgili
 Allow: /
 
-# Include the Sitemap
-Sitemap: /sitemap.xml
+# Include Sitemap & LLM Context Endpoints
+Sitemap: https://rsorangetech.com/sitemap.xml
+# llms.txt: https://rsorangetech.com/llms.txt
