@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Page;
 use App\Models\PortfolioProject;
 use App\Models\Post;
+use App\Support\HtmlSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -12,7 +13,18 @@ class PublicContentController extends Controller
 {
     public function blog()
     {
+        $page = Page::query()
+            ->where('slug', '/blog/')
+            ->where('status', 'published')
+            ->first();
+
+        $title = $page?->meta_title && strtolower(trim((string) $page->meta_title)) !== 'blog'
+            ? HtmlSanitizer::normalizeMetaTitle($page->meta_title)
+            : 'Engineering Blog & Technical Insights | RS Orange Tech';
+
         return view('site.blog', [
+            'title' => $title,
+            'description' => $page?->meta_description ?: 'Read technical insights on Laravel architecture, SaaS engineering, AI automation, eCommerce, and enterprise software delivery.',
             'posts' => Post::query()
                 ->with('category')
                 ->where('status', 'published')
@@ -32,7 +44,7 @@ class PublicContentController extends Controller
         return view('site.content-post', [
             'post' => $post,
             'content' => $this->cleanContent((string) $post->content),
-            'title' => $post->meta_title ?: $post->title,
+            'title' => HtmlSanitizer::normalizeMetaTitle($post->meta_title ?: $post->title),
             'description' => $post->meta_description ?: $this->excerpt($post->excerpt ?: $post->content),
         ]);
     }
@@ -49,7 +61,7 @@ class PublicContentController extends Controller
             ->orderBy('featured', 'desc')
             ->orderBy('sort_order')
             ->orderBy('created_at', 'desc')
-            ->get();
+            ->get(['id', 'title', 'slug', 'category', 'image', 'excerpt', 'tech_stack', 'url', 'featured', 'status', 'sort_order']);
 
         $projects = $projects->isNotEmpty() ? $projects : collect(config('site.projects'))->map(function (array $project) {
             return (object) [
@@ -67,32 +79,46 @@ class PublicContentController extends Controller
         return view('site.portfolio', [
             'page' => $page,
             'projects' => $projects,
-            'title' => $page?->meta_title ?: 'Portfolio | RS Orange Tech',
-            'description' => $page?->meta_description ?: 'Explore selected RS Orange Tech web, app, plugin and software projects.',
+            'filters' => config('case_studies.filters', []),
+            'caseStudies' => config('case_studies.projects', []),
+            'title' => $page?->meta_title ?: 'Engineering Portfolio & Case Studies | RS Orange Tech',
+            'description' => $page?->meta_description ?: 'Explore RS Orange Tech software engineering case studies across custom software, AI automation, e-commerce, education, business apps, mobile applications, and WordPress plugins.',
         ]);
     }
 
     public function portfolioShow(string $slug)
     {
+        $slug = trim($slug, '/');
+
         $project = PortfolioProject::query()
-            ->where('slug', trim($slug, '/'))
+            ->where('slug', $slug)
             ->where('status', 'published')
             ->firstOrFail();
 
         $page = Page::query()
-            ->where('slug', '/'.trim($slug, '/').'/')
+            ->where('slug', '/'.$slug.'/')
             ->where('status', 'published')
             ->first();
 
-        $metaDescription = $page?->meta_description 
-            ?: ($page?->excerpt 
-                ?: ($page?->content 
+        $metaDescription = $page?->meta_description
+            ?: ($page?->excerpt
+                ?: ($page?->content
                     ?: ($project->excerpt ?: $project->description)));
+
+        $relatedProjects = PortfolioProject::query()
+            ->where('status', 'published')
+            ->where('slug', '!=', $slug)
+            ->orderByDesc('featured')
+            ->orderBy('sort_order')
+            ->limit(3)
+            ->get(['title', 'slug', 'category', 'excerpt', 'image', 'tech_stack']);
 
         return view('site.portfolio-detail', [
             'project' => $project,
             'page' => $page,
-            'title' => $project->title . ' | Portfolio | RS Orange Tech',
+            'caseStudy' => config("case_studies.projects.{$slug}"),
+            'relatedProjects' => $relatedProjects,
+            'title' => $project->title . ' | Case Study | RS Orange Tech',
             'description' => \Illuminate\Support\Str::limit(strip_tags((string) $metaDescription), 160),
         ]);
     }
@@ -104,18 +130,53 @@ class PublicContentController extends Controller
             ->where('status', 'published')
             ->first();
 
-        $services = Page::query()
+        $dbServices = Page::query()
             ->where('status', 'published')
             ->where('template', 'services')
             ->where('slug', '!=', '/services/')
             ->latest('updated_at')
             ->get();
 
+        $blueprintPages = config('service_pages.pages', []);
+        $bySlug = $dbServices->keyBy(fn ($item) => trim((string) $item->slug, '/'));
+
+        $services = collect();
+
+        // Preserve any custom CMS-created services not in the curated 13-page registry first
+        foreach ($dbServices as $dbService) {
+            $slugKey = trim((string) $dbService->slug, '/');
+            if (! array_key_exists($slugKey, $blueprintPages)) {
+                $services->push($dbService);
+            }
+        }
+
+        // Append the 13 curated international service landing pages in priority order
+        foreach ($blueprintPages as $slugKey => $blueprint) {
+            if ($bySlug->has($slugKey)) {
+                $existing = $bySlug->get($slugKey);
+                $existing->service_category = $blueprint['category'] ?? 'Engineering Service';
+                if (blank($existing->excerpt)) {
+                    $existing->excerpt = $blueprint['excerpt'] ?? '';
+                }
+                $services->push($existing);
+            } else {
+                $virtual = new Page([
+                    'title' => $blueprint['title'],
+                    'slug' => '/' . $slugKey . '/',
+                    'template' => 'services',
+                    'status' => 'published',
+                    'excerpt' => $blueprint['excerpt'] ?? '',
+                ]);
+                $virtual->service_category = $blueprint['category'] ?? 'Engineering Service';
+                $services->push($virtual);
+            }
+        }
+
         return view('site.services', [
             'page' => $page,
             'services' => $services,
-            'title' => $page?->meta_title ?: 'Services | RS Orange Tech',
-            'description' => $page?->meta_description ?: 'Explore our web development, app, e-commerce and digital services.',
+            'title' => $page?->meta_title ?: 'International Software & Digital Engineering Services | RS Orange Tech',
+            'description' => $page?->meta_description ?: 'Explore RS Orange Tech software engineering services: Custom Software, AI Automation, Laravel, PHP, Node.js, React & Next.js, Magento, E-commerce, APIs, Mobile, Maintenance, White-Label, and Dedicated Developers.',
         ]);
     }
 
@@ -145,7 +206,9 @@ class PublicContentController extends Controller
     {
         $path = $slug ?: $request->path();
         $normalizedSlug = $this->pageSlug($path);
-        $isHomeLanding = trim($path, '/') === 'home';
+        $slugKey = trim($normalizedSlug, '/');
+        $isHomeLanding = $slugKey === 'home';
+        $serviceBlueprint = config("service_pages.pages.{$slugKey}");
 
         $page = Page::query()
             ->where('slug', $normalizedSlug)
@@ -154,12 +217,22 @@ class PublicContentController extends Controller
 
         if (! $page && $isHomeLanding) {
             $page = new Page([
-                'title' => 'Best Affordable Web Solutions | RS Orange Tech',
+                'title' => 'Custom Web Design, E-Commerce & Software Engineering | RS Orange Tech',
                 'slug' => '/home/',
                 'template' => 'home-landing',
                 'status' => 'published',
-                'meta_title' => 'Best Affordable Web Solutions | Expert Website Design & Software | RS Orange Tech',
-                'meta_description' => 'RS Orange Tech delivers high-performing, SEO-ready websites, e-commerce platforms, CMS portals, and custom software solutions at transparent, competitive pricing.',
+                'meta_title' => 'Custom Web Design, E-Commerce & Software Engineering | RS Orange Tech',
+                'meta_description' => 'We partner with ambitious businesses and digital agencies to design, engineer and scale custom software, AI-powered applications, e-commerce platforms and digital experiences.',
+            ]);
+        } elseif (! $page && is_array($serviceBlueprint)) {
+            $page = new Page([
+                'title' => $serviceBlueprint['title'],
+                'slug' => $normalizedSlug,
+                'template' => 'services',
+                'status' => 'published',
+                'excerpt' => $serviceBlueprint['excerpt'] ?? '',
+                'meta_title' => $serviceBlueprint['meta_title'] ?? $serviceBlueprint['title'],
+                'meta_description' => $serviceBlueprint['meta_description'] ?? ($serviceBlueprint['excerpt'] ?? ''),
             ]);
         }
 
@@ -167,7 +240,7 @@ class PublicContentController extends Controller
             abort(404);
         }
 
-        if (!empty($page->template) && $page->template === 'portfolio-detail') {
+        if (! empty($page->template) && $page->template === 'portfolio-detail') {
             return redirect()->route('portfolio.show', ['slug' => trim($page->slug, '/')], 301);
         }
 
@@ -175,10 +248,10 @@ class PublicContentController extends Controller
 
         if ($isHomeLanding || $page->template === 'home-landing') {
             $viewName = 'site.home-landing';
-        } elseif (!empty($page->template)) {
-            if ($page->template === 'services' && trim($page->slug, '/') !== 'services') {
-                $viewName = 'site.service-detail';
-            } elseif (in_array($page->template, ['technology', 'technologies', 'technology-item']) && trim($page->slug, '/') !== 'our-technologies') {
+        } elseif (is_array($serviceBlueprint) || ($page->template === 'services' && $slugKey !== 'services')) {
+            $viewName = 'site.service-detail';
+        } elseif (! empty($page->template)) {
+            if (in_array($page->template, ['technology', 'technologies', 'technology-item']) && $slugKey !== 'our-technologies') {
                 $viewName = 'site.technology-detail';
             } else {
                 if (view()->exists('site.' . $page->template)) {
@@ -189,23 +262,222 @@ class PublicContentController extends Controller
             }
         }
 
-        $title = $page->meta_title ?: $page->title;
-        $description = $page->meta_description ?: $this->excerpt($page->excerpt ?: $page->content);
+        $title = HtmlSanitizer::normalizeMetaTitle(
+            $page->meta_title ?: ($serviceBlueprint['meta_title'] ?? $page->title)
+        );
+        $description = $page->meta_description
+            ?: ($serviceBlueprint['meta_description'] ?? $this->excerpt($page->excerpt ?: $page->content));
 
         if ($viewName === 'site.home-landing') {
-            if (strtolower(trim((string) $title)) === 'home' || trim((string) $title) === '') {
-                $title = 'Best Affordable Web Solutions | Expert Website Design & Software | RS Orange Tech';
+            if (strtolower(trim((string) $title)) === 'home' || trim((string) $title) === '' || stripos((string) $title, 'Best Affordable') !== false) {
+                $title = 'Custom Web Design, E-Commerce & Software Engineering | RS Orange Tech';
             }
             if (empty($page->meta_description)) {
-                $description = 'RS Orange Tech delivers high-performing, SEO-ready websites, e-commerce platforms, CMS portals, and custom software solutions at transparent, competitive pricing.';
+                $description = 'We partner with ambitious businesses and digital agencies to design, engineer and scale custom software, AI-powered applications, e-commerce platforms and digital experiences.';
+            }
+        }
+
+        $relatedPages = collect();
+        $featuredProjects = collect();
+
+        if ($viewName === 'site.service-detail') {
+            $relatedSlugs = collect($serviceBlueprint['related_slugs'] ?? [])
+                ->map(fn ($s) => '/' . trim((string) $s, '/') . '/')
+                ->all();
+
+            $dbRelated = Page::query()
+                ->where('status', 'published')
+                ->where(function ($query) use ($relatedSlugs) {
+                    if (! empty($relatedSlugs)) {
+                        $query->whereIn('slug', $relatedSlugs);
+                    }
+                    $query->orWhere('template', 'services')
+                        ->orWhereIn('slug', ['/backend-frameworks/', '/cms-ecommerce/', '/ai-machine-learning/', '/apis-integrations/']);
+                })
+                ->when($page->id, fn ($q) => $q->where('id', '!=', $page->id))
+                ->where('slug', '!=', $normalizedSlug)
+                ->where('slug', '!=', '/services/')
+                ->limit(6)
+                ->get(['id', 'title', 'slug', 'excerpt', 'template']);
+
+            $relatedBySlug = $dbRelated->keyBy(fn ($r) => trim((string) $r->slug, '/'));
+            $orderedRelated = collect();
+
+            // Prioritize curated blueprint related_slugs, then append DB technology/service crosslinks
+            foreach ($serviceBlueprint['related_slugs'] ?? [] as $relKey) {
+                $bp = config("service_pages.pages.{$relKey}");
+                if ($relatedBySlug->has($relKey)) {
+                    $orderedRelated->push($relatedBySlug->get($relKey));
+                } elseif (is_array($bp)) {
+                    $orderedRelated->push(new Page([
+                        'title' => $bp['title'],
+                        'slug' => '/' . $relKey . '/',
+                        'template' => 'services',
+                        'excerpt' => $bp['excerpt'] ?? '',
+                    ]));
+                }
+            }
+
+            foreach ($dbRelated as $item) {
+                if ($orderedRelated->count() >= 6) {
+                    break;
+                }
+                if (! $orderedRelated->contains(fn ($x) => trim((string) $x->slug, '/') === trim((string) $item->slug, '/'))) {
+                    $orderedRelated->push($item);
+                }
+            }
+
+            $relatedPages = $orderedRelated->take(6);
+        } elseif ($viewName === 'site.technology-detail') {
+            $relatedPages = Page::query()
+                ->where('status', 'published')
+                ->where(function ($query) {
+                    $query->whereIn('template', ['technology', 'technologies', 'technology-item'])
+                        ->orWhereIn('slug', ['/laravel-development/', '/ecommerce-development/', '/mobile-app-development/', '/ai-automation/']);
+                })
+                ->where('id', '!=', $page->id)
+                ->where('slug', '!=', '/our-technologies/')
+                ->limit(6)
+                ->get(['id', 'title', 'slug', 'excerpt', 'template']);
+        }
+
+        if (in_array($viewName, ['site.service-detail', 'site.technology-detail'], true)) {
+            $preferredProjectSlugs = $serviceBlueprint['project_slugs'] ?? [];
+            $featuredProjects = collect();
+
+            if (! empty($preferredProjectSlugs)) {
+                $matched = PortfolioProject::query()
+                    ->where('status', 'published')
+                    ->whereIn('slug', $preferredProjectSlugs)
+                    ->get(['title', 'slug', 'category', 'excerpt', 'tech_stack'])
+                    ->keyBy('slug');
+
+                foreach ($preferredProjectSlugs as $pSlug) {
+                    if ($matched->has($pSlug)) {
+                        $featuredProjects->push($matched->get($pSlug));
+                    }
+                }
+            }
+
+            if ($featuredProjects->count() < 3) {
+                $moreProjects = PortfolioProject::query()
+                    ->where('status', 'published')
+                    ->where('featured', true)
+                    ->when($featuredProjects->isNotEmpty(), fn ($q) => $q->whereNotIn('slug', $featuredProjects->pluck('slug')->all()))
+                    ->orderBy('sort_order')
+                    ->limit(3 - $featuredProjects->count())
+                    ->get(['title', 'slug', 'category', 'excerpt', 'tech_stack']);
+
+                $featuredProjects = $featuredProjects->merge($moreProjects);
             }
         }
 
         return view($viewName, [
             'page' => $page,
+            'serviceBlueprint' => is_array($serviceBlueprint) ? $serviceBlueprint : null,
             'content' => $this->cleanContent((string) $page->content),
             'title' => $title,
             'description' => $description,
+            'relatedPages' => $relatedPages,
+            'featuredProjects' => $featuredProjects,
+        ]);
+    }
+
+    public function llmsTxt()
+    {
+        $intl = config('site.international', []);
+        $services = config('service_pages.pages', []);
+        $projects = PortfolioProject::query()
+            ->where('status', 'published')
+            ->orderByDesc('featured')
+            ->orderBy('sort_order')
+            ->limit(8)
+            ->get(['title', 'slug', 'category', 'excerpt']);
+
+        $lines = [
+            '# RS Orange Tech',
+            '',
+            '> RS Orange Tech Private Limited (CIN: ' . ($intl['cin'] ?? 'U62012UP2025PTC222598') . ') is an international software engineering and digital product development partner based in Uttar Pradesh, India (est. ' . ($intl['established_year'] ?? 2025) . ', uniting engineers with backgrounds since 2017). We serve businesses, startups, and digital agencies across the US, UK, Canada, Australia, UAE, and Europe under Mutual NDA with full client IP ownership.',
+            '',
+            '## Verified Business Facts',
+            '- Legal Entity: ' . ($intl['legal_name'] ?? 'RS ORANGE TECH PRIVATE LIMITED'),
+            '- Registration Location: ' . ($intl['registered_location'] ?? 'B 120, Harsh Vihar, Chipiyana Noida Extension, Gautam Buddha Nagar, Uttar Pradesh 201009, India'),
+            '- Delivery Model: Remote software engineering from India with US EST, UK GMT/CET, UAE GST, and AU AEST collaboration overlap (no fabricated overseas branch offices).',
+            '- Primary Contact: info@rsorangetech.com | +91 73035 36474',
+            '- Websites: https://rsorangetech.com/ (International) | https://rsorangetech.in/ (India)',
+            '- Quote & Scoping: ' . route('quote') . ' (Indicative USD scoping ranges; final currency confirmed in consultation)',
+            '- White-Label Agency Partnerships: ' . route('agency-partners'),
+            '- Full Technical Context: ' . url('/llms-full.txt'),
+            '',
+            '## Core Engineering Services',
+        ];
+
+        foreach ($services as $slugKey => $bp) {
+            $lines[] = sprintf('- [%s](%s): %s', $bp['title'], route('pages.show', $slugKey), $bp['excerpt'] ?? '');
+        }
+
+        if ($projects->isNotEmpty()) {
+            $lines[] = '';
+            $lines[] = '## Selected Case Studies';
+            foreach ($projects as $proj) {
+                $industry = config("case_studies.projects.{$proj->slug}.industry", $proj->category);
+                $lines[] = sprintf('- [%s](%s) (%s): %s', $proj->title, route('portfolio.show', $proj->slug), $industry, \Illuminate\Support\Str::limit(strip_tags((string) $proj->excerpt), 140));
+            }
+        }
+
+        $lines[] = '';
+        $lines[] = '## Key Pages';
+        $lines[] = '- [About & Governance Transparency](' . route('about') . ')';
+        $lines[] = '- [Technology Stack](' . route('technologies') . ')';
+        $lines[] = '- [Contact Engineering Desk](' . route('contact') . ')';
+        $lines[] = '- [Request a Project Quote](' . route('quote') . ')';
+
+        return response(implode("\n", $lines) . "\n", 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+        ]);
+    }
+
+    public function llmsFullTxt()
+    {
+        $intl = config('site.international', []);
+        $services = config('service_pages.pages', []);
+
+        $lines = [
+            '# RS Orange Tech — Full Engineering Capabilities & FAQ Reference',
+            '',
+            'Legal Name: ' . ($intl['legal_name'] ?? 'RS ORANGE TECH PRIVATE LIMITED') . ' (CIN: ' . ($intl['cin'] ?? 'U62012UP2025PTC222598') . ')',
+            'Founded: 2025 (Engineering team backgrounds spanning since 2017)',
+            'Location: ' . ($intl['registered_location'] ?? ''),
+            'Markets Served: United States, United Kingdom, Canada, Australia, United Arab Emirates, Europe',
+            'Governance: Mutual NDA prior to repo/credential sharing; clients retain custom source-code & IP ownership.',
+            '',
+        ];
+
+        foreach ($services as $slugKey => $bp) {
+            $lines[] = '---';
+            $lines[] = '## ' . $bp['title'] . ' (' . route('pages.show', $slugKey) . ')';
+            $lines[] = $bp['subtitle'] ?? ($bp['excerpt'] ?? '');
+            if (! empty($bp['technologies'])) {
+                $lines[] = 'Technologies: ' . implode(', ', $bp['technologies']);
+            }
+            if (! empty($bp['deliverables'])) {
+                $lines[] = 'Key Deliverables:';
+                foreach ($bp['deliverables'] as $d) {
+                    $lines[] = '- ' . $d;
+                }
+            }
+            if (! empty($bp['faqs'])) {
+                $lines[] = 'FAQs:';
+                foreach ($bp['faqs'] as $faq) {
+                    $lines[] = 'Q: ' . $faq['q'];
+                    $lines[] = 'A: ' . $faq['a'];
+                }
+            }
+            $lines[] = '';
+        }
+
+        return response(implode("\n", $lines), 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
         ]);
     }
 
@@ -221,10 +493,6 @@ class PublicContentController extends Controller
 
     private function cleanContent(string $content): string
     {
-        $content = preg_replace('/<!--\s*\/?wp:[\s\S]*?-->/', '', $content);
-        $content = preg_replace('/<script\b[^>]*>[\s\S]*?<\/script>/i', '', $content);
-        $content = preg_replace('/<style\b[^>]*>[\s\S]*?<\/style>/i', '', $content);
-
-        return $content;
+        return HtmlSanitizer::clean($content);
     }
 }

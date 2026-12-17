@@ -39,4 +39,15 @@ return [
         'analytics_id' => env('GOOGLE_ANALYTICS_ID'),
     ],
 
+    'ai_sales_platform' => [
+        'enabled' => filter_var(env('AI_SALES_PLATFORM_ENABLED', false), FILTER_VALIDATE_BOOL),
+        'base_url' => env('AI_SALES_PLATFORM_BASE_URL'),
+        'intake_endpoint' => env('AI_SALES_PLATFORM_INTAKE_ENDPOINT'),
+        'auth_header' => env('AI_SALES_PLATFORM_AUTH_HEADER', 'Authorization'),
+        'api_key' => env('AI_SALES_PLATFORM_API_KEY'),
+        'signing_secret' => env('AI_SALES_PLATFORM_SIGNING_SECRET'),
+        'source_domain' => env('AI_SALES_PLATFORM_SOURCE_DOMAIN', 'rsorangetech.com'),
+        'timeout_seconds' => (int) env('AI_SALES_PLATFORM_TIMEOUT', 10),
+    ],
+
 ];

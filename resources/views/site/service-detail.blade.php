@@ -1,187 +1,314 @@
 @extends('site.layout')
 
-@push('head')
-<style>
-    .service-detail-hero {
-        background: radial-gradient(circle at top right, #0f172a 0%, #020617 100%);
-        padding: 120px 20px 80px;
-        color: #fff;
-        position: relative;
-        overflow: hidden;
-        margin-top: -80px;
-    }
-    .service-detail-hero::before {
-        content: '';
-        position: absolute;
-        top: -20%;
-        right: -10%;
-        width: 800px;
-        height: 800px;
-        background: radial-gradient(circle, rgba(255,107,26,0.15) 0%, transparent 60%);
-        pointer-events: none;
-    }
-    .service-detail-container {
-        max-width: 1200px;
-        margin: 0 auto;
-        position: relative;
-        z-index: 10;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 60px;
-        align-items: center;
-    }
-    @media (max-width: 992px) {
-        .service-detail-container {
-            grid-template-columns: 1fr;
-            text-align: center;
-        }
-    }
-    .sd-eyebrow {
-        display: inline-block;
-        padding: 6px 16px;
-        background: rgba(255, 107, 26, 0.1);
-        border: 1px solid rgba(255, 107, 26, 0.3);
-        border-radius: 100px;
-        color: #ff8c42;
-        font-size: 14px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        margin-bottom: 24px;
-    }
-    .service-detail-hero h1 {
-        font-size: 52px;
-        font-weight: 800;
-        line-height: 1.1;
-        margin-bottom: 24px;
-        color: #ffffff;
-    }
-    .service-detail-hero p.sd-excerpt {
-        font-size: 20px;
-        color: #94a3b8;
-        line-height: 1.6;
-        margin-bottom: 40px;
-    }
-    .sd-hero-actions {
-        display: flex;
-        gap: 16px;
-        flex-wrap: wrap;
-    }
-    @media (max-width: 992px) {
-        .sd-hero-actions {
-            justify-content: center;
-        }
-    }
-    .sd-hero-visual {
-        background: rgba(255,255,255,0.03);
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 32px;
-        padding: 40px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-        backdrop-filter: blur(10px);
-    }
-    .sd-hero-visual svg {
-        width: 120px;
-        height: 120px;
-        color: #ff6b1a;
-        opacity: 0.9;
-    }
+@php
+    $bp = $serviceBlueprint ?? null;
+    $heroEyebrow = $bp['category'] ?? 'Global Engineering Service';
+    $heroHeadline = $bp['headline'] ?? $page->title;
+    $heroSubtitle = $bp['subtitle'] ?? $page->excerpt;
+    $ctaCfg = $bp['cta'] ?? [];
+    $ctaPrimaryHref = isset($ctaCfg['primary_route'])
+        ? route($ctaCfg['primary_route'], $ctaCfg['primary_params'] ?? [])
+        : route('quote');
+    $ctaSecondaryHref = isset($ctaCfg['secondary_route'])
+        ? route($ctaCfg['secondary_route'], $ctaCfg['secondary_params'] ?? [])
+        : route('portfolio');
+@endphp
 
-    /* Content Area */
-    .sd-content-section {
-        background: #f8fafc;
-        padding: 80px 20px;
-    }
-    .sd-content-wrapper {
-        max-width: 1000px;
-        margin: 0 auto;
-        background: #ffffff;
-        border-radius: 24px;
-        padding: 60px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
-        border: 1px solid rgba(15,23,42,0.05);
-    }
-    @media (max-width: 768px) {
-        .sd-content-wrapper {
-            padding: 30px 20px;
-        }
-    }
-    
-    .sd-content {
-        font-size: 18px;
-        line-height: 1.8;
-        color: #475569;
-    }
-    /* Fix DB formatting */
-    .sd-content .row {
-        display: block !important;
-        margin: 0 !important;
-    }
-    .sd-content [class*="col-"] {
-        width: 100% !important;
-        max-width: 100% !important;
-        flex: none !important;
-        border: none !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-    .sd-content h2, .sd-content h3, .sd-content h4 {
-        color: #0f172a;
-        font-weight: 800;
-        margin-top: 40px;
-        margin-bottom: 20px;
-    }
-    .sd-content h2 { font-size: 32px; }
-    .sd-content h3 { font-size: 26px; }
-    .sd-content ul {
-        padding-left: 20px;
-        margin-bottom: 24px;
-    }
-    .sd-content li {
-        margin-bottom: 12px;
-        position: relative;
-    }
-    .sd-content li::marker {
-        color: #ff6b1a;
-        font-weight: bold;
-    }
-</style>
+@push('head')
+<script type="application/ld+json">
+{!! json_encode([
+    '@' . 'context' => 'https://schema.org',
+    '@type' => 'BreadcrumbList',
+    'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Services', 'item' => route('services')],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => $page->title, 'item' => url()->current()],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
+<script type="application/ld+json">
+{!! json_encode([
+    '@' . 'context' => 'https://schema.org',
+    '@type' => 'Service',
+    'name' => $page->title,
+    'serviceType' => $bp['category'] ?? 'Software Engineering Service',
+    'description' => $description ?? ($bp['meta_description'] ?? ($page->excerpt ?? $heroHeadline)),
+    'url' => url()->current(),
+    'provider' => [
+        '@id' => route('home') . '#organization',
+    ],
+    'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE'],
+], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
+<script type="application/ld+json">
+{!! json_encode([
+    '@' . 'context' => 'https://schema.org',
+    '@type' => 'WebPage',
+    'name' => $page->title,
+    'url' => url()->current(),
+    'isPartOf' => ['@id' => route('home') . '#website'],
+    'speakable' => [
+        '@type' => 'SpeakableSpecification',
+        'cssSelector' => ['.sd-hero-copy h1', '.sd-excerpt', '.faq-item p'],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
+@if ($bp && !empty($bp['faqs']))
+<script type="application/ld+json">
+{!! json_encode([
+    '@' . 'context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => collect($bp['faqs'])->map(fn ($faq) => [
+        '@type' => 'Question',
+        'name' => $faq['q'],
+        'acceptedAnswer' => [
+            '@type' => 'Answer',
+            'text' => $faq['a'],
+        ],
+    ])->values()->all(),
+], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
+@endif
 @endpush
 
 @section('content')
 <section class="service-detail-hero">
     <div class="service-detail-container">
-        <div>
-            <span class="sd-eyebrow">Premium Service</span>
-            <h1>{{ $page->title }}</h1>
-            @if ($page->excerpt)
-                <p class="sd-excerpt">{{ $page->excerpt }}</p>
+        <div class="sd-hero-copy">
+            <nav class="sd-breadcrumbs" aria-label="Breadcrumb">
+                <a href="{{ route('home') }}">Home</a>
+                <span aria-hidden="true">/</span>
+                <a href="{{ route('services') }}">Services</a>
+                <span aria-hidden="true">/</span>
+                <span>{{ $page->title }}</span>
+            </nav>
+            <span class="sd-eyebrow">{{ $heroEyebrow }} &bull; US &bull; UK &bull; CA &bull; AU &bull; UAE &bull; EU</span>
+            <h1>{{ $heroHeadline }}</h1>
+            @if ($heroSubtitle)
+                <p class="sd-excerpt">{{ $heroSubtitle }}</p>
+            @endif
+            @if (!empty($bp['hero_highlights']))
+                <ul class="sd-highlight-list">
+                    @foreach ($bp['hero_highlights'] as $item)
+                        <li>{{ $item }}</li>
+                    @endforeach
+                </ul>
             @endif
             <div class="sd-hero-actions">
-                <a href="{{ route('quote') }}" class="button primary">Request a Quote</a>
-                <a href="{{ route('portfolio') }}" class="button" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); color: #fff;">View Our Work</a>
+                <a href="{{ $ctaPrimaryHref }}" class="button primary">{{ $ctaCfg['primary_label'] ?? 'Request a Quote' }} <span aria-hidden="true">&rarr;</span></a>
+                <a href="{{ $ctaSecondaryHref }}" class="button premium-ghost">{{ $ctaCfg['secondary_label'] ?? 'View Our Work' }}</a>
             </div>
         </div>
-        <div class="sd-hero-visual">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
-                <polyline points="2 17 12 22 22 17"></polyline>
-                <polyline points="2 12 12 17 22 12"></polyline>
-            </svg>
-        </div>
+
+        <aside class="sd-hero-panel" aria-label="Service overview card">
+            <div class="sd-panel-head">
+                <span class="sd-panel-tag">SERVICE SPECIFICATION</span>
+                <h2>{{ $page->title }}</h2>
+            </div>
+            @if (!empty($bp['technologies']))
+                <div class="sd-panel-block">
+                    <span class="sd-panel-label">Core Stack</span>
+                    <div class="sd-panel-chips">
+                        @foreach (array_slice($bp['technologies'], 0, 6) as $chip)
+                            <span>{{ $chip }}</span>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+            <div class="sd-panel-guarantees">
+                <div><strong>Delivery Scope</strong><span>Architecture, Development, QA &amp; Deployment</span></div>
+                <div><strong>Governance</strong><span>Mutual NDA, Clean Git &amp; Full IP Transfer</span></div>
+                <div><strong>Collaboration</strong><span>EST &bull; GMT &bull; GST &bull; AEST Overlap</span></div>
+            </div>
+        </aside>
     </div>
 </section>
 
-<section class="sd-content-section">
-    <div class="sd-content-wrapper">
-        <div class="sd-content">
-            {!! $content !!}
+@if ($bp)
+    <!-- 1. Business Challenges -->
+    <section class="sd-section sd-soft-surface">
+        <div class="sd-shell">
+            <div class="sd-section-head">
+                <p class="eyebrow">BUSINESS CHALLENGES WE SOLVE</p>
+                <h2>Operational bottlenecks that stall scaling teams</h2>
+                <p>Common architectural and workflow issues organizations run into before bringing in dedicated engineering help.</p>
+            </div>
+            <div class="sd-card-grid sd-two-col">
+                @foreach ($bp['challenges'] as $challenge)
+                    <article class="sd-light-card">
+                        <h3>{{ $challenge['title'] }}</h3>
+                        <p>{{ $challenge['detail'] }}</p>
+                    </article>
+                @endforeach
+            </div>
         </div>
-    </div>
+    </section>
+
+    <!-- 2. Our Engineering Approach -->
+    <section class="sd-section sd-navy-surface">
+        <div class="sd-shell">
+            <div class="sd-section-head sd-head-light">
+                <p class="eyebrow">OUR ENGINEERING APPROACH</p>
+                <h2>How RS Orange Tech architects &amp; delivers reliably</h2>
+                <p>Disciplined technical practices designed for international teams that value maintainable code over shortcuts.</p>
+            </div>
+            <div class="sd-card-grid sd-two-col">
+                @foreach ($bp['approach'] as $pillar)
+                    <article class="sd-dark-card">
+                        <h3>{{ $pillar['title'] }}</h3>
+                        <p>{{ $pillar['detail'] }}</p>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Solutions & Deliverables + 4. Relevant Technologies -->
+    <section class="sd-section sd-white-surface">
+        <div class="sd-shell">
+            <div class="sd-split-layout">
+                <div>
+                    <div class="sd-section-head sd-head-left">
+                        <p class="eyebrow">SOLUTIONS &amp; DELIVERABLES</p>
+                        <h2>What your team receives</h2>
+                        <p>Tangible software modules, documentation, and verification workflows built around your milestones.</p>
+                    </div>
+                    <ul class="sd-deliverable-list">
+                        @foreach ($bp['deliverables'] as $deliverable)
+                            <li>{{ $deliverable }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+
+                <aside class="sd-tech-box">
+                    <p class="eyebrow">RELEVANT TECHNOLOGIES</p>
+                    <h3>Tools &amp; ecosystem we pair cleanly</h3>
+                    <p>Chosen for long-term hiring availability, security support, and integration compatibility.</p>
+                    <div class="sd-tech-tags">
+                        @foreach ($bp['technologies'] as $tech)
+                            <span>{{ $tech }}</span>
+                        @endforeach
+                    </div>
+                    <a class="sd-inline-link" href="{{ route('technologies') }}">Explore full technology stack <span aria-hidden="true">&rarr;</span></a>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Suitable Project Examples -->
+    <section class="sd-section sd-soft-surface">
+        <div class="sd-shell">
+            <div class="sd-section-head">
+                <p class="eyebrow">SUITABLE PROJECT EXAMPLES</p>
+                <h2>Representative platforms &amp; technical builds</h2>
+                <p>Real engineering work from our portfolio alongside representative implementation patterns for this service.</p>
+            </div>
+            <div class="sd-card-grid sd-three-col">
+                @if ($featuredProjects->isNotEmpty())
+                    @foreach ($featuredProjects as $proj)
+                        <article class="sd-light-card sd-project-card">
+                            <span class="cap-tag">{{ $proj->category ?: 'Portfolio Project' }}</span>
+                            <h3>{{ $proj->title }}</h3>
+                            <p>{{ \Illuminate\Support\Str::limit(strip_tags((string) $proj->excerpt), 145) }}</p>
+                            @if (!empty($proj->tech_stack))
+                                <div class="project-inline-tech">
+                                    @foreach (array_slice(array_filter(array_map('trim', explode(',', (string) $proj->tech_stack))), 0, 4) as $stackItem)
+                                        <span>{{ $stackItem }}</span>
+                                    @endforeach
+                                </div>
+                            @endif
+                            <a class="sd-inline-link" href="{{ route('portfolio.show', $proj->slug) }}">Explore Case Study <span aria-hidden="true">&rarr;</span></a>
+                        </article>
+                    @endforeach
+                @else
+                    @foreach ($bp['fallback_projects'] as $ex)
+                        <article class="sd-light-card sd-project-card">
+                            <span class="cap-tag">{{ $ex['category'] }}</span>
+                            <h3>{{ $ex['title'] }}</h3>
+                            <p>{{ $ex['summary'] }}</p>
+                            <a class="sd-inline-link" href="{{ route('portfolio') }}">Browse Portfolio <span aria-hidden="true">&rarr;</span></a>
+                        </article>
+                    @endforeach
+                @endif
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Engagement Models -->
+    <section class="sd-section sd-white-surface">
+        <div class="sd-shell">
+            <div class="sd-section-head">
+                <p class="eyebrow">ENGAGEMENT MODELS</p>
+                <h2>Flexible ways to collaborate with our engineers</h2>
+                <p>Choose the structure that aligns best with your roadmap clarity, internal engineering capacity, and budget governance.</p>
+            </div>
+            <div class="sd-card-grid sd-three-col">
+                @foreach ($bp['engagement_models'] as $model)
+                    <article class="sd-engagement-card">
+                        <h3>{{ $model['name'] }}</h3>
+                        <p>{{ $model['best_for'] }}</p>
+                        <a class="sd-inline-link" href="{{ route('quote') }}">Discuss this model <span aria-hidden="true">&rarr;</span></a>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Service FAQs -->
+    <section class="sd-section sd-soft-surface">
+        <div class="sd-shell">
+            <div class="sd-faq-grid">
+                <div class="sd-section-head sd-head-left">
+                    <p class="eyebrow">FREQUENTLY ASKED QUESTIONS</p>
+                    <h2>Questions teams ask before starting</h2>
+                    <p>Transparent answers on technical handover, communication cadence, intellectual property, and post-launch maintenance.</p>
+                </div>
+                <div class="faq-list">
+                    @foreach ($bp['faqs'] as $faq)
+                        <details class="faq-item" @if ($loop->first) open @endif>
+                            <summary>{{ $faq['q'] }}</summary>
+                            <p>{{ $faq['a'] }}</p>
+                        </details>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Strong Project Enquiry CTA -->
+    <section class="sd-section sd-cta-band">
+        <div class="sd-shell sd-cta-inner">
+            <div>
+                <p class="eyebrow">START YOUR PROJECT</p>
+                <h2>{{ $ctaCfg['heading'] ?? 'Ready to Engineer Your Next Release?' }}</h2>
+                <p>{{ $ctaCfg['summary'] ?? 'Share your project scope, stack preferences, or technical challenge with our team.' }}</p>
+            </div>
+            <div class="sd-hero-actions">
+                <a href="{{ $ctaPrimaryHref }}" class="button primary">{{ $ctaCfg['primary_label'] ?? 'Request a Quote' }} <span aria-hidden="true">&rarr;</span></a>
+                <a href="{{ route('agency-partners') }}" class="button premium-ghost">For Digital Agencies</a>
+            </div>
+        </div>
+    </section>
+@else
+    <section class="sd-content-section">
+        <div class="sd-content-wrapper">
+            <div class="sd-content">
+                {!! $content !!}
+            </div>
+        </div>
+    </section>
+@endif
+
+<section class="sd-section sd-soft-surface" style="padding-top: 48px; padding-bottom: 64px;">
+    @include('site.partials.capability-crosslinks', [
+        'dark' => false,
+        'heading' => 'Explore Related Engineering Services',
+        'relatedPages' => $relatedPages ?? collect(),
+        'featuredProjects' => $featuredProjects ?? collect(),
+    ])
 </section>
 
-@include('site.partials.lead-cta')
+@if (! $bp)
+    @include('site.partials.lead-cta')
+@endif
 @endsection

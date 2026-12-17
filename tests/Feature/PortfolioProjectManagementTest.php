@@ -253,10 +253,10 @@ class PortfolioProjectManagementTest extends TestCase
 
     public function test_home_slug_renders_dedicated_enhanced_landing_without_altering_root_home(): void
     {
-        // Root homepage keeps original experience intact
+        // Root homepage renders international positioning experience cleanly
         $this->get('/')
             ->assertOk()
-            ->assertSee('Your On-Demand Technology Partner');
+            ->assertSee('Engineering That Moves Business Forward.');
 
         // /home works even without DB row and also when legacy /home/ Page row exists
         $this->get('/home')
@@ -279,5 +279,44 @@ class PortfolioProjectManagementTest extends TestCase
             ->assertSee('Transparent, Competitive Pricing')
             ->assertDontSee('prices that make')
             ->assertDontSee('wp-block-details');
+    }
+
+    public function test_case_study_renders_structured_sections_and_protects_client_confidentiality(): void
+    {
+        PortfolioProject::create([
+            'title' => 'Popular Holidays Enquiry Management System',
+            'slug' => 'popular-holidays-enquiry',
+            'category' => 'Tour & Travels',
+            'client' => 'PRH HOLIDAYS LTD',
+            'role' => 'Design and development',
+            'image' => 'popular-holidays.png',
+            'excerpt' => 'Travel enquiry operations workspace replacing scattered spreadsheets.',
+            'description' => 'Internal enquiry management system.',
+            'tech_stack' => 'NodeJS, Next.js, MySQL, CSS',
+            'url' => 'https://private-internal.example.com',
+            'featured' => true,
+            'status' => 'published',
+            'sort_order' => 1,
+        ]);
+
+        $response = $this->get('/portfolio/popular-holidays-enquiry/');
+        $response->assertOk();
+
+        // Required structured case study sections
+        $response->assertSee('Project Overview');
+        $response->assertSee('Travel, Tourism &amp; Hospitality Operations', false);
+        $response->assertSee('Client Requirements');
+        $response->assertSee('Engineering Challenges');
+        $response->assertSee('Technical Architecture');
+        $response->assertSee('Engineering Implementation');
+        $response->assertSee('Key Functionality Delivered');
+        $response->assertSee('Technology Stack');
+        $response->assertSee('Screenshots &amp; Project Visuals', false);
+        $response->assertSee('Verified Results');
+
+        // Confidentiality enforcement: private client legal name and internal link must not leak
+        $response->assertSee('Confidential Travel &amp; Hospitality Partner (UK Market)', false);
+        $response->assertDontSee('PRH HOLIDAYS LTD');
+        $response->assertDontSee('private-internal.example.com');
     }
 }

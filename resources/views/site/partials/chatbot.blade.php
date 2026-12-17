@@ -406,7 +406,7 @@ document.addEventListener('DOMContentLoaded', function() {
         } else if (currentStep === 2) {
             await addBotMessage(`Nice to meet you, ${leadData.name.split(' ')[0]}! What is your phone/mobile number?`);
             cbInput.type = 'tel';
-            cbInput.placeholder = "E.g. +91 98765 43210";
+            cbInput.placeholder = "E.g. +1 (555) 234-5678";
         } else if (currentStep === 3) {
             await addBotMessage("And what is your email address?");
             cbInput.type = 'email';

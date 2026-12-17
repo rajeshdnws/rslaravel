@@ -10,9 +10,13 @@ Our team will review your inquiry and get back to you as soon as possible. Below
 **Email:** [{{ $lead->email }}](mailto:{{ $lead->email }})<br>
 @if($lead->phone)**Phone:** {{ $lead->phone }}<br>@endif
 @if($lead->company)**Company:** {{ $lead->company }}<br>@endif
+@if($lead->website)**Website:** {{ $lead->website }}<br>@endif
+@if($lead->country)**Country:** {{ $lead->country }}<br>@endif
+@if($lead->project_type)**Project Type:** {{ $lead->project_type }}<br>@endif
 @if($lead->subject_or_service)**{{ $lead->type === 'quote' ? 'Service Required' : ($lead->type === 'agency' ? 'Services Required' : 'Subject') }}:** {{ $lead->subject_or_service }}<br>@endif
-@if($lead->budget)**{{ $lead->type === 'agency' ? 'Estimated Project Type' : 'Budget' }}:** {{ $lead->budget }}<br>@endif
-@if($lead->timeline)**{{ $lead->type === 'agency' ? 'Preferred Engagement' : 'Timeline' }}:** {{ $lead->timeline }}<br>@endif
+@if($lead->budget)**{{ $lead->type === 'agency' ? 'Estimated Project Type' : 'Indicative Budget (USD)' }}:** {{ $lead->budget }}<br>@endif
+@if($lead->timeline)**{{ $lead->type === 'agency' ? 'Preferred Engagement' : 'Expected Start / Timeline' }}:** {{ $lead->timeline }}<br>@endif
+@if($lead->engagement_model)**Engagement Model:** {{ $lead->engagement_model }}<br>@endif
 @if($lead->contact_method)**Preferred Contact:** {{ ucfirst($lead->contact_method) }}<br>@endif
 </x-mail::panel>
 

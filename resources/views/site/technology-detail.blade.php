@@ -1,6 +1,17 @@
 @extends('site.layout')
 
 @push('head')
+<script type="application/ld+json">
+{!! json_encode([
+    '@' . 'context' => 'https://schema.org',
+    '@type' => 'BreadcrumbList',
+    'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Technologies', 'item' => route('technologies')],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => $page->title, 'item' => url()->current()],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
 <style>
     .tech-detail-hero {
         background: #020617;
@@ -138,7 +149,14 @@
     <div class="tech-grid-bg"></div>
     <div class="tech-hero-glow"></div>
     <div class="tech-detail-container">
-        <span class="td-eyebrow">&lt; TechnologyStack /&gt;</span>
+        <nav aria-label="Breadcrumb" style="font-size:13px;color:#94a3b8;margin-bottom:16px;">
+            <a href="{{ route('home') }}" style="color:#cbd5e1;text-decoration:none;">Home</a>
+            <span style="margin:0 8px;">/</span>
+            <a href="{{ route('technologies') }}" style="color:#cbd5e1;text-decoration:none;">Technologies</a>
+            <span style="margin:0 8px;">/</span>
+            <span style="color:#ff8c42;">{{ $page->title }}</span>
+        </nav>
+        <span class="td-eyebrow">&lt; Enterprise Stack &bull; Global Delivery /&gt;</span>
         <h1>{{ $page->title }}</h1>
         @if ($page->excerpt)
             <p>{{ $page->excerpt }}</p>
@@ -152,6 +170,13 @@
             {!! $content !!}
         </div>
     </div>
+
+    @include('site.partials.capability-crosslinks', [
+        'dark' => true,
+        'heading' => 'Related Stacks & Services',
+        'relatedPages' => $relatedPages ?? collect(),
+        'featuredProjects' => $featuredProjects ?? collect(),
+    ])
 </section>
 
 @include('site.partials.lead-cta')

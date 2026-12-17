@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\HtmlSanitizer;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -75,10 +76,6 @@ class WordPressContentController extends Controller
 
     private function cleanContent(string $content): string
     {
-        $content = preg_replace('/<!--\s*\/?wp:[\s\S]*?-->/', '', $content);
-        $content = preg_replace('/<script\b[^>]*>[\s\S]*?<\/script>/i', '', $content);
-        $content = preg_replace('/<style\b[^>]*>[\s\S]*?<\/style>/i', '', $content);
-
-        return $content;
+        return HtmlSanitizer::clean($content);
     }
 }

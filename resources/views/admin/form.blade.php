@@ -63,9 +63,14 @@
                 @elseif ($type === 'file' || $type === 'image')
                     <input name="{{ $name }}" type="file" {!! $type === 'image' ? 'accept="image/*"' : '' !!}>
                     @if (! empty($value))
+                        @php
+                            $attachmentUrl = ($slug === 'leads' && $name === 'document_path' && $record->exists)
+                                ? route('admin.leads.document', $record->getKey())
+                                : url('storage/' . $value);
+                        @endphp
                         <small style="display: block; margin-top: 5px;">
                             Current file: 
-                            <a href="{{ url('storage/' . $value) }}" target="_blank" style="color: #ea580c; text-decoration: underline;">
+                            <a href="{{ $attachmentUrl }}" target="_blank" style="color: #ea580c; text-decoration: underline;">
                                 View / Download Attachment
                             </a>
                         </small>

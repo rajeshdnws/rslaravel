@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Models\Lead;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -9,7 +10,7 @@ use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use App\Models\Lead;
+use Illuminate\Support\Facades\Storage;
 
 class LeadNotification extends Mailable
 {
@@ -30,17 +31,16 @@ class LeadNotification extends Mailable
      */
     public function envelope(): Envelope
     {
-        if ($this->lead->type === 'quote') {
-            $subject = 'New Quote Request: ';
-        } elseif ($this->lead->type === 'agency') {
-            $subject = 'New Agency Partnership Inquiry: ';
-        } else {
-            $subject = 'New Contact Inquiry: ';
-        }
-        $subject .= $this->lead->name;
-        
+        $prefix = match ($this->lead->type) {
+            'quote' => 'New Quote Request: ',
+            'agency' => 'New Agency Partnership Inquiry: ',
+            'chatbot' => 'New Chatbot Inquiry: ',
+            'google_ads_lp' => 'New Project Consultation Request: ',
+            default => 'New Contact Inquiry: ',
+        };
+
         return new Envelope(
-            subject: $subject,
+            subject: $prefix . $this->lead->name,
         );
     }
 
@@ -61,6 +61,19 @@ class LeadNotification extends Mailable
      */
     public function attachments(): array
     {
+        $path = $this->lead->document_path;
+        if (! $path) {
+            return [];
+        }
+
+        if (Storage::disk('local')->exists($path)) {
+            return [Attachment::fromStorageDisk('local', $path)];
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            return [Attachment::fromStorageDisk('public', $path)];
+        }
+
         return [];
     }
 }

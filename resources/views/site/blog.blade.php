@@ -1,6 +1,12 @@
 @extends('site.layout')
 
 @push('head')
+@include('site.partials.breadcrumbs-schema', [
+    'items' => [
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => 'Blog', 'url' => route('blog')],
+    ],
+])
 <style>
     :root {
         --blog-primary: #ff6b1a;
@@ -235,6 +241,11 @@
 
 @section('content')
 <section class="blog-hero">
+    <nav class="sd-breadcrumbs" aria-label="Breadcrumb" style="justify-content:center;position:relative;z-index:2;margin-bottom:14px;">
+        <a href="{{ route('home') }}">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Blog</span>
+    </nav>
     <span class="blog-eyebrow">Our Insights</span>
     <h1>Digital Growth & Engineering</h1>
     <p>Discover actionable insights, technical guides, and strategies for better websites, applications, and digital business.</p>

@@ -1,6 +1,12 @@
 @extends('site.layout')
 
 @push('head')
+@include('site.partials.breadcrumbs-schema', [
+    'items' => [
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => 'Portfolio', 'url' => route('portfolio')],
+    ],
+])
 <style>
     /* Premium Page Header */
     .premium-page-hero {
@@ -73,7 +79,7 @@
         margin-left: auto;
         margin-right: auto;
     }
-    .premium-portfolio-filters span {
+    .premium-portfolio-filters button {
         padding: 10px 24px;
         background: #fff;
         border: 1px solid rgba(15,23,42,0.08);
@@ -82,9 +88,11 @@
         font-weight: 600;
         color: #64748b;
         cursor: pointer;
+        font-family: inherit;
         transition: all 0.3s ease;
     }
-    .premium-portfolio-filters span:hover {
+    .premium-portfolio-filters button:hover,
+    .premium-portfolio-filters button.is-active {
         background: #ff6b1a;
         color: #fff;
         border-color: #ff6b1a;
@@ -123,6 +131,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
+    }
+    .portfolio-image-wrapper picture {
+        display: contents;
     }
     .portfolio-image-wrapper img {
         width: 100%;
@@ -316,44 +327,73 @@
 
 @section('content')
 <section class="premium-page-hero">
-    <span class="hero-eyebrow">Our Work</span>
-    <h1>Web, App and Plugin Work Built for <span>Real Business Use</span></h1>
-    <p>Selected RS Orange Tech projects across Laravel, WordPress plugins, education dashboards, field tools and conversion-focused websites.</p>
+    <nav class="sd-breadcrumbs" aria-label="Breadcrumb" style="justify-content:center;position:relative;z-index:2;margin-bottom:14px;">
+        <a href="{{ route('home') }}">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>Portfolio</span>
+    </nav>
+    <span class="hero-eyebrow">Selected Work &amp; Case Studies</span>
+    <h1>Software, SaaS and Digital Products Built for <span>Real Business Impact</span></h1>
+    <p>Explore RS Orange Tech projects across custom Laravel SaaS platforms, booking portals, AI learning tools, WordPress plugins, and mobile applications.</p>
 </section>
 
 <section class="premium-portfolio-section">
-    <div class="premium-portfolio-filters" aria-label="Portfolio categories">
-        <span>All</span>
-        <span>Laravel</span>
-        <span>Spring Boot</span>
-        <span>Node JS</span>
-        <span>Next JS</span>
-        <span>WordPress Plugins</span>
-        <span>Education</span>
-        <span>Field Tools</span>
-        <span>AI & SEO</span>
+    <div class="premium-portfolio-filters" role="group" aria-label="Portfolio categories">
+        @foreach (($filters ?? config('case_studies.filters', [])) as $filterKey => $filterLabel)
+            <button type="button" class="@if($loop->first) is-active @endif" data-portfolio-filter="{{ $filterKey }}">{{ $filterLabel }}</button>
+        @endforeach
     </div>
 
-    <div class="premium-portfolio-grid">
+    <div class="premium-portfolio-grid" id="portfolio-grid">
         @forelse ($projects as $project)
             @php
-                $projectSlug = is_object($project) && isset($project->slug) ? $project->slug : \Illuminate\Support\Str::slug($project->title ?? 'project');
+                $projectSlug = is_object($project) && isset($project->slug) ? trim((string) $project->slug, '/') : \Illuminate\Support\Str::slug($project->title ?? 'project');
                 $projectUrl = route('portfolio.show', ['slug' => $projectSlug]);
-                $projectImage = $project->image ?? 'design.png';
-                $projectBody = (is_object($project) ? ($project->excerpt ?? '') : ($project['excerpt'] ?? '')) ?: 'Project details coming soon.';
+                $csMeta = ($caseStudies ?? [])[$projectSlug] ?? null;
+                $rawImage = ltrim((string) ($project->image ?? 'design.png'), '/');
+                $projectImage = is_file(public_path('site-assets/' . $rawImage))
+                    ? $rawImage
+                    : ($csMeta['fallback_image'] ?? (is_file(public_path('site-assets/' . $rawImage)) ? $rawImage : 'design.png'));
+                $projectBody = (is_object($project) ? ($project->excerpt ?? '') : ($project['excerpt'] ?? '')) ?: ($csMeta['overview_summary'] ?? 'Project details coming soon.');
                 $projectTech = $project->tech_stack ? explode(',', $project->tech_stack) : [];
                 if (empty($projectTech) && isset($project->tech) && is_array($project->tech)) {
                     $projectTech = $project->tech;
                 }
+                $filterHaystack = strtolower(trim(($project->category ?? '') . ' ' . ($project->title ?? '') . ' ' . implode(' ', $projectTech)));
+
+                $computedCats = $csMeta['filter_tags'] ?? [];
+                if (str_contains($filterHaystack, 'laravel') || str_contains($filterHaystack, 'node') || str_contains($filterHaystack, 'saas') || str_contains($filterHaystack, 'custom') || str_contains($filterHaystack, 'software')) {
+                    $computedCats[] = 'custom-software';
+                    $computedCats[] = 'business-apps';
+                }
+                if (str_contains($filterHaystack, 'commerce') || str_contains($filterHaystack, 'shopify') || str_contains($filterHaystack, 'magento') || str_contains($filterHaystack, 'woo') || str_contains($filterHaystack, 'stripe')) {
+                    $computedCats[] = 'ecommerce';
+                }
+                if (str_contains($filterHaystack, 'ai') || str_contains($filterHaystack, 'automation') || str_contains($filterHaystack, 'openai') || str_contains($filterHaystack, 'security')) {
+                    $computedCats[] = 'ai-automation';
+                }
+                if (str_contains($filterHaystack, 'education') || str_contains($filterHaystack, 'edtech') || str_contains($filterHaystack, 'tutor') || str_contains($filterHaystack, 'vidyapilot')) {
+                    $computedCats[] = 'education';
+                }
+                if (str_contains($filterHaystack, 'crm') || str_contains($filterHaystack, 'enquiry') || str_contains($filterHaystack, 'travel') || str_contains($filterHaystack, 'business') || str_contains($filterHaystack, 'portal')) {
+                    $computedCats[] = 'business-apps';
+                }
+                if (str_contains($filterHaystack, 'mobile') || str_contains($filterHaystack, 'android') || str_contains($filterHaystack, 'ios') || str_contains($filterHaystack, 'flutter') || str_contains($filterHaystack, 'kotlin') || str_contains($filterHaystack, 'game')) {
+                    $computedCats[] = 'mobile-apps';
+                }
+                if (str_contains($filterHaystack, 'wordpress') || str_contains($filterHaystack, 'plugin') || str_contains($filterHaystack, 'gallery')) {
+                    $computedCats[] = 'wordpress-plugins';
+                }
+                $filterCatsAttr = implode(',', array_unique($computedCats));
             @endphp
-            <article class="premium-portfolio-card">
+            <article class="premium-portfolio-card" data-filter-cats="{{ $filterCatsAttr }}" data-filter-text="{{ $filterHaystack }}">
                 <a class="portfolio-image-wrapper" href="{{ $projectUrl }}">
-                    <img src="{{ asset('site-assets/'.$projectImage) }}" alt="{{ $project->title }}">
+                    <x-site-picture :path="'site-assets/' . $projectImage" :alt="$project->title" />
                 </a>
                 <div class="portfolio-content">
-                    <span class="portfolio-category">{{ $project->category ?? 'Project' }}</span>
+                    <span class="portfolio-category">{{ $csMeta['industry'] ?? ($project->category ?? 'Engineering Case Study') }}</span>
                     <h3 class="portfolio-title">{{ $project->title }}</h3>
-                    <p class="portfolio-body">{{ \Illuminate\Support\Str::limit(strip_tags($projectBody), 120) }}</p>
+                    <p class="portfolio-body">{{ \Illuminate\Support\Str::limit(strip_tags($projectBody), 125) }}</p>
                     
                     @if (!empty($projectTech))
                         <div class="portfolio-tags">
@@ -364,7 +404,7 @@
                     @endif
                     
                     <a href="{{ $projectUrl }}" class="portfolio-cta-link">
-                        View project details
+                        View Case Study
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
                     </a>
                 </div>
@@ -380,30 +420,57 @@
         <div class="process-step">
             <span class="step-number">01</span>
             <h3>Discover</h3>
-            <p>We clarify the goal, audience, content and technical scope before design begins.</p>
+            <p>We clarify operational goals, user roles, confidentiality boundaries, and architecture before writing code.</p>
         </div>
         <div class="process-step">
             <span class="step-number">02</span>
-            <h3>Build</h3>
-            <p>Interfaces, admin tools and frontend pages are created with clean Laravel-friendly structure.</p>
+            <h3>Architect &amp; Build</h3>
+            <p>Clean databases, modular APIs, responsive frontends, and verifiable staging milestones across sprints.</p>
         </div>
         <div class="process-step">
             <span class="step-number">03</span>
-            <h3>Improve</h3>
-            <p>We refine performance, SEO, responsiveness and the details users feel during real use.</p>
+            <h3>Verify &amp; Maintain</h3>
+            <p>Automated feature tests, security hygiene, production telemetry, and ongoing post-launch engineering care.</p>
         </div>
     </div>
 </section>
 
 <section class="premium-cta-section">
     <div class="cta-content">
-        <h2 class="cta-headline">Have an idea?</h2>
-        <p class="cta-description">Let's turn it into a clear, useful digital product.</p>
+        <h2 class="cta-headline">Have an Engineering Challenge?</h2>
+        <p class="cta-description">Share your goals or technical specification to explore how our engineers approach similar builds.</p>
         <div class="cta-actions">
             <a href="{{ route('quote') }}" class="cta-button">
-                Get a Quote
+                Request a Project Quote
             </a>
         </div>
     </div>
 </section>
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const filterButtons = document.querySelectorAll('[data-portfolio-filter]');
+        const cards = document.querySelectorAll('#portfolio-grid .premium-portfolio-card');
+        if (!filterButtons.length || !cards.length) return;
+
+        filterButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-portfolio-filter');
+                filterButtons.forEach((b) => b.classList.remove('is-active'));
+                btn.classList.add('is-active');
+
+                cards.forEach((card) => {
+                    if (key === 'all') {
+                        card.style.display = '';
+                        return;
+                    }
+                    const cats = (card.getAttribute('data-filter-cats') || '').split(',').map((s) => s.trim());
+                    card.style.display = cats.includes(key) ? '' : 'none';
+                });
+            });
+        });
+    });
+</script>
+@endpush
 @endsection

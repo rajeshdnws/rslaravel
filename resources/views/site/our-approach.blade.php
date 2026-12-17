@@ -1,6 +1,12 @@
 @extends('site.layout')
 
 @push('head')
+@include('site.partials.breadcrumbs-schema', [
+    'items' => [
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => 'Our Approach', 'url' => route('our-approach')],
+    ],
+])
 <meta name="keywords" content="web development approach, software engineering philosophy, AI assisted development, 80/20 rule, human led development, custom software, RS Orange Tech, digital agency process">
 <meta name="robots" content="index, follow">
 <meta name="author" content="RS Orange Tech">

@@ -1,6 +1,41 @@
+@php
+    $ogType = 'article';
+    $articleImage = !empty($post->featured_image) ? asset($post->featured_image) : asset('site-assets/banner1.webp');
+    $ogImage = $articleImage;
+    $ogImageAlt = $post->title;
+@endphp
 @extends('site.layout')
 
 @push('head')
+@include('site.partials.breadcrumbs-schema', [
+    'items' => [
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => 'Blog', 'url' => route('blog')],
+        ['name' => $post->title, 'url' => url()->current()],
+    ],
+])
+<script type="application/ld+json">
+{!! json_encode([
+    '@' . 'context' => 'https://schema.org',
+    '@type' => 'Article',
+    'headline' => $post->title,
+    'description' => $description ?? '',
+    'image' => [$articleImage],
+    'datePublished' => ($post->published_at ?? $post->created_at)?->tz('UTC')->toAtomString(),
+    'dateModified' => ($post->updated_at ?? $post->published_at ?? $post->created_at)?->tz('UTC')->toAtomString(),
+    'author' => [
+        '@type' => 'Organization',
+        'name' => $post->author ?: 'RS Orange Tech',
+    ],
+    'publisher' => [
+        '@id' => route('home') . '#organization',
+    ],
+    'mainEntityOfPage' => [
+        '@type' => 'WebPage',
+        '@id' => url()->current(),
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
 <style>
     :root {
         --post-primary: #ff6b1a;
@@ -293,6 +328,13 @@
 <article class="post-wrapper">
     <header class="post-hero">
         <div class="post-hero-inner">
+            <nav class="sd-breadcrumbs" aria-label="Breadcrumb" style="justify-content:center;margin-bottom:14px;">
+                <a href="{{ route('home') }}">Home</a>
+                <span aria-hidden="true">/</span>
+                <a href="{{ route('blog') }}">Blog</a>
+                <span aria-hidden="true">/</span>
+                <span>{{ $post->title }}</span>
+            </nav>
             <span class="post-category-badge">{{ $post->category?->name ?? 'Blog' }}</span>
             <h1>{{ $post->title }}</h1>
             

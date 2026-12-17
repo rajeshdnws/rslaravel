@@ -1,16 +1,16 @@
 @php
-    $title = $title ?? 'Best Affordable Web Solutions | Expert Web Design & Software | RS Orange Tech';
-    $description = $description ?? 'RS Orange Tech delivers high-performing, SEO-ready websites, e-commerce platforms, CMS portals, and custom software solutions at transparent, competitive pricing.';
+    $title = $title ?? 'Custom Web Design, E-Commerce & Software Engineering | RS Orange Tech';
+    $description = $description ?? 'We partner with ambitious businesses and digital agencies to design, engineer and scale custom software, AI-powered applications, e-commerce platforms and digital experiences.';
 @endphp
 @extends('site.layout')
 
 @push('head')
-<meta name="keywords" content="best affordable web solutions, web design company, custom website development, ecommerce website development, SEO ready websites, CMS development, RS Orange Tech">
+<meta name="keywords" content="custom web solutions, software engineering partner, custom website development, ecommerce website development, CMS development, RS Orange Tech">
 <meta name="robots" content="index, follow">
 <meta name="author" content="RS Orange Tech">
 <script type="application/ld+json">
 {!! json_encode([
-    '@context' => 'https://schema.org',
+    '@' . 'context' => 'https://schema.org',
     '@graph' => [
         [
             '@type' => 'WebPage',
@@ -46,7 +46,7 @@
             <div class="hlp-hero-copy">
                 <div class="hlp-kicker">
                     <span class="hlp-kicker-dot" aria-hidden="true"></span>
-                    BEST AFFORDABLE WEB &amp; SOFTWARE SOLUTIONS
+                    INTERNATIONAL SOFTWARE ENGINEERING &amp; DIGITAL PRODUCT PARTNER
                 </div>
                 <h1>Expert Website Design, E-Commerce &amp; Custom Software Built to Perform.</h1>
                 <p class="hlp-hero-lead">
@@ -183,9 +183,9 @@
     <section class="hlp-section hlp-why">
         <div class="hlp-container">
             <div class="hlp-section-head">
-                <p class="hlp-eyebrow">WHY BUSINESSES CHOOSE US</p>
-                <h2>Affordable Engineering Without Compromising Quality</h2>
-                <p>Built for long-term reliability whether you are launching your very first website or scaling a multi-branch software product.</p>
+                <p class="hlp-eyebrow">WHY BUSINESSES PARTNER WITH US</p>
+                <h2>Reliable Software Engineering Built for Commercial Scale</h2>
+                <p>Structured architecture and maintainable engineering whether you are launching a focused web application or scaling a multi-branch software product.</p>
             </div>
 
             <div class="hlp-why-grid">
@@ -207,7 +207,7 @@
                 <div class="hlp-why-item">
                     <span class="hlp-why-num">04</span>
                     <h3>Scalable Architecture</h3>
-                    <p>Start with an affordable core website and expand cleanly into custom portals, mobile apps, or AI workflows.</p>
+                    <p>Start with a focused core web application and expand cleanly into custom portals, mobile apps, or AI workflows.</p>
                 </div>
                 <div class="hlp-why-item">
                     <span class="hlp-why-num">05</span>

@@ -1,8 +1,8 @@
 <section class="lead-cta-section">
     <div class="lead-cta-container">
         <div class="lead-cta-header">
-            <h2>Ready to start your project?</h2>
-            <p>Tell us about your goals, timeline, and requirements. Our team will review your request and get back to you with the right solution.</p>
+            <h2>Ready to scope your next build?</h2>
+            <p>Share your architecture goals, timeline, and preferred timezone overlap. Our engineering leads reply within 1 business day under mutual NDA.</p>
         </div>
         <div class="lead-cta-form-wrapper">
             @include('site.partials.lead-form')

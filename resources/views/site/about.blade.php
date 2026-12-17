@@ -1,6 +1,33 @@
 @extends('site.layout')
 
 @push('head')
+@include('site.partials.breadcrumbs-schema', [
+    'items' => [
+        ['name' => 'Home', 'url' => route('home')],
+        ['name' => 'About Us', 'url' => route('about')],
+    ],
+])
+<script type="application/ld+json">
+{!! json_encode([
+    '@' . 'context' => 'https://schema.org',
+    '@type' => 'ProfessionalService',
+    'name' => 'RS Orange Tech',
+    'url' => route('about'),
+    'description' => $description ?? 'Custom software development company and international engineering partner.',
+    'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE', 'IN'],
+], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
+<script type="application/ld+json">
+{!! json_encode([
+    '@' . 'context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => [
+        ['@type' => 'Question', 'name' => 'Who is RS Orange Tech and when was the company incorporated?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'RS Orange Tech Private Limited (CIN: U62012UP2025PTC222598) was formally incorporated in 2025 in Uttar Pradesh, India, uniting developers whose individual engineering backgrounds span since 2017.']],
+        ['@type' => 'Question', 'name' => 'Where is RS Orange Tech located?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'RS Orange Tech operates from B 120, Harsh Vihar, Chipiyana Noida Extension, Gautam Buddha Nagar, Uttar Pradesh 201009, India, delivering software remotely to international teams with EST, GMT, GST, and AEST overlap.']],
+        ['@type' => 'Question', 'name' => 'Who owns custom source code and intellectual property?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Under our service agreements and Mutual NDA, clients retain full ownership of custom source code, schemas, and project deliverables created for their engagement.']],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
 <style>
     .about-page-hero {
         background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
@@ -165,20 +192,161 @@
         font-weight: 800;
         color: #0f172a;
     }
+    .about-global-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 52px;
+    }
+    @media (max-width: 992px) {
+        .about-global-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 600px) {
+        .about-global-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    .about-region-card {
+        background: #ffffff;
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    .about-region-card .region-code {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(255, 107, 26, 0.1);
+        color: #ff5b00;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        margin-bottom: 12px;
+    }
+    .about-region-card h3 {
+        font-size: 18px;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0 0 8px;
+    }
+    .about-region-card p {
+        font-size: 14px;
+        line-height: 1.55;
+        color: #475569;
+        margin: 0;
+    }
 </style>
 @endpush
 
+@php
+    $aboutSettings = cache()->remember('site_settings_contact', 86400, function () {
+        return \App\Models\SiteSetting::whereIn('key', ['phone', 'contact_email', 'office_address'])->pluck('value', 'key')->toArray();
+    });
+    $aboutPhone = $aboutSettings['phone'] ?? '+91 73035 36474';
+    $aboutEmail = $aboutSettings['contact_email'] ?? 'info@rsorangetech.com';
+    $aboutAddress = trim((string) preg_replace('/(?:\s*,\s*|<br\s*\/?>\s*)+/i', ', ', strip_tags((string) ($aboutSettings['office_address'] ?? config('site.international.registered_location')))), " \t\n\r\0\x0B,");
+    $legalName = config('site.international.legal_name', 'RS ORANGE TECH PRIVATE LIMITED');
+    $cin = config('site.international.cin', 'U62012UP2025PTC222598');
+@endphp
 @section('content')
 <section class="about-page-hero">
+    <nav class="sd-breadcrumbs" aria-label="Breadcrumb" style="justify-content:center;position:relative;z-index:2;margin-bottom:14px;">
+        <a href="{{ route('home') }}">Home</a>
+        <span aria-hidden="true">/</span>
+        <span>About Us</span>
+    </nav>
+    <p style="display:inline-block;padding:6px 16px;border-radius:999px;background:rgba(255,107,26,0.12);border:1px solid rgba(255,107,26,0.3);color:#ff8c42;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:20px;">Indian Engineering Studio &bull; Remote Global Delivery</p>
     <h1>{{ $page->title }}</h1>
     @if ($page->excerpt)
         <p>{{ $page->excerpt }}</p>
+    @else
+        <p>{{ config('site.international.team_background') }}</p>
     @endif
 </section>
 
 <section class="about-content-section">
     <div class="about-content-wrapper">
-        {!! $content !!}
+        <!-- 1. Verified Identity, Company History & Developer Background -->
+        <div class="about-grid">
+            <article class="about-card">
+                <h3>Who RS Orange Tech Is</h3>
+                <p><strong>{{ $legalName }}</strong> (CIN: <code>{{ $cin }}</code>) is an Indian software engineering company headquartered in Gautam Buddha Nagar (Noida Extension), Uttar Pradesh, India. We partner with international businesses, startups, and digital agencies to engineer custom software, SaaS platforms, AI automation, e-commerce systems, and long-term maintenance.</p>
+            </article>
+            <article class="about-card">
+                <h3>Company Age vs. Engineering Experience</h3>
+                <p>To be completely transparent with international buyers: our corporate entity was formally incorporated in <strong>2025</strong>, while our core developers and technical leads bring <strong>combined individual engineering experience dating back to 2017</strong> across production PHP, Laravel, Node.js, React, Next.js, Magento, WordPress, and mobile platforms.</p>
+            </article>
+        </div>
+
+        <!-- 2. Genuine Indian Location & Remote Delivery Model -->
+        <div class="about-grid">
+            <article class="about-card">
+                <h3>Indian Registered Office &amp; Direct Contacts</h3>
+                <p>All engineering is delivered directly from our registered team in India — we do not invent overseas shell offices or virtual foreign addresses.</p>
+                <p style="margin-top:12px;">
+                    <strong>Location:</strong> {{ $aboutAddress }}, India<br>
+                    <strong>Phone:</strong> <a href="tel:{{ preg_replace('/[^0-9+]/', '', $aboutPhone) }}" style="color:var(--orange);font-weight:700;">{{ $aboutPhone }}</a><br>
+                    <strong>Email:</strong> <a href="mailto:{{ $aboutEmail }}" style="color:var(--orange);font-weight:700;">{{ $aboutEmail }}</a><br>
+                    <strong>Domains:</strong> rsorangetech.com (International) &bull; rsorangetech.in (India)
+                </p>
+            </article>
+            <article class="about-card">
+                <h3>Capabilities &amp; Verified Services</h3>
+                <p>Focused production capabilities spanning <a href="{{ route('pages.show', 'custom-software-development') }}" style="color:var(--orange);font-weight:600;">Custom Software</a>, <a href="{{ route('pages.show', 'laravel-development') }}" style="color:var(--orange);font-weight:600;">Laravel &amp; PHP</a>, <a href="{{ route('pages.show', 'nodejs-development') }}" style="color:var(--orange);font-weight:600;">Node.js</a>, <a href="{{ route('pages.show', 'react-nextjs-development') }}" style="color:var(--orange);font-weight:600;">React &amp; Next.js</a>, <a href="{{ route('pages.show', 'magento-adobe-commerce-development') }}" style="color:var(--orange);font-weight:600;">Magento / Adobe Commerce</a>, <a href="{{ route('pages.show', 'ai-automation') }}" style="color:var(--orange);font-weight:600;">AI Automation</a>, <a href="{{ route('agency-partners') }}" style="color:var(--orange);font-weight:600;">White-Label Partnerships</a>, and <a href="{{ route('pages.show', 'dedicated-developers') }}" style="color:var(--orange);font-weight:600;">Dedicated Developers</a>.</p>
+            </article>
+        </div>
+
+        <!-- 3. International Remote Delivery Overlap -->
+        <div class="about-global-grid" aria-label="International markets served">
+            <article class="about-region-card">
+                <span class="region-code">US &amp; CANADA</span>
+                <h3>North America</h3>
+                <p>Scheduled EST/PST morning overlap for discovery calls, sprint reviews, and PR walkthroughs.</p>
+            </article>
+            <article class="about-region-card">
+                <span class="region-code">UK &amp; EUROPE</span>
+                <h3>United Kingdom &amp; EU</h3>
+                <p>Consistent GMT/CET collaboration windows with privacy-conscious architecture and clean documentation.</p>
+            </article>
+            <article class="about-region-card">
+                <span class="region-code">UAE &amp; MENA</span>
+                <h3>Middle East</h3>
+                <p>GST working-hour overlap supporting e-commerce, travel portals, and enterprise system integration.</p>
+            </article>
+            <article class="about-region-card">
+                <span class="region-code">AUSTRALIA</span>
+                <h3>APAC &amp; Global</h3>
+                <p>AEST collaboration overlap supported by asynchronous written sprint updates in your tools.</p>
+            </article>
+        </div>
+
+        <!-- 4. Communication, Confidentiality, IP & Maintenance Standards -->
+        <h2 style="font-size:28px;font-weight:800;color:#0f172a;margin:0 0 24px;">Operational &amp; Governance Transparency</h2>
+        <div class="about-grid">
+            <article class="about-card">
+                <h3>Project Communication Process</h3>
+                <p>You work directly with technical leads and engineers inside Slack, Microsoft Teams, Jira, Linear, Trello, GitHub, or GitLab — backed by structured written updates and staging reviews.</p>
+            </article>
+            <article class="about-card">
+                <h3>Confidentiality Practices</h3>
+                <p>Mutual NDAs are executed prior to sharing briefs, repositories, or credentials. White-label and private client projects are never disclosed publicly or contacted behind your agency’s back.</p>
+            </article>
+            <article class="about-card">
+                <h3>IP &amp; Source-Code Ownership</h3>
+                <p>Under our service agreement, clients retain full ownership of custom source code, database schemas, and deliverables produced for their engagement once agreed milestones settle.</p>
+            </article>
+            <article class="about-card">
+                <h3>Support &amp; Maintenance Approach</h3>
+                <p>Post-launch care follows a staging-first workflow: verified database backups, dependency and security patching, error monitoring, and transparent monthly or scoped enhancements.</p>
+            </article>
+        </div>
+
+        @if (!empty($content) && !str_contains($content, '150+') && !str_contains($content, '99%'))
+            {!! $content !!}
+        @endif
     </div>
 </section>
 
