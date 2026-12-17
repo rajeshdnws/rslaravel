@@ -134,6 +134,12 @@ Route::get('/our-approach/', fn () => view('site.our-approach', [
 
 Route::get('/services/', [\App\Http\Controllers\PublicContentController::class, 'services'])->name('services');
 
+Route::get('/services/agentic-ai-development', fn () => view('site.agentic-ai-development', [
+    'title' => 'Agentic AI Development, RAG & LLM Solutions | RS Orange Tech',
+    'description' => 'Build custom AI agents, RAG-powered knowledge assistants and LLM applications with RS Orange Tech. Explore intelligent automation and enterprise AI engineering.',
+    'canonical' => route('services.agentic-ai'),
+]))->name('services.agentic-ai');
+
 Route::get('/our-technologies/', [PublicContentController::class, 'technologies'])->name('technologies');
 
 Route::get('/blog/', [PublicContentController::class, 'blog'])->name('blog');
