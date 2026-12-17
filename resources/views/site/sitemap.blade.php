@@ -22,6 +22,11 @@
         <priority>0.9</priority>
     </url>
     <url>
+        <loc>{{ route('services.agentic-ai') }}</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.9</priority>
+    </url>
+    <url>
         <loc>{{ route('technologies') }}</loc>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>

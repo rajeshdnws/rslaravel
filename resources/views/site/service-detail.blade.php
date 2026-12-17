@@ -69,6 +69,214 @@
 ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
 </script>
 @endif
+@if (! $bp)
+<style>
+    .sd-content-section {
+        background: #f8fafc;
+        padding: 64px 24px 56px;
+    }
+    .sd-content-wrapper {
+        max-width: var(--container, 1200px);
+        margin: 0 auto;
+        background: transparent;
+        border: none;
+        padding: 0;
+    }
+    .sd-content {
+        display: grid;
+        gap: 26px;
+    }
+    .sd-content > section {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 38px 42px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 24px;
+        align-items: start;
+    }
+    .sd-content > section > h2,
+    .sd-content > section > h3,
+    .sd-content > section > p,
+    .sd-content > section > ul,
+    .sd-content > section > ol,
+    .sd-content > section > div {
+        grid-column: 1 / -1;
+    }
+    .sd-content > section > h2 {
+        margin: 0 0 4px;
+        font-size: clamp(22px, 2.5vw, 30px);
+        font-weight: 800;
+        line-height: 1.24;
+        color: #172b4d;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    .sd-content > section > h3 {
+        margin: 10px 0 0;
+        font-size: 19px;
+        font-weight: 800;
+        line-height: 1.35;
+        color: #172b4d;
+    }
+    .sd-content > section > p {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.72;
+        color: #475569;
+    }
+    .sd-content strong {
+        color: #172b4d;
+        font-weight: 700;
+    }
+    .sd-content a:not(.btn):not(.button) {
+        color: #f47721;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .sd-content a:not(.btn):not(.button):hover {
+        text-decoration: underline;
+    }
+    .sd-content > section > article {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 4px solid #f47721;
+        border-radius: 14px;
+        padding: 24px 26px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .sd-content > section > article h3 {
+        margin: 0;
+        font-size: 19px;
+        font-weight: 800;
+        color: #172b4d;
+    }
+    .sd-content > section > article p {
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 1.65;
+        color: #475569;
+    }
+    .sd-content > section > ul {
+        margin: 4px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 20px;
+    }
+    .sd-content > section > ul > li {
+        position: relative;
+        padding: 11px 14px 11px 36px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14.5px;
+        line-height: 1.5;
+        color: #1e293b;
+        font-weight: 500;
+    }
+    .sd-content > section > ul > li::before {
+        content: '✓';
+        position: absolute;
+        left: 13px;
+        top: 10px;
+        color: #f47721;
+        font-weight: 800;
+        font-size: 14px;
+    }
+    .sd-content > section > ol {
+        margin: 6px 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: sd-step;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px 20px;
+    }
+    .sd-content > section > ol > li {
+        counter-increment: sd-step;
+        position: relative;
+        padding: 18px 20px 18px 56px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        font-size: 14.5px;
+        line-height: 1.6;
+        color: #475569;
+    }
+    .sd-content > section > ol > li::before {
+        content: counter(sd-step, decimal-leading-zero);
+        position: absolute;
+        left: 16px;
+        top: 18px;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: #172b4d;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .sd-content > section.cta-section {
+        background: linear-gradient(135deg, #0d1b35 0%, #172b4d 65%, #1e355e 100%);
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        text-align: center;
+        padding: 46px 36px;
+    }
+    .sd-content > section.cta-section h2 {
+        color: #ffffff;
+        border-bottom-color: rgba(255, 255, 255, 0.12);
+    }
+    .sd-content > section.cta-section p {
+        color: #cbd5e1;
+        max-width: 680px;
+        margin: 0 auto;
+    }
+    .sd-content > section.cta-section a.btn,
+    .sd-content > section.cta-section a.button {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        padding: 14px 32px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #f47721 0%, #ff8c42 100%);
+        color: #ffffff !important;
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none !important;
+    }
+    @media (max-width: 900px) {
+        .sd-content > section {
+            grid-template-columns: 1fr;
+            padding: 28px 22px;
+        }
+        .sd-content > section > ul,
+        .sd-content > section > ol {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 640px) {
+        .sd-content-section {
+            padding: 44px 16px 40px;
+        }
+        .sd-content > section {
+            padding: 24px 18px;
+            border-radius: 16px;
+        }
+    }
+</style>
+@endif
 @endpush
 
 @section('content')
@@ -290,10 +498,16 @@
         </div>
     </section>
 @else
+    @php
+        $cleanServiceContent = trim(preg_replace('/<\/?main\b[^>]*>/i', '', (string) ($content ?? '')) ?? (string) ($content ?? ''));
+        if ($cleanServiceContent !== '' && ! preg_match('/<section\b/i', $cleanServiceContent)) {
+            $cleanServiceContent = '<section>' . $cleanServiceContent . '</section>';
+        }
+    @endphp
     <section class="sd-content-section">
         <div class="sd-content-wrapper">
             <div class="sd-content">
-                {!! $content !!}
+                {!! $cleanServiceContent !!}
             </div>
         </div>
     </section>

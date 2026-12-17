@@ -10,58 +10,49 @@
 <style>
     /* Premium Page Header */
     .premium-page-hero {
-        background: radial-gradient(circle at top center, #0f172a 0%, #020617 100%);
-        padding: 120px 20px 80px;
+        background: linear-gradient(135deg, #0D1B35 0%, #172B4D 62%, #1E355E 100%);
+        padding: 72px 24px 76px;
         text-align: center;
-        color: #fff;
+        color: #ffffff;
         position: relative;
         overflow: hidden;
-        margin-top: -80px;
     }
     .premium-page-hero::before {
         content: '';
         position: absolute;
-        top: -50%;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 1000px;
-        height: 1000px;
-        background: radial-gradient(circle, rgba(255,107,26,0.15) 0%, transparent 60%);
+        inset: 0;
+        background: radial-gradient(circle at 82% 18%, rgba(244, 119, 33, 0.16) 0%, transparent 48%);
         pointer-events: none;
     }
     .hero-eyebrow {
         display: inline-block;
         padding: 6px 16px;
-        background: rgba(255, 107, 26, 0.1);
-        border: 1px solid rgba(255, 107, 26, 0.3);
-        border-radius: 100px;
-        color: #ff8c42;
-        font-size: 14px;
-        font-weight: 700;
+        background: rgba(244, 119, 33, 0.14);
+        border: 1px solid rgba(244, 119, 33, 0.34);
+        border-radius: 999px;
+        color: #ffb985;
+        font-size: 12px;
+        font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.1em;
-        margin-bottom: 24px;
+        letter-spacing: 0.08em;
+        margin-bottom: 20px;
     }
     .premium-page-hero h1 {
-        font-size: 56px;
+        font-size: clamp(34px, 4.4vw, 52px);
         font-weight: 800;
-        line-height: 1.1;
-        margin-bottom: 24px;
-        background: linear-gradient(to right, #ffffff, #94a3b8);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        line-height: 1.12;
+        margin: 0 0 18px;
+        color: #ffffff;
     }
     .premium-page-hero h1 span {
-        background: linear-gradient(135deg, #ff6b1a 0%, #ff8c42 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
+        color: #ff8c42;
     }
     .premium-page-hero p {
-        font-size: 20px;
-        color: #94a3b8;
-        max-width: 700px;
+        font-size: 18px;
+        color: #cbd5e1;
+        max-width: 720px;
         margin: 0 auto;
-        line-height: 1.6;
+        line-height: 1.65;
     }
 
     /* Premium Portfolio Showcase */
@@ -244,31 +235,49 @@
         background: linear-gradient(180deg, #ff6b1a, #ff8c42);
         opacity: 1;
     }
+    .process-step-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
     .step-number {
-        font-size: 56px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        height: 44px;
+        padding: 0 10px;
+        border-radius: 12px;
+        background: rgba(244, 119, 33, 0.12);
+        border: 1px solid rgba(244, 119, 33, 0.28);
+        font-size: 20px;
         font-weight: 800;
-        color: rgba(255, 107, 26, 0.8);
+        color: #f47721;
         line-height: 1;
-        margin-bottom: 20px;
-        display: block;
+        margin: 0;
     }
     .process-step h3 {
-        font-size: 24px;
+        font-size: 22px;
         font-weight: 800;
-        color: #0f172a;
-        margin-bottom: 12px;
+        color: #172b4d;
+        margin: 0;
+        line-height: 1.25;
     }
     .process-step p {
-        font-size: 16px;
+        font-size: 15.5px;
         color: #475569;
-        line-height: 1.6;
+        line-height: 1.65;
         margin: 0;
     }
 
     /* Premium CTA Section */
     .premium-cta-section {
         background: #0f172a;
-        padding: 100px 20px;
+        max-width: 1120px;
+        margin: 40px auto 72px;
+        padding: 64px 28px;
         text-align: center;
     }
     .cta-content {
@@ -310,10 +319,7 @@
 
     @media (max-width: 768px) {
         .premium-page-hero {
-            padding: 100px 20px 60px;
-        }
-        .premium-page-hero h1 {
-            font-size: 40px;
+            padding: 56px 20px 60px;
         }
         .premium-portfolio-grid {
             grid-template-columns: 1fr;
@@ -418,18 +424,24 @@
 <section class="premium-process-section">
     <div class="process-container">
         <div class="process-step">
-            <span class="step-number">01</span>
-            <h3>Discover</h3>
+            <div class="process-step-head">
+                <span class="step-number">01</span>
+                <h3>Discover</h3>
+            </div>
             <p>We clarify operational goals, user roles, confidentiality boundaries, and architecture before writing code.</p>
         </div>
         <div class="process-step">
-            <span class="step-number">02</span>
-            <h3>Architect &amp; Build</h3>
+            <div class="process-step-head">
+                <span class="step-number">02</span>
+                <h3>Architect &amp; Build</h3>
+            </div>
             <p>Clean databases, modular APIs, responsive frontends, and verifiable staging milestones across sprints.</p>
         </div>
         <div class="process-step">
-            <span class="step-number">03</span>
-            <h3>Verify &amp; Maintain</h3>
+            <div class="process-step-head">
+                <span class="step-number">03</span>
+                <h3>Verify &amp; Maintain</h3>
+            </div>
             <p>Automated feature tests, security hygiene, production telemetry, and ongoing post-launch engineering care.</p>
         </div>
     </div>

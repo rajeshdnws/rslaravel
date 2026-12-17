@@ -190,4 +190,75 @@ class Phase5ServiceAndTechPagesTest extends TestCase
             ->assertStatus(301)
             ->assertRedirect('/magento-adobe-commerce-development/');
     }
+
+    public function test_our_technologies_and_technology_detail_render_studio_layout_cleanly(): void
+    {
+        Page::create([
+            'title' => 'Our Technologies11',
+            'slug' => '/our-technologies/',
+            'template' => 'content',
+            'status' => 'published',
+        ]);
+
+        Page::create([
+            'title' => 'Frontend Development Services & Frameworks',
+            'slug' => '/frontend-frameworks/',
+            'template' => 'technology',
+            'status' => 'published',
+            'excerpt' => 'RS Orange Tech provides modern frontend development services using React, Vue, Angular, and TypeScript.',
+            'content' => '<main class="frontend-frameworks-page"><section><h2>Core Stack</h2><article><h3>React Development</h3><p>Fast UIs.</p></article></section></main>',
+        ]);
+
+        Page::create([
+            'title' => 'Security & Monitoring',
+            'slug' => '/security-monitoring/',
+            'template' => 'technology',
+            'status' => 'published',
+            'excerpt' => 'Security audits, backups, vulnerability checks, and uptime monitoring.',
+            'content' => '<main class="security-monitoring-page"><section><h2>Process</h2><ol><li><strong>Audit:</strong> Review stack.</li></ol></section></main>',
+        ]);
+
+        $indexResponse = $this->get('/our-technologies/');
+        $indexResponse->assertOk();
+        $indexResponse->assertSee('tech-overview-hero');
+        $indexResponse->assertSee('Our Modern <span>Technology</span> Stack', false);
+        $indexResponse->assertDontSee('Our Technologies11');
+        $indexResponse->assertSee('<span class="tech-pill-item">React</span>', false);
+        $indexResponse->assertSee('<span class="tech-pill-item">Security Audits</span>', false);
+        $indexResponse->assertDontSee('<span class="tech-pill-item">RS Orange Tech provides modern frontend development services using React</span>', false);
+
+        foreach (['/frontend-frameworks/', '/security-monitoring/'] as $techUrl) {
+            $detailResponse = $this->get($techUrl);
+            $detailResponse->assertOk();
+            $detailResponse->assertSee('service-detail-hero');
+            $detailResponse->assertSee('td-content-band');
+            $detailResponse->assertDontSee('margin-top: -80px');
+            $this->assertSame(1, substr_count($detailResponse->getContent(), '<main'));
+        }
+    }
+
+    public function test_services_index_and_fallback_service_pages_render_without_overlap_or_icon_collisions(): void
+    {
+        $servicesIndex = $this->get('/services/');
+        $servicesIndex->assertOk();
+        $servicesIndex->assertDontSee('margin-top: -80px');
+        $servicesIndex->assertDontSee('data-icon-type=');
+        $servicesIndex->assertSee('services-cta-wrap');
+
+        Page::create([
+            'title' => 'Custom Website Development Services',
+            'slug' => '/custom-website-development/',
+            'template' => 'services',
+            'status' => 'published',
+            'excerpt' => 'Tailored websites and web applications built for global businesses.',
+            'content' => '<main class="custom-website"><section><h2>Approach</h2><p>Clean architecture.</p><ul><li>Responsive layout</li></ul></section></main>',
+        ]);
+
+        $fallbackDetail = $this->get('/custom-website-development/');
+        $fallbackDetail->assertOk();
+        $fallbackDetail->assertSee('service-detail-hero');
+        $fallbackDetail->assertSee('sd-content-section');
+        $fallbackDetail->assertDontSee('margin-top: -80px');
+        $this->assertSame(1, substr_count($fallbackDetail->getContent(), '<main'));
+    }
 }

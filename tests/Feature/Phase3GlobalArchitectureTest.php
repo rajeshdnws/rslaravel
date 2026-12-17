@@ -35,7 +35,8 @@ class Phase3GlobalArchitectureTest extends TestCase
         $response->assertSee('Employee Login');
 
         // Phase 12: Clean international navigation hierarchy & secondary Products/Plugins placement
-        $response->assertSee('Industries / Solutions');
+        $response->assertSee('Solutions');
+        $response->assertDontSee('Industries / Solutions');
         $response->assertSee('Selected Work');
         $response->assertSee('Insights');
         $response->assertSee('class="top-dropdown"', false);

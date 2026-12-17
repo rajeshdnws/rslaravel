@@ -410,6 +410,7 @@ class PublicContentController extends Controller
             '- Full Technical Context: ' . url('/llms-full.txt'),
             '',
             '## Core Engineering Services',
+            '- [Agentic AI Development, RAG & LLM Solutions](' . route('services.agentic-ai') . '): Build custom AI agents, RAG-powered knowledge assistants, and LLM applications for enterprise workflows.',
         ];
 
         foreach ($services as $slugKey => $bp) {

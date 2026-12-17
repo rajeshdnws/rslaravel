@@ -179,6 +179,7 @@
                 <a class="dropdown-toggle" href="{{ route('services') }}" aria-haspopup="true" aria-expanded="false">Services</a>
                 <div class="dropdown-menu">
                     <a href="{{ route('services') }}">All Engineering Services</a>
+                    <a href="{{ route('services.agentic-ai') }}">Agentic AI, RAG &amp; LLM Systems</a>
                     <a href="{{ route('pages.show', 'custom-software-development') }}">Custom Software Development</a>
                     <a href="{{ route('pages.show', 'ai-automation') }}">AI &amp; Business Automation</a>
                     <a href="{{ route('pages.show', 'laravel-development') }}">Laravel &amp; PHP Development</a>
@@ -188,7 +189,7 @@
                 </div>
             </div>
             <div class="nav-dropdown">
-                <a class="dropdown-toggle" href="{{ route('technologies') }}" aria-haspopup="true" aria-expanded="false">Industries / Solutions</a>
+                <a class="dropdown-toggle" href="{{ route('technologies') }}" aria-haspopup="true" aria-expanded="false">Solutions</a>
                 <div class="dropdown-menu">
                     <a href="{{ route('technologies') }}">Technology Stack Overview</a>
                     <a href="{{ route('pages.show', 'nodejs-development') }}">Node.js &amp; Real-Time APIs</a>
@@ -240,6 +241,7 @@
         <div class="footer-links">
             <h3>Explore</h3>
             <a href="{{ route('services') }}">Services &amp; Capabilities</a>
+            <a href="{{ route('services.agentic-ai') }}">Agentic AI &amp; RAG Systems</a>
             <a href="{{ route('agency-partners') }}">For Digital Agencies</a>
             <a href="{{ route('portfolio') }}">Portfolio &amp; Case Studies</a>
             <a href="{{ route('technologies') }}">Technology Stack</a>
