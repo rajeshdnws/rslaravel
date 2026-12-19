@@ -16,7 +16,6 @@
     ],
 ])
 <meta name="keywords" content="request a quote, software development quote, hire laravel team, dedicated developers US UK CA AU UAE EU, custom SaaS estimate, RS Orange Tech">
-<meta name="robots" content="index, follow">
 <meta name="author" content="RS Orange Tech">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/17.0.8/css/intlTelInput.css"/>
 

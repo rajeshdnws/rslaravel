@@ -1,4 +1,4 @@
-@extends('site.layout')
+@extends('site.layout', ['robots' => 'noindex, follow'])
 
 @section('content')
 <article class="wp-article">

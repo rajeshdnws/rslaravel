@@ -220,12 +220,17 @@
                             <span class="chrome-dot green"></span>
                             <span class="chrome-title">RS Inventory – Business | Executive Analytics Overview</span>
                         </div>
-                        <img src="{{ asset('site-assets/rs-inventory-business-dashboard.jpg') }}" 
-                             alt="RS Inventory – Business Enterprise Multi-Store Dashboard" 
-                             class="biz-mockup-img"
-                             loading="eager"
-                             width="1280"
-                             height="720">
+                        <picture>
+                            <source srcset="{{ asset('site-assets/rs-inventory-business-dashboard.webp') }}" type="image/webp">
+                            <img src="{{ asset('site-assets/rs-inventory-business-dashboard.jpg') }}"
+                                 alt="RS Inventory – Business Enterprise Multi-Store Dashboard"
+                                 class="biz-mockup-img"
+                                 loading="eager"
+                                 fetchpriority="high"
+                                 decoding="async"
+                                 width="1280"
+                                 height="720">
+                        </picture>
                     </div>
 
                     <!-- Floating Badges -->

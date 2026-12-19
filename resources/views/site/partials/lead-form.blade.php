@@ -204,12 +204,28 @@
         </div>
     @endif
 
-    <div class="form-actions" style="display: grid; gap: 10px;">
+    @php
+        $lfSettings = cache()->remember('site_settings_contact', 86400, function () {
+            return \App\Models\SiteSetting::whereIn('key', ['phone', 'contact_email'])->pluck('value', 'key')->toArray();
+        });
+        $lfPhone = $lfSettings['phone'] ?? '+91 73035 36474';
+        $lfEmail = $lfSettings['contact_email'] ?? 'info@rsorangetech.com';
+        $lfWa = 'https://wa.me/' . preg_replace('/[^0-9]/', '', $lfPhone) . '?text=' . urlencode('Hello RS ORANGETECH! I would like to discuss a software development project.');
+    @endphp
+    <div class="form-actions" style="display: grid; gap: 12px;">
         <button type="submit" class="button primary submit-btn">
-            Submit Project Discovery Request
+            Start Your Project &mdash; Request a Software Development Quote
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
         </button>
         <p style="margin: 0; font-size: 13px; color: #64748b; text-align: center;">Mutual NDA available prior to code/spec sharing &bull; Direct technical response within 1 business day</p>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px;font-size:13px;color:#334155;line-height:1.55;">
+            <strong style="display:block;color:#172b4d;margin-bottom:4px;">What happens after you submit:</strong>
+            <span>1. Technical review within 1 business day &bull; 2. Optional Mutual NDA &amp; scoping call in EST/GMT/GST/AEST overlap &bull; 3. Clear architecture &amp; milestone proposal.</span>
+            <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:14px;font-weight:700;">
+                <a href="mailto:{{ $lfEmail }}" style="color:#f47721;text-decoration:none;">Email: {{ $lfEmail }}</a>
+                <a href="{{ $lfWa }}" target="_blank" rel="noopener noreferrer" style="color:#059669;text-decoration:none;">WhatsApp Engineering Desk</a>
+            </div>
+        </div>
     </div>
 </form>
 

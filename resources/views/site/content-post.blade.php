@@ -17,7 +17,7 @@
 <script type="application/ld+json">
 {!! json_encode([
     '@' . 'context' => 'https://schema.org',
-    '@type' => 'Article',
+    '@type' => ['Article', 'BlogPosting'],
     'headline' => $post->title,
     'description' => $description ?? '',
     'image' => [$articleImage],
@@ -25,7 +25,7 @@
     'dateModified' => ($post->updated_at ?? $post->published_at ?? $post->created_at)?->tz('UTC')->toAtomString(),
     'author' => [
         '@type' => 'Organization',
-        'name' => $post->author ?: 'RS Orange Tech',
+        'name' => $post->author ?: 'RS ORANGETECH Engineering Team',
     ],
     'publisher' => [
         '@id' => route('home') . '#organization',
@@ -68,11 +68,10 @@
     /* Hero Section */
     .post-hero {
         background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 100%);
-        padding: 140px 20px 100px;
+        padding: 76px 20px 80px;
         text-align: center;
         color: #ffffff;
         position: relative;
-        margin-top: -80px; /* pull up behind transparent header if applicable */
         overflow: hidden;
     }
     .post-hero::before {

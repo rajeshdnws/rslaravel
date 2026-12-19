@@ -333,6 +333,26 @@
 </section>
 
 @if ($bp)
+    <!-- 0. Direct Service Definition & Audience Fit (AEO Section 5A & 5D) -->
+    <section class="sd-section sd-white-surface" style="padding-bottom: 52px;">
+        <div class="sd-shell">
+            <div class="sd-card-grid sd-two-col">
+                <article class="sd-light-card">
+                    <p class="eyebrow" style="margin:0;">DIRECT SERVICE DEFINITION</p>
+                    <h3>What Is {{ $page->title }} &amp; What RS ORANGETECH Delivers</h3>
+                    <p>{{ $bp['subtitle'] ?? $bp['excerpt'] }}</p>
+                    <p>Delivered remotely by RS ORANGETECH for businesses across the USA, UK, Canada, Australia, UAE, and Europe under Mutual NDA with full source-code IP ownership.</p>
+                </article>
+                <article class="sd-light-card">
+                    <p class="eyebrow" style="margin:0;">WHO NEEDS THIS SERVICE</p>
+                    <h3>Built for Scaling Teams, Product Owners &amp; Digital Agencies</h3>
+                    <p>Designed for startups launching core platforms, SMEs replacing manual spreadsheets, growing enterprises modernizing CRM/ERP or commerce workflows, and digital agencies seeking confidential technical delivery.</p>
+                    <a class="sd-inline-link" href="{{ route('faq') }}">Browse technical FAQs <span aria-hidden="true">&rarr;</span></a>
+                </article>
+            </div>
+        </div>
+    </section>
+
     <!-- 1. Business Challenges -->
     <section class="sd-section sd-soft-surface">
         <div class="sd-shell">
@@ -459,6 +479,19 @@
                     </article>
                 @endforeach
             </div>
+
+            <div class="sd-card-grid sd-two-col" style="margin-top: 26px;">
+                <article class="sd-light-card">
+                    <p class="eyebrow" style="margin:0;">DEVELOPMENT PROCESS</p>
+                    <h3>Discovery &rarr; Architecture &rarr; Build &rarr; QA &rarr; Launch &amp; Support</h3>
+                    <p>Every engagement moves through scoped discovery, clean schema/API design, modular development, automated feature testing, staged deployment, and optional ongoing maintenance.</p>
+                </article>
+                <article class="sd-light-card">
+                    <p class="eyebrow" style="margin:0;">PROJECT ENGAGEMENT &amp; QUOTATION</p>
+                    <h3>Remote Global Collaboration &amp; Transparent Scoping</h3>
+                    <p>Collaborate in overlapping US EST, UK GMT, UAE GST, or Australian AEST windows via Slack, Teams, Jira, and Git. Share your workflows and target integrations on <a href="{{ route('quote') }}" style="color:#f47721;font-weight:700;">Request a Quote</a> for an indicative USD or local-currency estimate.</p>
+                </article>
+            </div>
         </div>
     </section>
 
@@ -487,7 +520,7 @@
     <section class="sd-section sd-cta-band">
         <div class="sd-shell sd-cta-inner">
             <div>
-                <p class="eyebrow">START YOUR PROJECT</p>
+                <p class="eyebrow">DISCUSS YOUR PROJECT WITH OUR DEVELOPMENT TEAM</p>
                 <h2>{{ $ctaCfg['heading'] ?? 'Ready to Engineer Your Next Release?' }}</h2>
                 <p>{{ $ctaCfg['summary'] ?? 'Share your project scope, stack preferences, or technical challenge with our team.' }}</p>
             </div>

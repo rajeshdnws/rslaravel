@@ -41,11 +41,16 @@ class PublicContentController extends Controller
             ->where('status', 'published')
             ->firstOrFail();
 
+        $rawPostTitle = HtmlSanitizer::normalizeMetaTitle($post->meta_title ?: $post->title);
+        if (! preg_match('/RS\s*Orange\s*Tech/i', $rawPostTitle)) {
+            $rawPostTitle .= ' | RS ORANGETECH';
+        }
+
         return view('site.content-post', [
             'post' => $post,
             'content' => $this->cleanContent((string) $post->content),
-            'title' => HtmlSanitizer::normalizeMetaTitle($post->meta_title ?: $post->title),
-            'description' => $post->meta_description ?: $this->excerpt($post->excerpt ?: $post->content),
+            'title' => $rawPostTitle,
+            'description' => Str::limit($post->meta_description ?: $this->excerpt($post->excerpt ?: $post->content), 160, ''),
         ]);
     }
 
@@ -76,13 +81,18 @@ class PublicContentController extends Controller
             ];
         });
 
+        $portfolioTitle = trim((string) ($page?->meta_title ?? ''));
+        if ($portfolioTitle === '' || strcasecmp($portfolioTitle, 'Portfolio') === 0) {
+            $portfolioTitle = 'Software Engineering Portfolio & Case Studies | RS ORANGETECH';
+        }
+
         return view('site.portfolio', [
             'page' => $page,
             'projects' => $projects,
             'filters' => config('case_studies.filters', []),
             'caseStudies' => config('case_studies.projects', []),
-            'title' => $page?->meta_title ?: 'Engineering Portfolio & Case Studies | RS Orange Tech',
-            'description' => $page?->meta_description ?: 'Explore RS Orange Tech software engineering case studies across custom software, AI automation, e-commerce, education, business apps, mobile applications, and WordPress plugins.',
+            'title' => $portfolioTitle,
+            'description' => Str::limit($page?->meta_description ?: 'Explore RS ORANGETECH software engineering case studies across custom software, AI automation, e-commerce, education, business apps, and mobile platforms.', 160, ''),
         ]);
     }
 
@@ -172,11 +182,16 @@ class PublicContentController extends Controller
             }
         }
 
+        $servicesMetaTitle = trim((string) ($page?->meta_title ?? ''));
+        if ($servicesMetaTitle === '' || strcasecmp($servicesMetaTitle, 'Services') === 0) {
+            $servicesMetaTitle = 'Software Development Services | Web, AI & E-Commerce | RS ORANGETECH';
+        }
+
         return view('site.services', [
             'page' => $page,
             'services' => $services,
-            'title' => $page?->meta_title ?: 'International Software & Digital Engineering Services | RS Orange Tech',
-            'description' => $page?->meta_description ?: 'Explore RS Orange Tech software engineering services: Custom Software, AI Automation, Laravel, PHP, Node.js, React & Next.js, Magento, E-commerce, APIs, Mobile, Maintenance, White-Label, and Dedicated Developers.',
+            'title' => $servicesMetaTitle,
+            'description' => Str::limit($page?->meta_description ?: 'Explore RS ORANGETECH software engineering services: Custom Software, Agentic AI & RAG, Laravel, PHP, Node.js, React, Magento, E-commerce, APIs, and Dedicated Teams.', 160, ''),
         ]);
     }
 
@@ -194,11 +209,55 @@ class PublicContentController extends Controller
             ->orderBy('created_at', 'asc')
             ->get();
 
+        $techMetaTitle = trim((string) ($page?->meta_title ?? ''));
+        if ($techMetaTitle === '' || preg_match('/^Our Technologies\d*$/i', $techMetaTitle)) {
+            $techMetaTitle = 'Technology Stack | Laravel, React, AI & Cloud | RS ORANGETECH';
+        }
+
         return view('site.our-technologies', [
             'page' => $page,
             'technologies' => $technologies,
-            'title' => $page?->meta_title ?: 'Our Technologies | RS Orange Tech',
-            'description' => $page?->meta_description ?: 'Explore our premium technology stack including Laravel, React, Vue, Node.js, AI tools, and more.',
+            'title' => $techMetaTitle,
+            'description' => Str::limit($page?->meta_description ?: 'Explore our software technology stack across Laravel, Node.js, Python, React, Next.js, Magento, cloud infrastructure, and AI automation.', 160, ''),
+        ]);
+    }
+
+    public function industry(string $slug)
+    {
+        $slugKey = trim($slug, '/');
+        $industry = config("industry_pages.industries.{$slugKey}");
+        abort_unless(is_array($industry), 404);
+
+        $relatedPages = collect($industry['related_services'] ?? [])
+            ->map(function ($svcSlug) {
+                $bp = config("service_pages.pages.{$svcSlug}");
+                if (! is_array($bp)) {
+                    return null;
+                }
+
+                return new Page([
+                    'title' => $bp['title'],
+                    'slug' => '/' . $svcSlug . '/',
+                    'template' => 'services',
+                    'excerpt' => $bp['excerpt'] ?? '',
+                ]);
+            })
+            ->filter()
+            ->values();
+
+        $featuredProjects = PortfolioProject::query()
+            ->where('status', 'published')
+            ->whereIn('slug', $industry['project_slugs'] ?? [])
+            ->get(['title', 'slug', 'category', 'excerpt', 'tech_stack']);
+
+        return view('site.industry-detail', [
+            'industry' => $industry,
+            'slugKey' => $slugKey,
+            'relatedPages' => $relatedPages,
+            'featuredProjects' => $featuredProjects,
+            'title' => $industry['meta_title'],
+            'description' => $industry['meta_description'],
+            'canonical' => route('industries.show', $slugKey),
         ]);
     }
 
@@ -268,6 +327,18 @@ class PublicContentController extends Controller
         $description = $page->meta_description
             ?: ($serviceBlueprint['meta_description'] ?? $this->excerpt($page->excerpt ?: $page->content));
 
+        if ($slugKey === 'plugins' && (strcasecmp(trim($title), 'Plugins') === 0 || $title === '')) {
+            $title = 'WordPress Plugins & Software Tools | RS ORANGETECH';
+            if (strlen((string) $description) < 95) {
+                $description = 'Explore WordPress plugins, gallery tools, and custom software utilities engineered by RS ORANGETECH for websites and digital teams.';
+            }
+        } elseif (in_array($slugKey, ['privacy-policy', 'terms-conditions'], true) && ! preg_match('/RS\s*Orange\s*Tech/i', $title)) {
+            $title .= ' | RS ORANGETECH';
+        }
+
+        $description = Str::limit(trim((string) preg_replace('/\s+/', ' ', strip_tags((string) $description))), 160, '');
+
+        $pageViewData = [];
         if ($viewName === 'site.home-landing') {
             if (strtolower(trim((string) $title)) === 'home' || trim((string) $title) === '' || stripos((string) $title, 'Best Affordable') !== false) {
                 $title = 'Custom Web Design, E-Commerce & Software Engineering | RS Orange Tech';
@@ -275,6 +346,8 @@ class PublicContentController extends Controller
             if (empty($page->meta_description)) {
                 $description = 'We partner with ambitious businesses and digital agencies to design, engineer and scale custom software, AI-powered applications, e-commerce platforms and digital experiences.';
             }
+            $pageViewData['robots'] = 'noindex, follow';
+            $pageViewData['canonical'] = route('home');
         }
 
         $relatedPages = collect();
@@ -372,7 +445,7 @@ class PublicContentController extends Controller
             }
         }
 
-        return view($viewName, [
+        return view($viewName, array_merge([
             'page' => $page,
             'serviceBlueprint' => is_array($serviceBlueprint) ? $serviceBlueprint : null,
             'content' => $this->cleanContent((string) $page->content),
@@ -380,7 +453,7 @@ class PublicContentController extends Controller
             'description' => $description,
             'relatedPages' => $relatedPages,
             'featuredProjects' => $featuredProjects,
-        ]);
+        ], $pageViewData));
     }
 
     public function llmsTxt()
@@ -407,10 +480,12 @@ class PublicContentController extends Controller
             '- Websites: https://rsorangetech.com/ (International) | https://rsorangetech.in/ (India)',
             '- Quote & Scoping: ' . route('quote') . ' (Indicative USD scoping ranges; final currency confirmed in consultation)',
             '- White-Label Agency Partnerships: ' . route('agency-partners'),
+            '- International FAQ Knowledge Base: ' . route('faq'),
             '- Full Technical Context: ' . url('/llms-full.txt'),
             '',
             '## Core Engineering Services',
             '- [Agentic AI Development, RAG & LLM Solutions](' . route('services.agentic-ai') . '): Build custom AI agents, RAG-powered knowledge assistants, and LLM applications for enterprise workflows.',
+            '- [Custom CRM & ERP Software Engineering](' . route('pages.show', 'custom-software-development') . '): Tailored CRM pipelines, ERP inventory/billing systems, HR portals, and operational platforms.',
         ];
 
         foreach ($services as $slugKey => $bp) {
@@ -427,8 +502,15 @@ class PublicContentController extends Controller
         }
 
         $lines[] = '';
+        $lines[] = '## Industry Solutions';
+        foreach (config('industry_pages.industries', []) as $indSlug => $ind) {
+            $lines[] = sprintf('- [%s](%s): %s', $ind['title'], route('industries.show', $indSlug), $ind['excerpt'] ?? '');
+        }
+
+        $lines[] = '';
         $lines[] = '## Key Pages';
-        $lines[] = '- [About & Governance Transparency](' . route('about') . ')';
+        $lines[] = '- [About RS ORANGETECH & Governance](' . route('about') . ')';
+        $lines[] = '- [International Software FAQ Knowledge Base](' . route('faq') . ')';
         $lines[] = '- [Technology Stack](' . route('technologies') . ')';
         $lines[] = '- [Contact Engineering Desk](' . route('contact') . ')';
         $lines[] = '- [Request a Project Quote](' . route('quote') . ')';

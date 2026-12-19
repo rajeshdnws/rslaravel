@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-    <!-- Static Routes -->
+    <!-- Static Canonical Routes (Non-Trailing Slash) -->
     <url>
         <loc>{{ route('home') }}</loc>
         <changefreq>daily</changefreq>
@@ -25,6 +25,11 @@
         <loc>{{ route('services.agentic-ai') }}</loc>
         <changefreq>weekly</changefreq>
         <priority>0.9</priority>
+    </url>
+    <url>
+        <loc>{{ route('faq') }}</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
     </url>
     <url>
         <loc>{{ route('technologies') }}</loc>
@@ -92,17 +97,45 @@
         <priority>0.7</priority>
     </url>
 
-    <!-- Dynamic Pages -->
+    <!-- Curated Service Pages Not Yet Seeded in DB -->
+    @foreach ($blueprintServiceUrls ?? [] as $bpUrl)
+    <url>
+        <loc>{{ $bpUrl }}</loc>
+        <changefreq>weekly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    @endforeach
+
+    <!-- Verified Industry Solutions Pages -->
+    @foreach ($industryUrls ?? [] as $indUrl)
+    <url>
+        <loc>{{ $indUrl }}</loc>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    @endforeach
+
+    <!-- Dynamic Published CMS Pages -->
     @foreach($pages as $page)
     <url>
-        <loc>@if ($page->template === 'portfolio-detail'){{ route('portfolio.show', trim($page->slug, '/')) }}@else{{ rtrim(url(trim($page->slug, '/')), '/') . '/' }}@endif</loc>
+        <loc>{{ rtrim(url(trim((string) $page->slug, '/')), '/') }}</loc>
         <lastmod>{{ $page->updated_at->tz('UTC')->toAtomString() }}</lastmod>
         <changefreq>weekly</changefreq>
         <priority>0.8</priority>
     </url>
     @endforeach
 
-    <!-- Blog Posts -->
+    <!-- Published Portfolio Case Studies -->
+    @foreach($projects ?? [] as $project)
+    <url>
+        <loc>{{ route('portfolio.show', $project->slug) }}</loc>
+        <lastmod>{{ ($project->updated_at ?? $project->created_at ?? now())->tz('UTC')->toAtomString() }}</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.8</priority>
+    </url>
+    @endforeach
+
+    <!-- Published Blog Posts -->
     @foreach($posts as $post)
     <url>
         <loc>{{ route('blog.show', $post->slug) }}</loc>

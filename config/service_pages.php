@@ -92,16 +92,28 @@ return [
             ],
             'faqs' => [
                 [
+                    'q' => 'What is custom software development?',
+                    'a' => 'Custom software development is the process of designing, engineering, testing, and maintaining tailored applications built specifically around your organization’s workflows, roles, security controls, and system integrations rather than rigid pre-built software.',
+                ],
+                [
+                    'q' => 'How much does custom software development cost?',
+                    'a' => 'Project cost depends on feature scope, user roles, CRM/ERP integrations, security requirements, and whether you are building an MVP or an enterprise system. Following discovery, RS ORANGETECH provides an itemized estimate with indicative USD ranges or milestone pricing.',
+                ],
+                [
+                    'q' => 'How long does custom software development take?',
+                    'a' => 'Delivery duration depends on architecture complexity and integrations. Focused operational portals or MVPs typically progress over multi-week sprint milestones, while complex CRM, ERP, or multi-tenant SaaS builds ship in phased staging releases.',
+                ],
+                [
+                    'q' => 'Should I choose custom software or ready-made software?',
+                    'a' => 'Ready-made tools work well when standard workflows and per-seat fees stay practical. Custom software is the stronger option when unique operational rules, proprietary SaaS products, CRM/ERP integration, or full source-code IP ownership are priorities.',
+                ],
+                [
+                    'q' => 'Can RS ORANGETECH develop custom CRM and ERP software or maintain an existing application?',
+                    'a' => 'Yes. We engineer custom CRM pipelines, ERP inventory/billing modules, and HR/operations portals, and we also onboard existing applications after a code and dependency audit for upgrades, optimization, and long-term support.',
+                ],
+                [
                     'q' => 'Who owns the source code and intellectual property when RS Orange Tech builds custom software?',
                     'a' => 'You retain full ownership of custom source code, database schemas, and documentation created for your project under your service agreement upon milestone completion.',
-                ],
-                [
-                    'q' => 'Can you integrate custom software with our existing ERP, accounting, or CRM tools?',
-                    'a' => 'Yes. Most custom platforms we build synchronize via webhooks and REST/GraphQL APIs with accounting systems, Stripe billing, cloud storage, and existing internal databases.',
-                ],
-                [
-                    'q' => 'How do you scope complex software when not every detail is known upfront?',
-                    'a' => 'We start with a structured discovery phase to map user roles, entities, and workflows first, turning ambiguous requirements into an actionable phased delivery plan before full build commitment.',
                 ],
                 [
                     'q' => 'Do you support international clients across different time zones?',
@@ -213,16 +225,24 @@ return [
                     'a' => 'Yes. We typically expose clean server-side queue workers and API bridges so AI capabilities enhance your live application without disrupting current users.',
                 ],
                 [
+                    'q' => 'What is Retrieval-Augmented Generation (RAG) and how does it improve AI accuracy?',
+                    'a' => 'Retrieval-Augmented Generation (RAG) retrieves relevant passages from internal documents and knowledge bases before prompt execution so answers stay grounded in verified business sources rather than generic model guesses.',
+                ],
+                [
+                    'q' => 'Can businesses connect AI with internal documents, CRMs, or ERPs?',
+                    'a' => 'Yes. Through chunking, metadata filtering, role-based access checks, and authenticated REST APIs, AI assistants can search private documents and assist with structured CRM or ERP workflows under human approval.',
+                ],
+                [
+                    'q' => 'What is the difference between a traditional AI chatbot and a RAG or agentic application?',
+                    'a' => 'A basic chatbot replies only from general prompt instructions, whereas a RAG system queries indexed company knowledge with citations and an agentic workflow coordinates validated multi-step tool calls under permission controls.',
+                ],
+                [
                     'q' => 'How do you keep confidential company or client data private?',
                     'a' => 'We configure commercial API endpoints with zero-training data agreements where applicable, enforce strict role authorization before retrieval, and sanitize sensitive fields.',
                 ],
                 [
                     'q' => 'How do you prevent AI outputs from breaking database integrity?',
                     'a' => 'We enforce strict JSON schema validation, domain type checks, deterministic fallback rules, and review queues before any sensitive mutation is persisted.',
-                ],
-                [
-                    'q' => 'Which AI models do you support?',
-                    'a' => 'We are model-agnostic and commonly integrate OpenAI GPT models, Anthropic Claude, and Google Gemini depending on reasoning depth, speed, and token budget.',
                 ],
             ],
             'cta' => [
@@ -325,6 +345,14 @@ return [
                 ],
             ],
             'faqs' => [
+                [
+                    'q' => 'Why use Laravel for business applications, CRM, and ERP systems?',
+                    'a' => 'Laravel combines expressive authentication, granular role permissions, normalized migrations, queue processing, and automated PHPUnit testing — making it ideal for custom CRM pipelines, ERP modules, SaaS apps, and operational portals.',
+                ],
+                [
+                    'q' => 'Does RS ORANGETECH provide Laravel API development and third-party integrations?',
+                    'a' => 'Yes. We build versioned REST APIs, webhook handlers, Stripe/payment billing flows, CRM/ERP connectors, and mobile/frontend backends on Laravel.',
+                ],
                 [
                     'q' => 'Can you take over and stabilize an existing Laravel codebase built by another vendor?',
                     'a' => 'Yes. We begin with a code, dependency, and security audit so you receive a clear priority roadmap before we refactor or ship new features.',
@@ -798,6 +826,10 @@ return [
             ],
             'faqs' => [
                 [
+                    'q' => 'Does RS ORANGETECH provide Magento 2 development, optimization, and maintenance?',
+                    'a' => 'Yes. We engineer custom Magento 2 / Adobe Commerce modules, optimize extension and MySQL/Varnish performance, apply security patches, and provide ongoing storefront maintenance.',
+                ],
+                [
                     'q' => 'Can you work inside our digital agency’s Magento workflow under white-label NDA?',
                     'a' => 'Yes. We routinely support international agencies as behind-the-scenes Magento 2 specialists following your Git branching, Jira tickets, and coding standards.',
                 ],
@@ -806,8 +838,8 @@ return [
                     'a' => 'Yes. We audit installed extensions first on staging, resolve PHP 8 / Composer incompatibilities, validate checkout end-to-end, and plan low-downtime cutovers.',
                 ],
                 [
-                    'q' => 'Do you support custom B2B workflows and ERP integrations?',
-                    'a' => 'Yes. We build custom customer-group pricing, quote requests, ERP order synchronization, and multi-warehouse inventory webhooks.',
+                    'q' => 'Do you support custom B2B workflows and ERP/CRM integrations?',
+                    'a' => 'Yes. We build custom customer-group pricing, quote requests, ERP order synchronization, CRM syncing, and multi-warehouse inventory webhooks.',
                 ],
                 [
                     'q' => 'Can you help us evaluate Adobe Commerce vs Shopify Plus or custom Laravel commerce?',
@@ -1387,6 +1419,14 @@ return [
             ],
             'faqs' => [
                 [
+                    'q' => 'What is white-label software development and how are agency projects managed?',
+                    'a' => 'White-label development means our engineers build web, software, CRM/ERP, or e-commerce projects invisibly behind your agency brand, working inside your Git repos, Slack/Teams, and Jira/Asana boards to meet your client milestones.',
+                ],
+                [
+                    'q' => 'Can digital agencies outsource development overflow or dedicated seats cleanly?',
+                    'a' => 'Yes. Digital agencies, creative studios, and consultancies outsource overflow builds, specialized Laravel/Magento modules, or monthly dedicated developer pods under strict Mutual NDA.',
+                ],
+                [
                     'q' => 'Do you ever contact our agency clients directly or list white-label work in public portfolios?',
                     'a' => 'Never. Under our mutual NDA, white-label engagements stay strictly confidential behind your agency brand, with zero direct client outreach or public disclosure.',
                 ],
@@ -1530,6 +1570,128 @@ return [
                 'secondary_params' => ['slug' => 'white-label-development'],
             ],
             'related_slugs' => ['white-label-development', 'custom-software-development', 'laravel-development', 'react-nextjs-development'],
+        ],
+
+        'crm-erp-development' => [
+            'title' => 'Custom CRM & ERP Software Development',
+            'category' => 'Business Operations & ERP',
+            'headline' => 'Custom CRM & ERP Software Engineered Around Your Exact Sales, Inventory & Finance Workflows',
+            'subtitle' => 'Replace disconnected spreadsheets and expensive per-seat software limits with custom CRM pipelines, multi-branch ERP systems, billing automation, and role-governed operational dashboards for businesses worldwide.',
+            'meta_title' => 'Custom CRM & ERP Software Development Services | RS ORANGETECH',
+            'meta_description' => 'RS ORANGETECH engineers custom CRM pipelines, ERP inventory, HR, billing, and accounting portals integrated with APIs for international businesses.',
+            'excerpt' => 'Bespoke CRM software, ERP modules, inventory and billing systems, and automated approval workflows built without per-user license bloat.',
+            'hero_highlights' => [
+                'Role-Based Permissions, Audit Trails & Multi-Branch Governance',
+                'Custom Sales Pipelines, Inventory, Invoicing & HR Modules',
+                'Bi-Directional Accounting, Payment & Storefront API Sync',
+            ],
+            'challenges' => [
+                [
+                    'title' => 'Escalating Per-Seat SaaS Fees & Rigid Workflows',
+                    'detail' => 'Off-the-shelf CRMs and ERPs charge higher tiers as teams grow while still forcing operations, approvals, and quoting into awkward workarounds.',
+                ],
+                [
+                    'title' => 'Data Silos Across Sales, Inventory & Finance',
+                    'detail' => 'When enquiry tracking, stock movement, invoices, and accounting live in separate spreadsheets, leadership loses real-time margin and fulfilment visibility.',
+                ],
+                [
+                    'title' => 'Missing Multi-Stage Approvals & Audit Accountability',
+                    'detail' => 'Growing organizations require granular RBAC roles, document revision logs, and verifiable approval histories rather than shared admin logins.',
+                ],
+                [
+                    'title' => 'Manual Re-Entry Between Storefronts, CRMs & Accounting',
+                    'detail' => 'Re-keying customer orders, supplier bills, or GST/tax invoices manually introduces billing mistakes and slows down finance reconciliation.',
+                ],
+            ],
+            'approach' => [
+                [
+                    'title' => 'Workflow Mapping & Normalized Relational Schema',
+                    'detail' => 'We model leads, accounts, orders, inventory, journal ledgers, and user roles cleanly in MySQL or PostgreSQL before building screens.',
+                ],
+                [
+                    'title' => 'Modular Service Layers & Transaction Safety',
+                    'detail' => 'Critical operations such as invoicing, stock adjustments, and document numbering execute inside database transactions with audit logs.',
+                ],
+                [
+                    'title' => 'API-First ERP & Third-Party Connectors',
+                    'detail' => 'Queue-backed webhooks and REST APIs synchronize orders, payments, emails, and BI exports across Magento, Shopify, Stripe, and accounting tools.',
+                ],
+                [
+                    'title' => 'Automated Regression Tests & Controlled Rollouts',
+                    'detail' => 'Permission checks, tax calculations, and pipeline state transitions are backed by automated PHPUnit tests and staging UAT before cutover.',
+                ],
+            ],
+            'deliverables' => [
+                'Custom CRM lead pipelines, quotation tracking & follow-up automation',
+                'ERP inventory, procurement, billing & automated PDF document generation',
+                'Role-based access control (RBAC), approval workflows & audit trail logs',
+                'Accounting, ledger & invoice financial reporting modules',
+                'REST/GraphQL APIs synchronizing e-commerce stores & external CRMs',
+                'Automated test coverage & full Git repository ownership',
+            ],
+            'technologies' => [
+                'Laravel & PHP 8.3+', 'Node.js / Express', 'React / Next.js', 'MySQL / PostgreSQL',
+                'Redis Queues', 'DomPDF / Reporting', 'REST & GraphQL APIs', 'Stripe / Webhooks',
+            ],
+            'project_slugs' => ['popular-holidays-enquiry', 'wabizflow', 'fortpilot-pro'],
+            'fallback_projects' => [
+                [
+                    'title' => 'Multi-Module Enterprise ERP, HR & Accounting Suite',
+                    'category' => 'Custom ERP Platform',
+                    'summary' => 'Unified employee onboarding, automated PDF offer/certificate generation, attendance, payroll, double-entry ledger, and client invoicing under RBAC.',
+                ],
+                [
+                    'title' => 'Enquiry, Quotation & Revenue Operations Portal',
+                    'category' => 'Custom CRM & Ops',
+                    'summary' => 'Centralized booking pipeline, status governance, and revenue analytics replacing manual spreadsheet handoffs.',
+                ],
+            ],
+            'engagement_models' => [
+                [
+                    'name' => 'Phased ERP / CRM Rollout',
+                    'best_for' => 'Replacing spreadsheets module by module (e.g., CRM & quoting first, followed by invoicing, inventory, or HR workflows).',
+                ],
+                [
+                    'name' => 'Dedicated CRM/ERP Engineering Pod',
+                    'best_for' => 'Mid-market businesses continuously extending internal operational portals, integrations, and financial reporting.',
+                ],
+                [
+                    'name' => 'Legacy ERP Integration & Modernization',
+                    'best_for' => 'Connecting existing Magento, Shopify, or billing databases to clean modern dashboards and automated APIs.',
+                ],
+            ],
+            'faqs' => [
+                [
+                    'q' => 'When should a business build custom CRM or ERP software instead of buying SaaS?',
+                    'a' => 'Custom CRM/ERP makes strong financial and operational sense when per-user licensing escalates rapidly, approvals span multiple departments, or unique pricing, inventory, and compliance rules cannot fit standard SaaS templates cleanly.',
+                ],
+                [
+                    'q' => 'Can custom CRM and ERP systems integrate with Magento, Shopify, or existing accounting tools?',
+                    'a' => 'Yes. We engineer REST and webhook bridges so customer orders, stock levels, invoices, and payment statuses synchronize reliably between your storefront, CRM, and accounting ledger.',
+                ],
+                [
+                    'q' => 'How do you protect sensitive financial, HR, and customer records inside custom ERP software?',
+                    'a' => 'We enforce server-side role-based permissions, private encrypted document storage, parameterized queries, and immutable audit logs tracking record changes and approvals.',
+                ],
+                [
+                    'q' => 'Can we roll out a custom ERP in phases rather than replacing everything at once?',
+                    'a' => 'Yes. Most businesses prioritize high-friction modules first—such as lead pipelines, quotations, or invoicing—and expand into inventory, HR, or multi-branch reporting over planned milestones.',
+                ],
+                [
+                    'q' => 'Who owns the source code and business data in a custom CRM/ERP?',
+                    'a' => 'You retain full ownership of all custom source code, relational database schemas, and proprietary operational data hosted on your chosen infrastructure.',
+                ],
+            ],
+            'cta' => [
+                'heading' => 'Planning a Custom CRM, ERP, or Internal Operations Platform?',
+                'summary' => 'Share your current workflow bottlenecks and integration targets with our architects for a phased system design.',
+                'primary_label' => 'Request a CRM / ERP Quote',
+                'primary_route' => 'quote',
+                'secondary_label' => 'Explore Custom Software',
+                'secondary_route' => 'pages.show',
+                'secondary_params' => ['slug' => 'custom-software-development'],
+            ],
+            'related_slugs' => ['custom-software-development', 'laravel-development', 'apis-integrations', 'ai-automation'],
         ],
     ],
 ];

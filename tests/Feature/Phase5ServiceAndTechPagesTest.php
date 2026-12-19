@@ -188,7 +188,7 @@ class Phase5ServiceAndTechPagesTest extends TestCase
 
         $this->get('/adobe-commerce-development/')
             ->assertStatus(301)
-            ->assertRedirect('/magento-adobe-commerce-development/');
+            ->assertRedirect('/magento-adobe-commerce-development');
     }
 
     public function test_our_technologies_and_technology_detail_render_studio_layout_cleanly(): void

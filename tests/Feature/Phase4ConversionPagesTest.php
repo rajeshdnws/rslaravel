@@ -21,9 +21,9 @@ class Phase4ConversionPagesTest extends TestCase
         $response->assertOk();
 
         // 1. Premium Hero
-        $response->assertSee('International Software Engineering &amp; Digital Product Development Partner', false);
-        $response->assertSee('Engineering That Moves Business Forward.');
-        $response->assertSee('From custom software and AI-powered systems to enterprise commerce and scalable digital platforms, we turn complex business requirements into reliable technology.');
+        $response->assertSee('Technology That Moves Your Business Forward');
+        $response->assertSee('Custom Software Development &amp; AI Solutions for Businesses Worldwide', false);
+        $response->assertSee('From custom software, Laravel, and Adobe Commerce / Magento platforms to AI automation and RAG systems, we engineer reliable digital products built around real business requirements.');
         $response->assertSee('Discuss Your Project');
         $response->assertSee('Explore Our Work');
         $response->assertSee('hero-arch-board');

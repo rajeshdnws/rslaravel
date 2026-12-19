@@ -3,6 +3,7 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 Disallow: /portal/
+Disallow: /public/
 Disallow: /login
 Disallow: /register
 Disallow: /forgot-password
@@ -12,12 +13,26 @@ Disallow: /cart/
 Disallow: /checkout/
 Disallow: /wordpress-content/
 
-# AI Crawlers and Semantic Search Indexing
-# Explicitly allowing AI bots for RAG / semantic indexing
-User-agent: GPTBot
+# ------------------------------------------------------------------
+# Search Engines, Answer Engines & Citation Discovery (Allowed)
+# ------------------------------------------------------------------
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
 Allow: /
 
 User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# ------------------------------------------------------------------
+# AI Model Training Crawlers (Configured Open per Public Policy)
+# Remove or switch individual blocks below to Disallow: / if training opt-out is preferred.
+# ------------------------------------------------------------------
+User-agent: GPTBot
 Allow: /
 
 User-agent: Google-Extended
@@ -30,12 +45,6 @@ User-agent: Claude-Web
 Allow: /
 
 User-agent: ClaudeBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: OAI-SearchBot
 Allow: /
 
 User-agent: Applebot-Extended

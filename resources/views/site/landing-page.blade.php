@@ -630,7 +630,7 @@
                 <!-- Case Study 1: WaBizFlow -->
                 <article class="project-card">
                     <div class="project-img-box">
-                        <img src="{{ asset('site-assets/wabizflow.png') }}" alt="WaBizFlow SaaS & CRM Platform by RS Orange Tech" loading="lazy">
+                        <x-site-picture path="site-assets/wabizflow.png" alt="WaBizFlow SaaS and CRM platform by RS ORANGETECH" />
                         <div class="project-category-badge">B2B SaaS Platform</div>
                     </div>
                     <div class="project-details">
@@ -653,7 +653,7 @@
                 </article>
  <article class="project-card">
                     <div class="project-img-box">
-                        <img src="https://rsorangetech.com/site-assets/portfolio/1788335533-holiday.png" alt="WaBizFlow SaaS & CRM Platform by RS Orange Tech" loading="lazy">
+                        <x-site-picture path="site-assets/popular-holidays.png" alt="Popular Holidays enquiry management portal by RS ORANGETECH" />
                         <div class="project-category-badge">Booking & Travel Platform</div>
                     </div>
                     <div class="project-details">
@@ -677,7 +677,7 @@
                 <!-- Case Study 2: VidyaPilot -->
                 <article class="project-card">
                     <div class="project-img-box">
-                        <img src="{{ asset('site-assets/vidyapilot-landing.png') }}" alt="VidyaPilot EdTech & AI Learning Platform" loading="lazy">
+                        <x-site-picture path="site-assets/vidyapilot-landing.png" alt="VidyaPilot EdTech and AI learning platform" />
                         <div class="project-category-badge">AI EdTech Platform</div>
                     </div>
                     <div class="project-details">
@@ -702,7 +702,7 @@
                 <!-- Case Study 3: Jyoti Pilot Portal -->
                 <article class="project-card">
                     <div class="project-img-box">
-                        <img src="{{ asset('site-assets/design.png') }}" alt="Jyoti Pilot Portal by RS Orange Tech" loading="lazy">
+                        <x-site-picture path="site-assets/design.png" alt="Jyoti Pilot web portal architecture by RS ORANGETECH" />
                         <div class="project-category-badge">Custom Web Application</div>
                     </div>
                     <div class="project-details">
@@ -727,7 +727,7 @@
                 <!-- Case Study 4: Prime Breaks -->
                 <article class="project-card">
                     <div class="project-img-box">
-                        <img src="{{ asset('site-assets/prime-breaks.png') }}" alt="Prime Breaks Travel Platform" loading="lazy">
+                        <x-site-picture path="site-assets/prime-breaks.png" alt="Prime Breaks travel booking platform" />
                         <div class="project-category-badge">Booking & Travel Platform</div>
                     </div>
                     <div class="project-details">
@@ -752,7 +752,7 @@
                 <!-- Case Study 5: Popular Holidays Enquiry -->
                 <article class="project-card">
                     <div class="project-img-box">
-                        <img src="{{ asset('site-assets/popular-holidays.png') }}" alt="Popular Holidays Enquiry Portal by RS Orange Tech" loading="lazy">
+                        <x-site-picture path="site-assets/popular-holidays.png" alt="Popular Holidays enquiry portal by RS ORANGETECH" />
                         <div class="project-category-badge">Travel Booking & Enquiry</div>
                     </div>
                     <div class="project-details">
@@ -777,7 +777,7 @@
                 <!-- Case Study 6: Desi Run Rush -->
                 <article class="project-card">
                     <div class="project-img-box">
-                        <img src="{{ asset('site-assets/desi-run-rush.png') }}" alt="Desi Run Rush Showcase" loading="lazy">
+                        <x-site-picture path="site-assets/desi-run-rush.png" alt="Desi Run Rush mobile product showcase" />
                         <div class="project-category-badge">Product Showcase UX</div>
                     </div>
                     <div class="project-details">
@@ -802,7 +802,7 @@
                 <!-- Case Study 7: Little Steps -->
                 <article class="project-card">
                     <div class="project-img-box">
-                        <img src="{{ asset('site-assets/little-steps.png') }}" alt="Little Steps Web Platform" loading="lazy">
+                        <x-site-picture path="site-assets/little-steps.png" alt="Little Steps e-commerce web platform" />
                         <div class="project-category-badge">E-commerce & Portal</div>
                     </div>
                     <div class="project-details">

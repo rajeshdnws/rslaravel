@@ -171,13 +171,13 @@ class Phase2SecurityAndSeoTest extends TestCase
             'status' => 'published',
         ]);
 
-        $this->get('/api-integration')->assertStatus(301)->assertRedirect('/apis-integrations/');
+        $this->get('/api-integration')->assertStatus(301)->assertRedirect('/apis-integrations');
 
         $sitemap = $this->get('/sitemap.xml');
         $sitemap->assertOk();
-        $sitemap->assertSee('/cloud-architecture/');
-        $sitemap->assertDontSee('/cart/');
-        $sitemap->assertDontSee('/checkout/');
+        $sitemap->assertSee('/cloud-architecture</loc>', false);
+        $sitemap->assertDontSee('/cart');
+        $sitemap->assertDontSee('/checkout');
     }
 
     public function test_homepage_schema_uses_site_setting_nap_consistency(): void

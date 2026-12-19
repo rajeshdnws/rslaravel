@@ -37,6 +37,11 @@ return [
 
     'google' => [
         'analytics_id' => env('GOOGLE_ANALYTICS_ID'),
+        'site_verification' => env('GOOGLE_SITE_VERIFICATION'),
+    ],
+
+    'bing' => [
+        'site_verification' => env('BING_SITE_VERIFICATION'),
     ],
 
     'ai_sales_platform' => [
