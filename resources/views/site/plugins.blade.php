@@ -7,7 +7,7 @@
         <h1>WordPress Plugin URLs Preserved in Laravel</h1>
         <p>The old Gallery Plugin and AI Website Fixer paths now point here, so existing frontend links keep working while the site runs on Laravel.</p>
     </div>
-    <img src="{{ asset('site-assets/rs_gallery.png') }}" alt="RS Orange Tech plugins">
+    <x-site-picture path="site-assets/rs_gallery.png" alt="RS ORANGETECH WordPress plugins and software utilities" :lazy="false" />
 </section>
 <section class="section grid">
     <article class="card">

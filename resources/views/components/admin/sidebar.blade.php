@@ -448,8 +448,11 @@
                     <a class="erp-nav-child {{ request()->routeIs('admin.media*') ? 'active' : '' }}" href="{{ route('admin.media') }}">
                         <span class="erp-nav-child-dot"></span><span>Media Library</span>
                     </a>
-                    <a class="erp-nav-child {{ request()->routeIs('admin.seo*') ? 'active' : '' }}" href="{{ route('admin.seo') }}">
+                    <a class="erp-nav-child {{ request()->routeIs('admin.seo*') && ! request()->routeIs('admin.seo.growth*') ? 'active' : '' }}" href="{{ route('admin.seo') }}">
                         <span class="erp-nav-child-dot"></span><span>SEO Settings</span>
+                    </a>
+                    <a class="erp-nav-child {{ request()->routeIs('admin.seo.growth*') ? 'active' : '' }}" href="{{ route('admin.seo.growth') }}">
+                        <span class="erp-nav-child-dot"></span><span>Organic Growth</span>
                     </a>
                 </x-admin.nav-group>
             @endif

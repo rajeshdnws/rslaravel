@@ -20,12 +20,11 @@
 
     .blog-hero {
         background: radial-gradient(circle at top center, #1e293b 0%, #0f172a 100%);
-        padding: 140px 20px 80px;
+        padding: 72px 20px 76px;
         text-align: center;
         color: #ffffff;
         position: relative;
         overflow: hidden;
-        margin-top: -80px;
     }
     .blog-hero::before {
         content: '';

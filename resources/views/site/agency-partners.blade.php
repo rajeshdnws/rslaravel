@@ -631,7 +631,7 @@
             @endphp
             <article class="live-portfolio-card">
                 <div class="live-portfolio-image">
-                    <img src="{{ asset('site-assets/'.$projectImage) }}" alt="{{ $projectTitle }} screenshot by RS Orange Tech">
+                    <x-site-picture :path="'site-assets/' . $projectImage" :alt="$projectTitle . ' screenshot by RS ORANGETECH'" />
                     <div class="corner-accents"></div>
                     @if ($projectTech)
                         <div class="tech-overlay">

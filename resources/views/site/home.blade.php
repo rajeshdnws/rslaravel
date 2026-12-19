@@ -1,7 +1,7 @@
 @php
-    $title = "RS Orange Tech | International Software Engineering & Digital Product Development Partner";
-    $description = "From custom software and AI-powered systems to enterprise commerce and scalable digital platforms, we turn complex business requirements into reliable technology.";
-    $keywords = "international software engineering partner, custom software development, web application engineering, AI development automation, e-commerce Adobe Commerce, API system integration, application modernization, white-label agency partner, dedicated engineering team";
+    $title = "Software Development Company | Custom Software & AI Solutions – RS ORANGETECH";
+    $description = "RS ORANGETECH delivers custom software development, Laravel, Magento, AI automation, RAG solutions and API integration for businesses worldwide.";
+    $keywords = "software development company, custom software development, web application development, laravel development company, magento development services, AI development company, RAG development services, white label software development, API integration services";
     $settings = cache()->remember('site_settings_contact', 86400, function () {
         return \App\Models\SiteSetting::whereIn('key', ['phone', 'contact_email', 'office_address'])->pluck('value', 'key')->toArray();
     });
@@ -13,15 +13,129 @@
 
 @push('head')
 <meta name="keywords" content="{{ $keywords }}">
-<meta name="author" content="RS Orange Tech">
-<meta property="og:site_name" content="RS Orange Tech">
+<meta name="author" content="RS ORANGETECH">
+<style>
+    .home-aeo-section {
+        background: #ffffff;
+        padding: 76px 24px;
+        border-top: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    .home-aeo-container {
+        max-width: var(--container, 1200px);
+        margin: 0 auto;
+    }
+    .home-aeo-head {
+        max-width: 820px;
+        margin: 0 0 34px;
+    }
+    .home-aeo-head h2 {
+        margin: 8px 0 12px;
+        font-size: clamp(26px, 3vw, 38px);
+        font-weight: 800;
+        color: #172b4d;
+        line-height: 1.18;
+    }
+    .home-aeo-head p {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.65;
+        color: #475569;
+    }
+    .home-aeo-profile-bar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 32px;
+    }
+    .home-aeo-profile-bar > div {
+        background: #faf9f6;
+        border: 1px solid #e9e4da;
+        border-radius: 10px;
+        padding: 16px 18px;
+    }
+    .home-aeo-profile-bar strong {
+        display: block;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #f47721;
+        margin-bottom: 4px;
+    }
+    .home-aeo-profile-bar span {
+        font-size: 13.5px;
+        color: #172b4d;
+        font-weight: 600;
+        line-height: 1.45;
+    }
+    .home-aeo-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+    .home-aeo-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .home-aeo-card h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 800;
+        color: #172b4d;
+        line-height: 1.32;
+    }
+    .home-aeo-card p {
+        margin: 0;
+        font-size: 14.5px;
+        line-height: 1.62;
+        color: #475569;
+    }
+    .home-aeo-card a {
+        color: #f47721;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    .home-aeo-card a:hover {
+        text-decoration: underline;
+    }
+    .home-aeo-footer-links {
+        margin-top: 26px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+    }
+    @media (max-width: 1024px) {
+        .home-aeo-profile-bar {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .home-aeo-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 680px) {
+        .home-aeo-section {
+            padding: 56px 18px;
+        }
+        .home-aeo-profile-bar,
+        .home-aeo-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
 <script type="application/ld+json">
 {!! json_encode([
     '@' . 'context' => 'https://schema.org',
     '@graph' => [
         [
             '@type' => 'ProfessionalService',
-            'name' => 'RS Orange Tech',
+            '@id' => route('home') . '#professional-service',
+            'name' => 'RS ORANGETECH',
             'url' => route('home'),
             'logo' => asset('rslogo.png'),
             'image' => asset('site-assets/banner1.webp'),
@@ -29,6 +143,9 @@
             'email' => $schemaEmail,
             'telephone' => $schemaPhone,
             'priceRange' => '$$',
+            'parentOrganization' => [
+                '@id' => route('home') . '#organization',
+            ],
             'address' => [
                 '@type' => 'PostalAddress',
                 'streetAddress' => $schemaStreet,
@@ -41,7 +158,7 @@
                 '@type' => 'ContactPoint',
                 'telephone' => $schemaPhone,
                 'contactType' => 'customer service',
-                'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IN'],
+                'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE', 'IN'],
                 'availableLanguage' => ['English']
             ],
             'sameAs' => [
@@ -52,15 +169,10 @@
             '@type' => 'WebSite',
             '@id' => route('home') . '#website',
             'url' => route('home'),
-            'name' => 'RS Orange Tech',
-            'description' => 'International Software Engineering & Digital Product Development Partner',
+            'name' => 'RS ORANGETECH',
+            'description' => 'Technology That Moves Your Business Forward — International Software Engineering & AI Development Partner',
             'publisher' => [
-                '@type' => 'Organization',
-                'name' => 'RS Orange Tech',
-                'logo' => [
-                    '@type' => 'ImageObject',
-                    'url' => asset('rslogo.png')
-                ]
+                '@id' => route('home') . '#organization',
             ]
         ],
         [
@@ -137,10 +249,10 @@
 <!-- 1. Premium Hero -->
 <section class="premium-hero">
     <div class="premium-hero-copy">
-        <p class="eyebrow">International Software Engineering &amp; Digital Product Development Partner</p>
-        <h1>Engineering That Moves Business Forward.</h1>
-        <p class="hero-subheadline">From custom software and AI-powered systems to enterprise commerce and scalable digital platforms, we turn complex business requirements into reliable technology.</p>
-        <p class="hero-subtext">Partnering with international businesses, startups, and digital agencies across the US, UK, Canada, Australia, UAE, and Europe.</p>
+        <p class="eyebrow">Technology That Moves Your Business Forward &bull; International Software Engineering Partner</p>
+        <h1>Custom Software Development &amp; AI Solutions for Businesses Worldwide</h1>
+        <p class="hero-subheadline">From custom software, Laravel, and Adobe Commerce / Magento platforms to AI automation and RAG systems, we engineer reliable digital products built around real business requirements.</p>
+        <p class="hero-subtext">Serving businesses, startups, and digital agencies remotely across the USA, UK, Canada, Australia, UAE, and Europe from our engineering hub in India.</p>
         <div class="actions">
             <a class="button primary hero-button" href="{{ route('quote') }}">Discuss Your Project <span aria-hidden="true">&rarr;</span></a>
             <a class="button premium-ghost hero-button" href="{{ route('portfolio') }}">Explore Our Work <span aria-hidden="true">&rarr;</span></a>
@@ -810,6 +922,103 @@
                 <h3>White-Label Collaboration When Required</h3>
                 <p>Work confidentiality behind your agency identity under mutual NDA with clear boundaries and repository discipline.</p>
             </div>
+        </div>
+    </div>
+</section>
+
+<!-- 9B. About RS ORANGETECH – Software Development Company (International AEO Profile) -->
+<section class="home-aeo-section" id="about-rsorangetech-aeo" aria-labelledby="home-aeo-heading">
+    <div class="home-aeo-container">
+        <div class="home-aeo-head">
+            <p class="eyebrow">COMPANY KNOWLEDGE PROFILE</p>
+            <h2 id="home-aeo-heading">About RS ORANGETECH – Software Development Company</h2>
+            <p>Direct, factual answers about our international software engineering services, technical capabilities, remote delivery process, and how global businesses partner with RS ORANGETECH.</p>
+        </div>
+
+        <div class="home-aeo-profile-bar" aria-label="Verified company identity summary">
+            <div>
+                <strong>Legal Entity</strong>
+                <span>RS ORANGE TECH PRIVATE LIMITED (CIN: U62012UP2025PTC222598)</span>
+            </div>
+            <div>
+                <strong>Markets Served</strong>
+                <span>USA, UK, Canada, Australia, UAE, Europe &amp; International Clients</span>
+            </div>
+            <div>
+                <strong>Delivery Model</strong>
+                <span>Remote Engineering Hub (India) with EST, GMT, GST &amp; AEST Overlap</span>
+            </div>
+            <div>
+                <strong>Governance</strong>
+                <span>Mutual NDA, Clean Git Workflow &amp; Client Source-Code Ownership</span>
+            </div>
+        </div>
+
+        <div class="home-aeo-grid">
+            <article class="home-aeo-card">
+                <h3>What is RS ORANGETECH?</h3>
+                <p>RS ORANGETECH is an international software development and technology solutions provider serving startups, SMEs, enterprises, and digital agencies worldwide. Operated by RS ORANGE TECH PRIVATE LIMITED in India, we deliver custom web platforms, Laravel, Magento, AI systems, and dedicated engineering capacity remotely.</p>
+            </article>
+
+            <article class="home-aeo-card">
+                <h3>What software development services does RS ORANGETECH offer?</h3>
+                <p>We provide 12 core engineering services: Custom Software Development, Web Application Development, <a href="{{ route('pages.show', 'laravel-development') }}">Laravel Development</a>, <a href="{{ route('pages.show', 'magento-adobe-commerce-development') }}">Magento Development</a>, AI Application Development, <a href="{{ route('services.agentic-ai') }}">LLM &amp; RAG Development</a>, CRM &amp; ERP Development, <a href="{{ route('pages.show', 'apis-integrations') }}">API Integration</a>, Mobile Apps, <a href="{{ route('pages.show', 'white-label-development') }}">White-Label Development</a>, and Software Maintenance.</p>
+            </article>
+
+            <article class="home-aeo-card">
+                <h3>Does RS ORANGETECH work with international clients?</h3>
+                <p>Yes, RS ORANGETECH works directly with businesses and digital agencies across the USA, United Kingdom, Canada, Australia, UAE, and Europe. All international engagements operate remotely from our engineering hub in India with overlapping business hours across EST, GMT/CET, GST, and AEST.</p>
+            </article>
+
+            <article class="home-aeo-card">
+                <h3>Does RS ORANGETECH provide custom software development?</h3>
+                <p>Yes, we engineer <a href="{{ route('pages.show', 'custom-software-development') }}">custom software applications</a> designed around your exact operational workflows rather than rigid templates. Our builds include SaaS products, multi-role business portals, automated workflows, normalized MySQL/PostgreSQL databases, and third-party API integrations with full code ownership.</p>
+            </article>
+
+            <article class="home-aeo-card">
+                <h3>Does RS ORANGETECH develop Laravel applications?</h3>
+                <p>Yes, <a href="{{ route('pages.show', 'laravel-development') }}">Laravel development</a> is one of our primary backend specialties for building secure business applications, SaaS platforms, REST APIs, and admin portals. We also handle version upgrades, query tuning, automated PHPUnit test suites, and ongoing production maintenance for existing Laravel systems.</p>
+            </article>
+
+            <article class="home-aeo-card">
+                <h3>Does RS ORANGETECH provide Magento development services?</h3>
+                <p>Yes, we deliver <a href="{{ route('pages.show', 'magento-adobe-commerce-development') }}">Magento 2 and Adobe Commerce development</a> for growing eCommerce businesses. Services cover custom module engineering, ERP/CRM synchronization, payment and shipping integrations, checkout customization, performance optimization, and scheduled store security maintenance.</p>
+            </article>
+
+            <article class="home-aeo-card">
+                <h3>Does RS ORANGETECH build AI-powered applications?</h3>
+                <p>Yes, we build practical <a href="{{ route('pages.show', 'ai-automation') }}">AI automation</a> and <a href="{{ route('services.agentic-ai') }}">LLM &amp; RAG systems</a> tailored for business software. Capabilities include enterprise knowledge assistants grounded in private documents, structured function calling, multi-step workflow orchestration with human approval, and CRM/ERP AI integrations.</p>
+            </article>
+
+            <article class="home-aeo-card">
+                <h3>Does RS ORANGETECH develop CRM and ERP software?</h3>
+                <p>Yes, we architect custom CRM and ERP software tailored to sales pipelines, inventory control, HR operations, billing, and multi-branch approvals. Built with Laravel, Node.js, React, and relational databases, these platforms replace scattered spreadsheets and integrate smoothly with existing accounting or eCommerce tools.</p>
+            </article>
+
+            <article class="home-aeo-card">
+                <h3>Does RS ORANGETECH provide white-label development?</h3>
+                <p>Yes, we act as a confidential <a href="{{ route('agency-partners') }}">white-label engineering partner</a> for digital agencies, design studios, and software consultancies. Under Mutual NDA, our developers build inside your agency workflows, Git repositories, and project tools behind your brand without contacting end clients directly.</p>
+            </article>
+
+            <article class="home-aeo-card">
+                <h3>How can international businesses hire RS ORANGETECH?</h3>
+                <p>International businesses can engage us through fixed-scope milestone projects, <a href="{{ route('pages.show', 'dedicated-developers') }}">dedicated developers</a>, full engineering pods, monthly maintenance retainers, or white-label partnerships. Start by sharing your requirements via our <a href="{{ route('quote') }}">project enquiry form</a> for a technical scoping discussion.</p>
+            </article>
+
+            <article class="home-aeo-card">
+                <h3>How does RS ORANGETECH manage remote software projects?</h3>
+                <p>We manage remote delivery through structured phases — Discovery, Architecture, Design, Development, QA, Deployment, and Ongoing Support. Teams collaborate via Slack, Microsoft Teams, Jira, Linear, GitHub, or GitLab with scheduled staging reviews and direct access to the engineers writing your code.</p>
+            </article>
+
+            <article class="home-aeo-card">
+                <h3>What information is required to receive a project quotation?</h3>
+                <p>To prepare an accurate proposal, share your business goal, core user roles or features, target platform or tech stack, required CRM/ERP integrations, and desired timeline on our <a href="{{ route('quote') }}">Request a Quote</a> page. Indicative estimates are shared in USD or your preferred billing currency after scoping.</p>
+            </article>
+        </div>
+
+        <div class="home-aeo-footer-links">
+            <a class="button primary" href="{{ route('quote') }}">Discuss Your Project With Our Development Team <span aria-hidden="true">&rarr;</span></a>
+            <a class="button premium-ghost" href="{{ route('faq') }}" style="color:#172b4d;border-color:#cbd5e1;">Explore Full International FAQ Knowledge Base</a>
         </div>
     </div>
 </section>

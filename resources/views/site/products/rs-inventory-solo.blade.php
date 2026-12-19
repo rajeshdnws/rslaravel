@@ -227,12 +227,17 @@
                             <span class="chrome-dot green"></span>
                             <span class="chrome-title">RS Inventory – Solo | Store Management Dashboard</span>
                         </div>
-                        <img src="{{ asset('site-assets/rs-inventory-solo-dashboard.jpg') }}" 
-                             alt="RS Inventory – Solo Dashboard Software Screenshot" 
-                             class="solo-mockup-img"
-                             loading="eager"
-                             width="1280"
-                             height="720">
+                        <picture>
+                            <source srcset="{{ asset('site-assets/rs-inventory-solo-dashboard.webp') }}" type="image/webp">
+                            <img src="{{ asset('site-assets/rs-inventory-solo-dashboard.jpg') }}"
+                                 alt="RS Inventory – Solo Dashboard Software Screenshot"
+                                 class="solo-mockup-img"
+                                 loading="eager"
+                                 fetchpriority="high"
+                                 decoding="async"
+                                 width="1280"
+                                 height="720">
+                        </picture>
                     </div>
 
                     <!-- Floating Indicator Badges -->

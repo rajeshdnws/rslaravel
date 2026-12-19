@@ -178,7 +178,13 @@
             <span>Services</span>
         </nav>
         <span class="hero-eyebrow">Global Engineering Capabilities &bull; US &bull; UK &bull; CA &bull; AU &bull; UAE &bull; Europe</span>
-        <h1>{{ $page?->title ?: 'Software & Digital Engineering Services' }}</h1>
+        @php
+            $servicesHeroHeading = trim((string) ($page?->title ?? ''));
+            if ($servicesHeroHeading === '' || strcasecmp($servicesHeroHeading, 'Services') === 0) {
+                $servicesHeroHeading = 'Software & Digital Engineering Services';
+            }
+        @endphp
+        <h1>{{ $servicesHeroHeading }}</h1>
         <p>{{ $page?->excerpt ?: 'As an international custom software development company, RS Orange Tech delivers AI development services, Laravel applications, Magento / Adobe Commerce stores, business automation solutions, white-label web development, and dedicated software developers for global teams.' }}</p>
     </div>
 </section>

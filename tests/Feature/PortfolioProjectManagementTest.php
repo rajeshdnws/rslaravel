@@ -256,7 +256,8 @@ class PortfolioProjectManagementTest extends TestCase
         // Root homepage renders international positioning experience cleanly
         $this->get('/')
             ->assertOk()
-            ->assertSee('Engineering That Moves Business Forward.');
+            ->assertSee('Custom Software Development &amp; AI Solutions for Businesses Worldwide', false)
+            ->assertSee('Technology That Moves Your Business Forward');
 
         // /home works even without DB row and also when legacy /home/ Page row exists
         $this->get('/home')

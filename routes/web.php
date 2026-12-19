@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\FinanceExpenseController;
 use App\Http\Controllers\Admin\FinanceIncomeController;
 use App\Http\Controllers\Admin\FinanceLedgerController;
 use App\Http\Controllers\Admin\FinanceReportController;
+use App\Http\Controllers\Admin\GrowthAnalyticsController;
 use App\Http\Controllers\Employee\EmployeePortalController;
 use App\Http\Controllers\Admin\HolidayController;
 use App\Http\Controllers\Admin\HrConfigurationController;
@@ -42,22 +43,45 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/sitemap.xml', function () {
     $excludedSlugs = [
-        '/', '/about-us/', '/our-approach/', '/services/', '/our-technologies/',
+        '/', '/home/', '/about-us/', '/our-approach/', '/services/', '/our-technologies/',
         '/portfolio/', '/plugins/', '/blog/', '/contact-us/', '/quote-requests/',
         '/privacy-policy/', '/terms-conditions/', '/web-software-development/',
         '/products/rs-inventory-solo', '/products/rs-inventory-lan', '/products/rs-inventory-business',
         '/agency-partners/', '/cart/', '/checkout/', '/refund_returns/', '/wordpress-content/',
+        '/vidyapilot-dashboard/', '/portfolio/desi-run-rush/',
     ];
 
     $pages = \App\Models\Page::where('status', 'published')
+        ->where('template', '!=', 'portfolio-detail')
         ->whereNotIn('slug', $excludedSlugs)
         ->where('slug', 'not like', '%__trashed%')
+        ->get();
+
+    $existingSlugKeys = $pages->pluck('slug')
+        ->map(fn ($s) => trim((string) $s, '/'))
+        ->flip();
+
+    $blueprintServiceUrls = collect(array_keys(config('service_pages.pages', [])))
+        ->reject(fn ($slugKey) => $existingSlugKeys->has($slugKey))
+        ->map(fn ($slugKey) => rtrim(route('pages.show', $slugKey), '/'))
+        ->values();
+
+    $industryUrls = collect(array_keys(config('industry_pages.industries', [])))
+        ->map(fn ($indSlug) => route('industries.show', $indSlug))
+        ->values();
+
+    $projects = \App\Models\PortfolioProject::where('status', 'published')
+        ->orderBy('sort_order')
+        ->orderBy('created_at', 'desc')
         ->get();
 
     $posts = \App\Models\Post::where('status', 'published')->get();
 
     return response()->view('site.sitemap', [
         'pages' => $pages,
+        'blueprintServiceUrls' => $blueprintServiceUrls,
+        'industryUrls' => $industryUrls,
+        'projects' => $projects,
         'posts' => $posts,
     ])->header('Content-Type', 'text/xml');
 })->name('sitemap');
@@ -117,22 +141,22 @@ Route::get('/', function () {
     }
 
     return view('site.home', [
-        'title' => 'RS Orange Tech | International Software Engineering & Digital Product Development Partner',
-        'description' => 'We partner with ambitious businesses and digital agencies to design, engineer and scale custom software, AI-powered applications, e-commerce platforms and digital experiences.',
+        'title' => 'Software Development Company | Custom Software & AI Solutions – RS ORANGETECH',
+        'description' => 'RS ORANGETECH delivers custom software development, Laravel, Magento, AI automation, RAG solutions and API integration for businesses worldwide.',
         'services' => $services,
         'technologies' => config('site.technologies'),
         'projects' => $projects,
     ]);
 })->name('home');
 
-Route::get('/about-us/', [PublicContentController::class, 'page'])->defaults('slug', 'about-us')->name('about');
+Route::get('/about-us', [PublicContentController::class, 'page'])->defaults('slug', 'about-us')->name('about');
 
-Route::get('/our-approach/', fn () => view('site.our-approach', [
-    'title' => 'Our Approach - Human-Led, Machine-Assisted | RS Orange Tech',
+Route::get('/our-approach', fn () => view('site.our-approach', [
+    'title' => 'Our Approach - Human-Led, Machine-Assisted | RS ORANGETECH',
     'description' => 'We believe great technology is built through human thinking with modern machines as supporting tools. Discover our 80/20 development philosophy.'
 ]))->name('our-approach');
 
-Route::get('/services/', [\App\Http\Controllers\PublicContentController::class, 'services'])->name('services');
+Route::get('/services', [\App\Http\Controllers\PublicContentController::class, 'services'])->name('services');
 
 Route::get('/services/agentic-ai-development', fn () => view('site.agentic-ai-development', [
     'title' => 'Agentic AI Development, RAG & LLM Solutions | RS Orange Tech',
@@ -140,16 +164,31 @@ Route::get('/services/agentic-ai-development', fn () => view('site.agentic-ai-de
     'canonical' => route('services.agentic-ai'),
 ]))->name('services.agentic-ai');
 
-Route::get('/our-technologies/', [PublicContentController::class, 'technologies'])->name('technologies');
+Route::get('/faq', fn () => view('site.faq', [
+    'title' => 'International Software Development FAQ Knowledge Base | RS ORANGETECH',
+    'description' => 'Direct answers on custom software, CRM & ERP systems, Laravel, Magento 2, AI & RAG engineering, white-label agency partnerships, pricing models, and remote delivery.',
+    'canonical' => route('faq'),
+]))->name('faq');
 
-Route::get('/blog/', [PublicContentController::class, 'blog'])->name('blog');
-Route::get('/blog/{slug}/', [PublicContentController::class, 'post'])->name('blog.show');
-Route::get('/wordpress-content/', [WordPressContentController::class, 'index'])->name('wordpress.index');
-Route::get('/wordpress-content/{slug}/', [WordPressContentController::class, 'show'])->name('wordpress.show');
+Route::get('/industries/{slug}', [PublicContentController::class, 'industry'])->name('industries.show');
+Route::redirect('/crm-development', '/crm-erp-development', 301);
+Route::redirect('/crm-development/', '/crm-erp-development', 301);
+Route::redirect('/erp-development', '/crm-erp-development', 301);
+Route::redirect('/erp-development/', '/crm-erp-development', 301);
+Route::redirect('/public', '/', 301);
+Route::redirect('/public/', '/', 301);
+Route::redirect('/public/index.php', '/', 301);
 
-Route::get('/contact-us/', fn () => view('site.contact', [
-    'title' => 'Contact Our Software Engineering Team | RS Orange Tech',
-    'description' => 'Connect with RS Orange Tech for custom software, SaaS, web, eCommerce, and AI engineering across the US, UK, Canada, Australia, UAE, and Europe.'
+Route::get('/our-technologies', [PublicContentController::class, 'technologies'])->name('technologies');
+
+Route::get('/blog', [PublicContentController::class, 'blog'])->name('blog');
+Route::get('/blog/{slug}', [PublicContentController::class, 'post'])->name('blog.show');
+Route::get('/wordpress-content', [WordPressContentController::class, 'index'])->name('wordpress.index');
+Route::get('/wordpress-content/{slug}', [WordPressContentController::class, 'show'])->name('wordpress.show');
+
+Route::get('/contact-us', fn () => view('site.contact', [
+    'title' => 'Contact Our Software Engineering Team | RS ORANGETECH',
+    'description' => 'Connect with RS ORANGETECH for custom software, SaaS, Laravel, Magento, and AI engineering across the US, UK, Canada, Australia, UAE, and Europe.'
 ]))->name('contact');
 Route::post('/contact-us/', function (Request $request, \App\Services\LeadNotificationService $leadNotifications) {
     if ($leadNotifications->isSpam($request, ['name', 'subject', 'message'])) {
@@ -192,17 +231,17 @@ Route::post('/contact-us/', function (Request $request, \App\Services\LeadNotifi
     return back()->with('status', 'Thanks. Your message has been sent successfully. A confirmation email has been sent to your address.');
 })->middleware('throttle:3,10')->name('contact.submit');
 
-Route::get('/quote-requests/', fn () => view('site.quote', [
+Route::get('/quote-requests', fn () => view('site.quote', [
     'services' => config('site.services'),
-    'title' => 'Request a Quote | RS Orange Tech',
-    'description' => 'Tell us about your project, goals, budget, and requirements. Our team will review your request and provide a tailored digital solution.'
+    'title' => 'Request a Quote | RS ORANGETECH',
+    'description' => 'Share your software, SaaS, Laravel, Magento, or AI project requirements with RS ORANGETECH for a tailored engineering proposal.'
 ]))->name('quote');
 
-Route::get('/privacy-policy/', [PublicContentController::class, 'page'])->defaults('slug', 'privacy-policy')->name('privacy');
+Route::get('/privacy-policy', [PublicContentController::class, 'page'])->defaults('slug', 'privacy-policy')->name('privacy');
 
-Route::get('/terms-conditions/', [PublicContentController::class, 'page'])->defaults('slug', 'terms-conditions')->name('terms');
+Route::get('/terms-conditions', [PublicContentController::class, 'page'])->defaults('slug', 'terms-conditions')->name('terms');
 
-Route::get('/plugins/', [PublicContentController::class, 'page'])->defaults('slug', 'plugins')->name('plugins');
+Route::get('/plugins', [PublicContentController::class, 'page'])->defaults('slug', 'plugins')->name('plugins');
 Route::get('/products/rs-inventory-solo', [ProductController::class, 'inventorySolo'])->name('products.rs-inventory-solo');
 Route::get('/products/rs-inventory-solo/download-trial', [ProductController::class, 'downloadSoloTrial'])->name('products.rs-inventory-solo.download-trial');
 Route::post('/products/rs-inventory-solo', [ProductController::class, 'inventorySoloSubmit'])->middleware('throttle:5,10')->name('products.rs-inventory-solo.submit');
@@ -212,15 +251,19 @@ Route::post('/products/rs-inventory-lan', [ProductController::class, 'inventoryL
 Route::get('/products/rs-inventory-business', [ProductController::class, 'inventoryBusiness'])->name('products.rs-inventory-business');
 Route::get('/products/rs-inventory-business/download-trial', [ProductController::class, 'downloadBusinessTrial'])->name('products.rs-inventory-business.download-trial');
 Route::post('/products/rs-inventory-business', [ProductController::class, 'inventoryBusinessSubmit'])->middleware('throttle:5,10')->name('products.rs-inventory-business.submit');
-Route::get('/portfolio', [PublicContentController::class, 'portfolio']);
-Route::get('/portfolio/', [PublicContentController::class, 'portfolio'])->name('portfolio');
-Route::get('/portfolio/{slug}', [PublicContentController::class, 'portfolioShow']);
-Route::get('/portfolio/{slug}/', [PublicContentController::class, 'portfolioShow'])->name('portfolio.show');
-Route::redirect('/gallery-plugin/', '/plugins/', 301);
-Route::redirect('/ai-website-fixer/', '/plugins/', 301);
-Route::redirect('/api-integration', '/apis-integrations/', 301);
-Route::redirect('/api-integration/', '/apis-integrations/', 301);
-Route::get('/agency-partners/', function () {
+Route::redirect('/portfolio/vidyapilot-dashboard', '/portfolio/vidyapilot', 301);
+Route::redirect('/portfolio/vidyapilot-dashboard/', '/portfolio/vidyapilot', 301);
+Route::get('/portfolio', [PublicContentController::class, 'portfolio'])->name('portfolio');
+Route::get('/portfolio/{slug}', [PublicContentController::class, 'portfolioShow'])->name('portfolio.show');
+Route::redirect('/gallery-plugin', '/plugins', 301);
+Route::redirect('/gallery-plugin/', '/plugins', 301);
+Route::redirect('/ai-website-fixer', '/plugins', 301);
+Route::redirect('/ai-website-fixer/', '/plugins', 301);
+Route::redirect('/api-integration', '/apis-integrations', 301);
+Route::redirect('/api-integration/', '/apis-integrations', 301);
+Route::redirect('/vidyapilot-dashboard', '/portfolio/vidyapilot', 301);
+Route::redirect('/vidyapilot-dashboard/', '/portfolio/vidyapilot', 301);
+Route::get('/agency-partners', function () {
     $projects = \App\Models\PortfolioProject::query()
         ->where('status', 'published')
         ->where('featured', true)
@@ -314,8 +357,8 @@ Route::get('/thank-you', function () {
 
 Route::redirect('/custom-web-development', '/web-software-development', 301);
 Route::redirect('/custom-web-development/', '/web-software-development', 301);
-Route::redirect('/adobe-commerce-development', '/magento-adobe-commerce-development/', 301);
-Route::redirect('/adobe-commerce-development/', '/magento-adobe-commerce-development/', 301);
+Route::redirect('/adobe-commerce-development', '/magento-adobe-commerce-development', 301);
+Route::redirect('/adobe-commerce-development/', '/magento-adobe-commerce-development', 301);
 
 Route::post('/web-software-development', function (Request $request, \App\Services\LeadNotificationService $leadNotifications) {
     if ($leadNotifications->isSpam($request, ['name', 'message'])) {
@@ -835,6 +878,7 @@ Route::prefix('admin')->name('admin.')->middleware(EnsureAdminUser::class)->grou
     });
 
     Route::middleware('permission:cms.manage')->group(function () {
+        Route::get('/growth-analytics', [GrowthAnalyticsController::class, 'index'])->name('seo.growth');
         Route::get('/leads/{lead}/document', function (\App\Models\Lead $lead) {
             abort_unless($lead->document_path, 404);
 
@@ -899,6 +943,6 @@ Route::prefix('portal')->name('employee.')->middleware(EnsureAdminUser::class)->
     Route::post('/tasks/{task}/comments', [EmployeePortalController::class, 'addTaskComment'])->name('tasks.comments.store');
 });
 
-Route::get('/{slug}/', [PublicContentController::class, 'page'])
-    ->where('slug', '^(?!admin|portal|blog|wordpress-content|login|logout|forgot-password|reset-password).+')
+Route::get('/{slug}', [PublicContentController::class, 'page'])
+    ->where('slug', '^(?!admin|portal|blog|wordpress-content|login|logout|forgot-password|reset-password|public).+')
     ->name('pages.show');

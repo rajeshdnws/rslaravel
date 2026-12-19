@@ -3,9 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Lead;
 use App\Models\Page;
 use App\Models\PortfolioProject;
 use App\Models\Post;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -116,10 +118,11 @@ class Phase10InternationalSeoTest extends TestCase
             ->assertSee('"@type": "Service"', false)
             ->assertSee('"@type": "BreadcrumbList"', false);
 
-        // Article schema & OG article metadata
+        // Article / BlogPosting schema & OG article metadata
         $this->get('/blog/' . $post->slug . '/')
             ->assertOk()
-            ->assertSee('"@type": "Article"', false)
+            ->assertSee('Article', false)
+            ->assertSee('BlogPosting', false)
             ->assertSee('"@type": "BreadcrumbList"', false)
             ->assertSee('<meta property="og:type" content="article">', false);
 
@@ -224,5 +227,245 @@ class Phase10InternationalSeoTest extends TestCase
         $this->assertStringContainsString('User-agent: OAI-SearchBot', $robots);
         $this->assertStringContainsString('User-agent: PerplexityBot', $robots);
         $this->assertStringContainsString('llms.txt', $robots);
+        $this->assertStringContainsString('Disallow: /public/', $robots);
+    }
+
+    public function test_phase1_technical_seo_canonicals_sitemap_home_option_b_and_optimized_assets(): void
+    {
+        Page::create([
+            'title' => 'Home',
+            'slug' => '/home/',
+            'template' => 'home-landing',
+            'status' => 'published',
+        ]);
+
+        Page::create([
+            'title' => 'VidyaPilot Dashboard',
+            'slug' => '/vidyapilot-dashboard/',
+            'template' => 'portfolio-detail',
+            'status' => 'published',
+        ]);
+
+        PortfolioProject::create([
+            'title' => 'WaBizFlow',
+            'slug' => 'wabizflow',
+            'category' => 'SaaS Platform',
+            'image' => 'wabizflow.png',
+            'excerpt' => 'WhatsApp automation SaaS.',
+            'description' => 'Multi-tenant CRM.',
+            'status' => 'published',
+            'sort_order' => 1,
+        ]);
+
+        // 1. Homepage International SEO Title, Description, H1, Tagline & Canonical
+        $home = $this->get('/');
+        $home->assertOk();
+        $home->assertSee('<title>Software Development Company | Custom Software &amp; AI Solutions – RS ORANGETECH</title>', false);
+        $home->assertSee('RS ORANGETECH delivers custom software development, Laravel, Magento, AI automation, RAG solutions and API integration for businesses worldwide.');
+        $home->assertSee('Custom Software Development &amp; AI Solutions for Businesses Worldwide', false);
+        $home->assertSee('Technology That Moves Your Business Forward');
+        $home->assertSee('#professional-service', false);
+
+        // 2. Option B for /home: accessible (200), noindex, canonical to root, single robots tag, no vanity stats
+        $homeAlt = $this->get('/home');
+        $homeAlt->assertOk();
+        $homeAltHtml = $homeAlt->getContent();
+        $homeAlt->assertSee('<meta name="robots" content="noindex, follow">', false);
+        $homeAlt->assertSee('<link rel="canonical" href="' . route('home') . '">', false);
+        $homeAlt->assertDontSee('500+');
+        $homeAlt->assertDontSee('200+');
+        $this->assertSame(1, preg_match_all('/<meta\s+name="robots"/i', $homeAltHtml));
+
+        // 3. WordPress archive is noindex
+        $this->get('/wordpress-content')->assertOk()->assertSee('<meta name="robots" content="noindex, follow">', false);
+
+        // 4. Legacy broken portfolio URL redirects cleanly
+        $this->get('/portfolio/vidyapilot-dashboard')->assertStatus(301)->assertRedirect('/portfolio/vidyapilot');
+        $this->get('/vidyapilot-dashboard')->assertStatus(301)->assertRedirect('/portfolio/vidyapilot');
+
+        // 5. Sitemap contains canonical non-trailing-slash URLs, PortfolioProject & blueprint services, excludes /home & 404 orphan
+        $sitemap = $this->get('/sitemap.xml');
+        $sitemap->assertOk();
+        $sitemapXml = $sitemap->getContent();
+        $sitemap->assertSee('/services/agentic-ai-development</loc>', false);
+        $sitemap->assertSee('/custom-software-development</loc>', false);
+        $sitemap->assertSee('/portfolio/wabizflow</loc>', false);
+        $sitemap->assertDontSee('/home');
+        $sitemap->assertDontSee('/vidyapilot-dashboard');
+        $this->assertDoesNotMatchRegularExpression('/<loc>https?:\/\/[^<]+[^\/<]\/<\/loc>/', str_replace(route('home') . '</loc>', '', $sitemapXml));
+
+        // 6. Optimized WebP logo, OG image, and dashboard variants exist under size budget
+        foreach (['rslogo-nav.webp', 'site-assets/og-rsorangetech.webp', 'site-assets/rs-inventory-solo-dashboard.webp', 'site-assets/rs-inventory-lan-dashboard.webp', 'site-assets/rs-inventory-business-dashboard.webp'] as $asset) {
+            $path = public_path($asset);
+            $this->assertFileExists($path);
+            $this->assertLessThan(120 * 1024, filesize($path), "Expected {$asset} under 120KB");
+        }
+    }
+
+    public function test_phase2_international_aeo_homepage_service_sections_faq_kb_and_schemas(): void
+    {
+        $category = Category::create(['name' => 'Engineering', 'slug' => 'engineering']);
+        $post = Post::create([
+            'category_id' => $category->id,
+            'title' => 'What Is RAG and How Does It Work',
+            'slug' => 'what-is-rag-and-how-does-it-work',
+            'excerpt' => 'Practical enterprise architecture guide to RAG.',
+            'content' => '<p>Retrieval-Augmented Generation connects LLMs to private business records.</p>',
+            'status' => 'published',
+            'published_at' => now(),
+        ]);
+
+        Page::create([
+            'title' => 'About RS ORANGETECH',
+            'slug' => '/about-us/',
+            'template' => 'about',
+            'status' => 'published',
+        ]);
+
+        // 1. Homepage 12-question AEO profile
+        $home = $this->get('/');
+        $home->assertOk();
+        $home->assertSee('About RS ORANGETECH – Software Development Company');
+        $home->assertSee('What is RS ORANGETECH?');
+        $home->assertSee('Does RS ORANGETECH develop CRM and ERP software?');
+        $home->assertSee('What information is required to receive a project quotation?');
+        $home->assertSee(route('faq'));
+
+        // 2. Dedicated /faq International FAQ Knowledge Base + schema + sitemap + llms.txt
+        $faq = $this->get('/faq');
+        $faq->assertOk();
+        $faq->assertSee('Custom Software Development');
+        $faq->assertSee('Laravel Development');
+        $faq->assertSee('Magento Development');
+        $faq->assertSee('AI and RAG Development');
+        $faq->assertSee('White-Label Development');
+        $faq->assertSee('International Project Engagement');
+        $faq->assertSee('What is Retrieval-Augmented Generation?');
+        $faq->assertSee('Does RS ORANGETECH provide Magento 2 development?');
+        $faq->assertSee('"@type": "FAQPage"', false);
+        $faq->assertSee('Discuss Your Project With Our Development Team');
+
+        $this->get('/sitemap.xml')->assertOk()->assertSee(route('faq') . '</loc>', false);
+        $this->get('/llms.txt')->assertOk()->assertSee(route('faq'));
+
+        // 3. Priority service pages include Section 5 A-H AEO blocks
+        $service = $this->get('/custom-software-development');
+        $service->assertOk();
+        $service->assertSee('DIRECT SERVICE DEFINITION');
+        $service->assertSee('WHO NEEDS THIS SERVICE');
+        $service->assertSee('DEVELOPMENT PROCESS');
+        $service->assertSee('PROJECT ENGAGEMENT &amp; QUOTATION', false);
+        $service->assertSee('DISCUSS YOUR PROJECT WITH OUR DEVELOPMENT TEAM');
+
+        // 4. Entity schemas: AboutPage, ContactPage, BlogPosting, and conversion guidance
+        $this->get('/about-us')->assertOk()->assertSee('"@type": "AboutPage"', false);
+        $this->get('/contact-us')->assertOk()->assertSee('"@type": "ContactPage"', false);
+        $this->get('/blog/' . $post->slug)->assertOk()->assertSee('BlogPosting', false);
+        $this->get('/quote-requests')->assertOk()->assertSee('What happens after you submit:')->assertSee('WhatsApp Engineering Desk');
+
+        // 5. robots.txt separates Search Citation crawlers vs Training crawlers
+        $robots = file_get_contents(public_path('robots.txt'));
+        $this->assertStringContainsString('Search Engines, Answer Engines & Citation Discovery', $robots);
+        $this->assertStringContainsString('AI Model Training Crawlers', $robots);
+    }
+
+    public function test_phase3_growth_crm_erp_industries_redirects_and_admin_growth_analytics(): void
+    {
+        // 1. Combined CRM & ERP service landing page + 301 consolidation redirects
+        $this->get('/crm-erp-development')
+            ->assertOk()
+            ->assertSee('Custom CRM &amp; ERP Software Development Services', false)
+            ->assertSee('"@type": "Service"', false)
+            ->assertSee('"@type": "FAQPage"', false);
+
+        $this->get('/crm-development')->assertRedirect('/crm-erp-development')->assertStatus(301);
+        $this->get('/erp-development')->assertRedirect('/crm-erp-development')->assertStatus(301);
+        $this->get('/public')->assertRedirect('/')->assertStatus(301);
+        $this->get('/public/')->assertRedirect('/')->assertStatus(301);
+        $this->get('/public/?')->assertRedirect('/')->assertStatus(301);
+        $this->get('/public/index.php')->assertRedirect('/')->assertStatus(301);
+
+        // 2. Vertical industry pages
+        $this->get('/industries/ecommerce-software-development')
+            ->assertOk()
+            ->assertSee('eCommerce Software &amp; Storefront Engineering', false)
+            ->assertSee('"@type": "Service"', false)
+            ->assertSee('"@type": "FAQPage"', false);
+
+        $this->get('/industries/education-software-development')
+            ->assertOk()
+            ->assertSee('Education &amp; EdTech Software Development', false)
+            ->assertSee('VidyaPilot');
+
+        // 3. Sitemap, llms.txt & conversion dataLayer hooks
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertSee('/crm-erp-development</loc>', false)
+            ->assertSee('/industries/ecommerce-software-development</loc>', false)
+            ->assertSee('/industries/education-software-development</loc>', false);
+
+        $this->get('/llms.txt')
+            ->assertOk()
+            ->assertSee('## Industry Solutions')
+            ->assertSee('/industries/ecommerce-software-development')
+            ->assertSee('/crm-erp-development');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee("'whatsapp_click'", false)
+            ->assertSee("'email_click'", false)
+            ->assertSee("'phone_click'", false);
+
+        // 4. Admin Organic Growth Analytics route security & lead attribution aggregates
+        $this->get('/admin/growth-analytics')->assertRedirect(route('admin.login'));
+
+        $nonAdmin = User::factory()->create([
+            'role' => 'editor',
+            'status' => 'active',
+        ]);
+        $this->actingAs($nonAdmin)
+            ->get('/admin/growth-analytics')
+            ->assertRedirect(route('admin.login'));
+
+        Lead::create([
+            'type' => 'quote',
+            'name' => 'US Founder',
+            'email' => 'founder@example-us.com',
+            'company' => 'Acme Logistics LLC',
+            'country' => 'United States',
+            'subject_or_service' => 'Custom CRM & ERP Development',
+            'budget' => '$15,000 - $35,000',
+            'message' => 'Need a multi-role inventory and billing ERP portal.',
+            'reference_page' => '/crm-erp-development',
+            'lead_source' => 'google_organic',
+            'status' => 'qualified',
+        ]);
+        Lead::create([
+            'type' => 'contact',
+            'name' => 'UK Operations',
+            'email' => 'ops@example-uk.co.uk',
+            'company' => 'BritRetail Ltd',
+            'country' => 'United Kingdom',
+            'subject_or_service' => 'Magento / Adobe Commerce Development',
+            'budget' => '$10,000 - $25,000',
+            'message' => 'Looking for Magento 2 upgrade and B2B pricing modules.',
+            'reference_page' => '/industries/ecommerce-software-development',
+            'lead_source' => 'website',
+            'status' => 'new',
+        ]);
+
+        $admin = User::factory()->create([
+            'role' => 'administrator',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin/growth-analytics?period=30')
+            ->assertOk()
+            ->assertSee('Organic Growth &amp; Lead Analytics', false)
+            ->assertSee('United States')
+            ->assertSee('/crm-erp-development')
+            ->assertSee('Acme Logistics LLC')
+            ->assertSee('Organic &amp; AI Search', false);
     }
 }

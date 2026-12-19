@@ -228,12 +228,17 @@
                             <span class="chrome-dot green"></span>
                             <span class="chrome-title">RS Inventory – LAN | Central Server Host Monitor</span>
                         </div>
-                        <img src="{{ asset('site-assets/rs-inventory-lan-dashboard.jpg') }}" 
-                             alt="RS Inventory – LAN Multi-Computer Dashboard Screenshot" 
-                             class="lan-mockup-img"
-                             loading="eager"
-                             width="1280"
-                             height="720">
+                        <picture>
+                            <source srcset="{{ asset('site-assets/rs-inventory-lan-dashboard.webp') }}" type="image/webp">
+                            <img src="{{ asset('site-assets/rs-inventory-lan-dashboard.jpg') }}"
+                                 alt="RS Inventory – LAN Multi-Computer Dashboard Screenshot"
+                                 class="lan-mockup-img"
+                                 loading="eager"
+                                 fetchpriority="high"
+                                 decoding="async"
+                                 width="1280"
+                                 height="720">
+                        </picture>
                     </div>
 
                     <!-- Floating Badges -->

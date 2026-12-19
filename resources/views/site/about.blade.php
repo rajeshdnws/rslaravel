@@ -10,11 +10,26 @@
 <script type="application/ld+json">
 {!! json_encode([
     '@' . 'context' => 'https://schema.org',
-    '@type' => 'ProfessionalService',
-    'name' => 'RS Orange Tech',
-    'url' => route('about'),
-    'description' => $description ?? 'Custom software development company and international engineering partner.',
-    'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE', 'IN'],
+    '@graph' => [
+        [
+            '@type' => 'AboutPage',
+            '@id' => route('about') . '#webpage',
+            'url' => route('about'),
+            'name' => $title ?? 'About RS ORANGETECH | International Software Engineering Partner',
+            'description' => $description ?? 'Custom software development company and international engineering partner.',
+            'isPartOf' => ['@id' => route('home') . '#website'],
+            'about' => ['@id' => route('home') . '#organization'],
+        ],
+        [
+            '@type' => 'ProfessionalService',
+            '@id' => route('about') . '#service',
+            'name' => 'RS ORANGETECH',
+            'url' => route('about'),
+            'description' => $description ?? 'Custom software development company and international engineering partner.',
+            'parentOrganization' => ['@id' => route('home') . '#organization'],
+            'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE', 'IN'],
+        ],
+    ],
 ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
 </script>
 <script type="application/ld+json">
@@ -31,12 +46,11 @@
 <style>
     .about-page-hero {
         background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
-        padding: 140px 20px 100px;
+        padding: 72px 20px 80px;
         text-align: center;
         color: #fff;
         position: relative;
         overflow: hidden;
-        margin-top: -80px;
     }
     .about-page-hero::before {
         content: '';

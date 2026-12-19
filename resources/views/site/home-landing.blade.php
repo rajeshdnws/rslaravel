@@ -1,12 +1,13 @@
 @php
     $title = $title ?? 'Custom Web Design, E-Commerce & Software Engineering | RS Orange Tech';
     $description = $description ?? 'We partner with ambitious businesses and digital agencies to design, engineer and scale custom software, AI-powered applications, e-commerce platforms and digital experiences.';
+    $canonical = route('home');
+    $robots = 'noindex, follow';
 @endphp
 @extends('site.layout')
 
 @push('head')
 <meta name="keywords" content="custom web solutions, software engineering partner, custom website development, ecommerce website development, CMS development, RS Orange Tech">
-<meta name="robots" content="index, follow">
 <meta name="author" content="RS Orange Tech">
 <script type="application/ld+json">
 {!! json_encode([
@@ -88,12 +89,12 @@
                 </div>
                 <div class="hlp-summary-metrics">
                     <div class="hlp-summary-stat">
-                        <strong>500+</strong>
-                        <span>Web &amp; App Builds</span>
+                        <strong>Full-Stack</strong>
+                        <span>Custom Architecture</span>
                     </div>
                     <div class="hlp-summary-stat">
-                        <strong>200+</strong>
-                        <span>Global Clients</span>
+                        <strong>Mutual NDA</strong>
+                        <span>100% IP Ownership</span>
                     </div>
                     <div class="hlp-summary-stat">
                         <strong>24 Hrs</strong>

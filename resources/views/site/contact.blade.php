@@ -21,23 +21,37 @@
 <script type="application/ld+json">
 {!! json_encode([
     '@' . 'context' => 'https://schema.org',
-    '@type' => 'ProfessionalService',
-    'name' => 'RS Orange Tech',
-    'url' => route('contact'),
-    'email' => $email,
-    'telephone' => $phone,
-    'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE', 'IN'],
+    '@graph' => [
+        [
+            '@type' => 'ContactPage',
+            '@id' => route('contact') . '#webpage',
+            'url' => route('contact'),
+            'name' => $title ?? 'Contact Our Software Engineering Team | RS ORANGETECH',
+            'description' => $description ?? 'Connect with RS ORANGETECH for custom software, Laravel, Magento, and AI engineering.',
+            'isPartOf' => ['@id' => route('home') . '#website'],
+            'about' => ['@id' => route('home') . '#organization'],
+        ],
+        [
+            '@type' => 'ProfessionalService',
+            '@id' => route('contact') . '#service',
+            'name' => 'RS ORANGETECH',
+            'url' => route('contact'),
+            'email' => $email,
+            'telephone' => $phone,
+            'parentOrganization' => ['@id' => route('home') . '#organization'],
+            'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE', 'IN'],
+        ],
+    ],
 ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
 </script>
 <style>
     .contact-page-hero {
         background: radial-gradient(circle at top center, #0f172a 0%, #020617 100%);
-        padding: 120px 20px 80px;
+        padding: 72px 20px 76px;
         text-align: center;
         color: #fff;
         position: relative;
         overflow: hidden;
-        margin-top: -80px;
     }
     .contact-page-hero::before {
         content: '';

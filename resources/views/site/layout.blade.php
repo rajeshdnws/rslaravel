@@ -11,9 +11,19 @@
     $inlineAddress = trim((string) preg_replace('/(?:\s*,\s*|<br\s*\/?>\s*)+/i', ', ', strip_tags((string) $address)), " \t\n\r\0\x0B,");
     $seoTitle = $title ?? 'RS Orange Tech | International Software Engineering Partner';
     $seoDescription = $description ?? 'We partner with ambitious businesses and digital agencies to design, engineer and scale custom software, AI-powered applications, e-commerce platforms and digital experiences.';
-    $canonicalUrl = $canonical ?? url()->current();
+    $rawCanonical = $canonical ?? url()->current();
+    $parsedCanonicalHost = parse_url($rawCanonical, PHP_URL_HOST) ?? '';
+    if (strcasecmp($parsedCanonicalHost, 'www.rsorangetech.com') === 0) {
+        $rawCanonical = str_ireplace('://www.rsorangetech.com', '://rsorangetech.com', $rawCanonical);
+    }
+    $rawCanonical = preg_replace('#/public(?:/index\.php)?(?=/|$)#i', '', $rawCanonical) ?? $rawCanonical;
+    $canonicalWithoutQuery = strtok($rawCanonical, '?') ?: $rawCanonical;
+    $canonicalUrl = rtrim($canonicalWithoutQuery, '/');
+    if ($canonicalUrl === '') {
+        $canonicalUrl = route('home');
+    }
     $resolvedOgType = $ogType ?? 'website';
-    $resolvedOgImage = $ogImage ?? asset('site-assets/banner1.webp');
+    $resolvedOgImage = $ogImage ?? (file_exists(public_path('site-assets/og-rsorangetech.webp')) ? asset('site-assets/og-rsorangetech.webp') : asset('site-assets/banner1.webp'));
     $resolvedOgImageAlt = $ogImageAlt ?? 'RS Orange Tech — International Software Engineering & Digital Product Development Partner';
     $resolvedRobots = $robots ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
     $inDomain = rtrim((string) config('site.international.in_domain', 'https://rsorangetech.in'), '/');
@@ -50,14 +60,21 @@
     <meta name="twitter:image" content="{{ $resolvedOgImage }}">
     <meta name="twitter:image:alt" content="{{ $resolvedOgImageAlt }}">
     <meta name="robots" content="{{ $resolvedRobots }}">
+    @if (config('services.google.site_verification'))
+        <meta name="google-site-verification" content="{{ config('services.google.site_verification') }}">
+    @endif
+    @if (config('services.bing.site_verification'))
+        <meta name="msvalidate.01" content="{{ config('services.bing.site_verification') }}">
+    @endif
     <script type="application/ld+json">
     {!! json_encode([
         '@' . 'context' => 'https://schema.org',
         '@type' => 'Organization',
         '@id' => route('home') . '#organization',
-        'name' => 'RS Orange Tech',
+        'name' => 'RS ORANGETECH',
         'legalName' => config('site.international.legal_name', 'RS ORANGE TECH PRIVATE LIMITED'),
-        'alternateName' => ['RS Orange Tech Pvt. Ltd.', 'rsorangetech'],
+        'alternateName' => ['RS Orange Tech', 'RS Orange Tech Pvt. Ltd.', 'rsorangetech'],
+        'description' => 'RS ORANGETECH is an international software development and technology solutions provider serving businesses, startups, and digital agencies worldwide across custom software, Laravel, Magento, AI automation, RAG, CRM, ERP, APIs, and dedicated engineering.',
         'foundingDate' => (string) config('site.international.established_year', 2025),
         'identifier' => [
             '@type' => 'PropertyValue',
@@ -81,16 +98,17 @@
         ],
         'knowsAbout' => [
             'Custom Software Development',
-            'AI Development and Business Automation',
+            'Web Application Development',
             'Laravel Development',
-            'PHP Development',
-            'Node.js Development',
-            'React and Next.js Development',
-            'Magento and Adobe Commerce Development',
-            'E-Commerce Engineering',
-            'REST and GraphQL API Integration',
+            'Magento Development',
+            'AI Development and Business Automation',
+            'LLM and RAG Application Development',
+            'CRM Software Development',
+            'ERP Software Development',
+            'API Integration Services',
             'Mobile Application Development',
-            'White-Label Web Development',
+            'White-Label Software Development',
+            'Software Maintenance and Support',
             'Dedicated Software Developers',
         ],
         'sameAs' => [
@@ -167,7 +185,12 @@
     </header>
     <nav class="nav" aria-label="Primary navigation">
         <a class="brand" href="{{ route('home') }}">
-            <img src="{{ asset('rslogo.png') }}" alt="RS Orange Tech" width="300" height="74" decoding="async">
+            <picture>
+                @if (file_exists(public_path('rslogo-nav.webp')))
+                    <source srcset="{{ asset('rslogo-nav.webp') }}" type="image/webp">
+                @endif
+                <img src="{{ asset('rslogo.png') }}" alt="RS ORANGETECH" width="300" height="85" fetchpriority="high" decoding="async">
+            </picture>
         </a>
         <button class="nav-toggle" type="button" aria-controls="site-navlinks" aria-expanded="false" aria-label="Open navigation">
             <span></span>
@@ -192,6 +215,9 @@
                 <a class="dropdown-toggle" href="{{ route('technologies') }}" aria-haspopup="true" aria-expanded="false">Solutions</a>
                 <div class="dropdown-menu">
                     <a href="{{ route('technologies') }}">Technology Stack Overview</a>
+                    <a href="{{ route('pages.show', 'crm-erp-development') }}">Custom CRM &amp; ERP Systems</a>
+                    <a href="{{ route('industries.show', 'ecommerce-software-development') }}">eCommerce &amp; Retail Solutions</a>
+                    <a href="{{ route('industries.show', 'education-software-development') }}">Education &amp; EdTech Solutions</a>
                     <a href="{{ route('pages.show', 'nodejs-development') }}">Node.js &amp; Real-Time APIs</a>
                     <a href="{{ route('pages.show', 'react-nextjs-development') }}">React &amp; Next.js Platforms</a>
                     <a href="{{ route('pages.show', 'magento-adobe-commerce-development') }}">Adobe Commerce / Magento</a>
@@ -222,7 +248,12 @@
     <footer class="footer">
         <div class="footer-about">
             <a class="footer-brand" href="{{ route('home') }}">
-                <img src="{{ asset('rslogo.png') }}" alt="RS Orange Tech" width="360" height="92" loading="lazy" decoding="async">
+                <picture>
+                    @if (file_exists(public_path('rslogo-nav.webp')))
+                        <source srcset="{{ asset('rslogo-nav.webp') }}" type="image/webp">
+                    @endif
+                    <img src="{{ asset('rslogo.png') }}" alt="RS ORANGETECH" width="360" height="102" loading="lazy" decoding="async">
+                </picture>
             </a>
             <p>International software engineering partner delivering custom SaaS, web platforms, eCommerce, mobile apps, and dedicated teams across the US, UK, Canada, Australia, UAE, and Europe.</p>
             <div class="footer-trust-pills">
@@ -242,6 +273,7 @@
             <h3>Explore</h3>
             <a href="{{ route('services') }}">Services &amp; Capabilities</a>
             <a href="{{ route('services.agentic-ai') }}">Agentic AI &amp; RAG Systems</a>
+            <a href="{{ route('faq') }}">International FAQ Base</a>
             <a href="{{ route('agency-partners') }}">For Digital Agencies</a>
             <a href="{{ route('portfolio') }}">Portfolio &amp; Case Studies</a>
             <a href="{{ route('technologies') }}">Technology Stack</a>
@@ -328,6 +360,27 @@
                     trigger.setAttribute('aria-expanded', 'false');
                 }
             });
+        });
+
+        // Track genuine outbound contact interactions without miscounting button clicks as completed leads
+        document.addEventListener('click', (event) => {
+            const anchor = event.target.closest('a[href]');
+            if (!anchor) return;
+            const href = anchor.getAttribute('href') || '';
+            let eventName = null;
+            if (href.includes('wa.me/') || href.includes('whatsapp.com')) {
+                eventName = 'whatsapp_click';
+            } else if (href.startsWith('mailto:')) {
+                eventName = 'email_click';
+            } else if (href.startsWith('tel:')) {
+                eventName = 'phone_click';
+            }
+            if (eventName && Array.isArray(window.dataLayer)) {
+                window.dataLayer.push({
+                    event: eventName,
+                    page_path: window.location.pathname,
+                });
+            }
         });
     </script>
     @stack('scripts')

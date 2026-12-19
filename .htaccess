@@ -5,6 +5,14 @@
 
     RewriteEngine On
 
+    # Canonicalize www to apex domain over HTTPS
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^(.*)$ https://%1/$1 [L,R=301]
+
+    # Block direct external access to /public/ or /public/index.php
+    RewriteCond %{THE_REQUEST} \s/+public(?:/index\.php)?/?(\S*) [NC]
+    RewriteRule ^public(?:/index\.php)?/?(.*)$ /$1 [L,R=301]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

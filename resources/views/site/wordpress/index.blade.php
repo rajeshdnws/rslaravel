@@ -1,4 +1,4 @@
-@extends('site.layout')
+@extends('site.layout', ['robots' => 'noindex, follow'])
 
 @section('content')
 <section class="page-hero compact">
