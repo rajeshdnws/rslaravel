@@ -2,11 +2,11 @@
     $title = "Software Development Company | Custom Software & AI Solutions – RS ORANGETECH";
     $description = "RS ORANGETECH delivers custom software development, Laravel, Magento, AI automation, RAG solutions and API integration for businesses worldwide.";
     $keywords = "software development company, custom software development, web application development, laravel development company, magento development services, AI development company, RAG development services, white label software development, API integration services";
-    $settings = cache()->remember('site_settings_contact', 86400, function () {
-        return \App\Models\SiteSetting::whereIn('key', ['phone', 'contact_email', 'office_address'])->pluck('value', 'key')->toArray();
-    });
-    $schemaPhone = $settings['phone'] ?? '+91 73035 36474';
-    $schemaEmail = $settings['contact_email'] ?? 'info@rsorangetech.com';
+    $settings = \App\Models\SiteSetting::frontendContact();
+    $schemaPhone = ($settings['phone'] ?? '') !== '' ? $settings['phone'] : '+91 73035 36474';
+    $schemaEmail = ($settings['contact_email'] ?? '') !== '' ? $settings['contact_email'] : 'info@rsorangetech.com';
+    $homeCin = ($settings['company_cin'] ?? '') !== '' ? $settings['company_cin'] : (string) config('site.international.cin', 'U62012UP2025PTC222598');
+    $homeGstin = ($settings['company_gstin'] ?? '') !== '' ? $settings['company_gstin'] : null;
     $schemaStreet = trim((string) preg_replace('/(?:\s*,\s*|<br\s*\/?>\s*)+/i', ', ', strip_tags((string) ($settings['office_address'] ?? 'B 120, Harsh Vihar, Chipiyana Noida Extension, Gautam Buddha Nagar, Uttar Pradesh 201009'))), " \t\n\r\0\x0B,");
 @endphp
 @extends('site.layout')
@@ -938,7 +938,7 @@
         <div class="home-aeo-profile-bar" aria-label="Verified company identity summary">
             <div>
                 <strong>Legal Entity</strong>
-                <span>RS ORANGE TECH PRIVATE LIMITED (CIN: U62012UP2025PTC222598)</span>
+                <span>RS ORANGE TECH PRIVATE LIMITED (CIN: {{ $homeCin }}@if ($homeGstin) &bull; GSTIN: {{ $homeGstin }}@endif)</span>
             </div>
             <div>
                 <strong>Markets Served</strong>

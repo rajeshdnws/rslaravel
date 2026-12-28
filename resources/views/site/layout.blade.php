@@ -1,11 +1,11 @@
 <!doctype html>
 @php
-    $settings = cache()->remember('site_settings_contact', 86400, function () {
-        return \App\Models\SiteSetting::whereIn('key', ['phone', 'contact_email', 'office_address'])->pluck('value', 'key')->toArray();
-    });
-    $phone = $settings['phone'] ?? '+91 73035 36474';
-    $email = $settings['contact_email'] ?? 'info@rsorangetech.com';
-    $address = $settings['office_address'] ?? 'B 120, Harsh Vihar, Chipiyana Noida Extension, Gautam Buddha Nagar, Uttar Pradesh 201009';
+    $settings = \App\Models\SiteSetting::frontendContact();
+    $phone = ($settings['phone'] ?? '') !== '' ? $settings['phone'] : '+91 73035 36474';
+    $email = ($settings['contact_email'] ?? '') !== '' ? $settings['contact_email'] : 'info@rsorangetech.com';
+    $address = ($settings['office_address'] ?? '') !== '' ? $settings['office_address'] : 'B 120, Harsh Vihar, Chipiyana Noida Extension, Gautam Buddha Nagar, Uttar Pradesh 201009';
+    $cin = ($settings['company_cin'] ?? '') !== '' ? $settings['company_cin'] : (string) config('site.international.cin', 'U62012UP2025PTC222598');
+    $gstin = ($settings['company_gstin'] ?? '') !== '' ? $settings['company_gstin'] : null;
     
     $phoneLink = preg_replace('/[^0-9+]/', '', $phone);
     $inlineAddress = trim((string) preg_replace('/(?:\s*,\s*|<br\s*\/?>\s*)+/i', ', ', strip_tags((string) $address)), " \t\n\r\0\x0B,");
@@ -67,62 +67,68 @@
         <meta name="msvalidate.01" content="{{ config('services.bing.site_verification') }}">
     @endif
     <script type="application/ld+json">
-    {!! json_encode([
-        '@' . 'context' => 'https://schema.org',
-        '@type' => 'Organization',
-        '@id' => route('home') . '#organization',
-        'name' => 'RS ORANGETECH',
-        'legalName' => config('site.international.legal_name', 'RS ORANGE TECH PRIVATE LIMITED'),
-        'alternateName' => ['RS Orange Tech', 'RS Orange Tech Pvt. Ltd.', 'rsorangetech'],
-        'description' => 'RS ORANGETECH is an international software development and technology solutions provider serving businesses, startups, and digital agencies worldwide across custom software, Laravel, Magento, AI automation, RAG, CRM, ERP, APIs, and dedicated engineering.',
-        'foundingDate' => (string) config('site.international.established_year', 2025),
-        'identifier' => [
-            '@type' => 'PropertyValue',
-            'propertyID' => 'CIN',
-            'value' => config('site.international.cin', 'U62012UP2025PTC222598'),
-        ],
-        'url' => route('home'),
-        'logo' => [
-            '@type' => 'ImageObject',
-            'url' => asset('rslogo.png'),
-        ],
-        'email' => $email,
-        'telephone' => $phone,
-        'address' => [
-            '@type' => 'PostalAddress',
-            'streetAddress' => $inlineAddress,
-            'addressLocality' => 'Noida Extension, Gautam Buddha Nagar',
-            'addressRegion' => 'Uttar Pradesh',
-            'postalCode' => '201009',
-            'addressCountry' => 'IN',
-        ],
-        'knowsAbout' => [
-            'Custom Software Development',
-            'Web Application Development',
-            'Laravel Development',
-            'Magento Development',
-            'AI Development and Business Automation',
-            'LLM and RAG Application Development',
-            'CRM Software Development',
-            'ERP Software Development',
-            'API Integration Services',
-            'Mobile Application Development',
-            'White-Label Software Development',
-            'Software Maintenance and Support',
-            'Dedicated Software Developers',
-        ],
-        'sameAs' => [
-            config('site.international.linkedin_url', 'https://www.linkedin.com/company/rsorangetech'),
-        ],
-        'contactPoint' => [
-            '@type' => 'ContactPoint',
-            'telephone' => $phone,
+    @php
+        $orgSchema = [
+            '@' . 'context' => 'https://schema.org',
+            '@type' => 'Organization',
+            '@id' => route('home') . '#organization',
+            'name' => 'RS ORANGETECH',
+            'legalName' => config('site.international.legal_name', 'RS ORANGE TECH PRIVATE LIMITED'),
+            'alternateName' => ['RS Orange Tech', 'RS Orange Tech Pvt. Ltd.', 'rsorangetech'],
+            'description' => 'RS ORANGETECH is an international software development and technology solutions provider serving businesses, startups, and digital agencies worldwide across custom software, Laravel, Magento, AI automation, RAG, CRM, ERP, APIs, and dedicated engineering.',
+            'foundingDate' => (string) config('site.international.established_year', 2025),
+            'identifier' => [
+                '@type' => 'PropertyValue',
+                'propertyID' => 'CIN',
+                'value' => $cin,
+            ],
+            'url' => route('home'),
+            'logo' => [
+                '@type' => 'ImageObject',
+                'url' => asset('rslogo.png'),
+            ],
             'email' => $email,
-            'contactType' => 'sales',
-            'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE', 'IN'],
-            'availableLanguage' => ['English'],
-        ],
-    ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+            'telephone' => $phone,
+            'address' => [
+                '@type' => 'PostalAddress',
+                'streetAddress' => $inlineAddress,
+                'addressLocality' => 'Noida Extension, Gautam Buddha Nagar',
+                'addressRegion' => 'Uttar Pradesh',
+                'postalCode' => '201009',
+                'addressCountry' => 'IN',
+            ],
+            'knowsAbout' => [
+                'Custom Software Development',
+                'Web Application Development',
+                'Laravel Development',
+                'Magento Development',
+                'AI Development and Business Automation',
+                'LLM and RAG Application Development',
+                'CRM Software Development',
+                'ERP Software Development',
+                'API Integration Services',
+                'Mobile Application Development',
+                'White-Label Software Development',
+                'Software Maintenance and Support',
+                'Dedicated Software Developers',
+            ],
+            'sameAs' => [
+                config('site.international.linkedin_url', 'https://www.linkedin.com/company/rsorangetech'),
+            ],
+            'contactPoint' => [
+                '@type' => 'ContactPoint',
+                'telephone' => $phone,
+                'email' => $email,
+                'contactType' => 'sales',
+                'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE', 'IN'],
+                'availableLanguage' => ['English'],
+            ],
+        ];
+        if ($gstin) {
+            $orgSchema['taxID'] = $gstin;
+        }
+    @endphp
+    {!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
     </script>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700,800" rel="stylesheet">
@@ -198,31 +204,42 @@
             <span></span>
         </button>
         <div class="navlinks" id="site-navlinks">
+            <div class="nav-mobile-header">
+                <span class="nav-mobile-title">Navigation</span>
+                <button type="button" class="nav-mobile-close" aria-label="Close navigation menu">
+                    <span>Close</span>
+                    <span class="nav-mobile-close-icon" aria-hidden="true">&times;</span>
+                </button>
+            </div>
             <div class="nav-dropdown">
                 <a class="dropdown-toggle" href="{{ route('services') }}" aria-haspopup="true" aria-expanded="false">Services</a>
                 <div class="dropdown-menu">
-                    <a href="{{ route('services') }}">All Engineering Services</a>
-                    <a href="{{ route('services.agentic-ai') }}">Agentic AI, RAG &amp; LLM Systems</a>
-                    <a href="{{ route('pages.show', 'custom-software-development') }}">Custom Software Development</a>
-                    <a href="{{ route('pages.show', 'ai-automation') }}">AI &amp; Business Automation</a>
-                    <a href="{{ route('pages.show', 'laravel-development') }}">Laravel &amp; PHP Development</a>
-                    <a href="{{ route('pages.show', 'ecommerce-development') }}">E-Commerce &amp; Magento</a>
-                    <a href="{{ route('pages.show', 'apis-integrations') }}">API &amp; System Integration</a>
-                    <a href="{{ route('pages.show', 'dedicated-developers') }}">Dedicated Developers</a>
+                    <div class="dropdown-menu-inner">
+                        <a href="{{ route('services') }}">All Engineering Services</a>
+                        <a href="{{ route('services.agentic-ai') }}">Agentic AI, RAG &amp; LLM Systems</a>
+                        <a href="{{ route('pages.show', 'custom-software-development') }}">Custom Software Development</a>
+                        <a href="{{ route('pages.show', 'ai-automation') }}">AI &amp; Business Automation</a>
+                        <a href="{{ route('pages.show', 'laravel-development') }}">Laravel &amp; PHP Development</a>
+                        <a href="{{ route('pages.show', 'ecommerce-development') }}">E-Commerce &amp; Magento</a>
+                        <a href="{{ route('pages.show', 'apis-integrations') }}">API &amp; System Integration</a>
+                        <a href="{{ route('pages.show', 'dedicated-developers') }}">Dedicated Developers</a>
+                    </div>
                 </div>
             </div>
             <div class="nav-dropdown">
                 <a class="dropdown-toggle" href="{{ route('technologies') }}" aria-haspopup="true" aria-expanded="false">Solutions</a>
                 <div class="dropdown-menu">
-                    <a href="{{ route('technologies') }}">Technology Stack Overview</a>
-                    <a href="{{ route('pages.show', 'crm-erp-development') }}">Custom CRM &amp; ERP Systems</a>
-                    <a href="{{ route('industries.show', 'ecommerce-software-development') }}">eCommerce &amp; Retail Solutions</a>
-                    <a href="{{ route('industries.show', 'education-software-development') }}">Education &amp; EdTech Solutions</a>
-                    <a href="{{ route('pages.show', 'nodejs-development') }}">Node.js &amp; Real-Time APIs</a>
-                    <a href="{{ route('pages.show', 'react-nextjs-development') }}">React &amp; Next.js Platforms</a>
-                    <a href="{{ route('pages.show', 'magento-adobe-commerce-development') }}">Adobe Commerce / Magento</a>
-                    <a href="{{ route('pages.show', 'mobile-app-development') }}">Mobile Applications</a>
-                    <a href="{{ route('pages.show', 'website-maintenance') }}">Modernization &amp; Maintenance</a>
+                    <div class="dropdown-menu-inner">
+                        <a href="{{ route('technologies') }}">Technology Stack Overview</a>
+                        <a href="{{ route('pages.show', 'crm-erp-development') }}">Custom CRM &amp; ERP Systems</a>
+                        <a href="{{ route('industries.show', 'ecommerce-software-development') }}">eCommerce &amp; Retail Solutions</a>
+                        <a href="{{ route('industries.show', 'education-software-development') }}">Education &amp; EdTech Solutions</a>
+                        <a href="{{ route('pages.show', 'nodejs-development') }}">Node.js &amp; Real-Time APIs</a>
+                        <a href="{{ route('pages.show', 'react-nextjs-development') }}">React &amp; Next.js Platforms</a>
+                        <a href="{{ route('pages.show', 'magento-adobe-commerce-development') }}">Adobe Commerce / Magento</a>
+                        <a href="{{ route('pages.show', 'mobile-app-development') }}">Mobile Applications</a>
+                        <a href="{{ route('pages.show', 'website-maintenance') }}">Modernization &amp; Maintenance</a>
+                    </div>
                 </div>
             </div>
             <a href="{{ route('portfolio') }}">Selected Work</a>
@@ -230,12 +247,14 @@
             <a href="{{ route('about') }}">About</a>
             <a href="{{ route('blog') }}">Insights</a>
             <a href="{{ route('contact') }}">Contact</a>
+            <div class="nav-mobile-divider" aria-hidden="true"></div>
             <a class="mobile-only-utility" href="{{ route('products.rs-inventory-solo') }}">Products &amp; Inventory</a>
             <a class="mobile-only-utility" href="{{ route('plugins') }}">WordPress Plugins</a>
             <a class="login-link mobile-only-utility" href="{{ $portalHref }}">{{ $portalLabel }}</a>
             <a class="quote-link" href="{{ route('quote') }}">Start a Project</a>
         </div>
     </nav>
+    <div class="nav-backdrop" id="site-nav-backdrop" aria-hidden="true"></div>
 
     @if (session('status'))
         <div class="notice">{{ session('status') }}</div>
@@ -255,6 +274,16 @@
                     <img src="{{ asset('rslogo.png') }}" alt="RS ORANGETECH" width="360" height="102" loading="lazy" decoding="async">
                 </picture>
             </a>
+            @if ($cin || $gstin)
+                <div class="footer-reg-ids" aria-label="Company registration identifiers">
+                    @if ($cin)
+                        <span><strong>CIN:</strong> {{ $cin }}</span>
+                    @endif
+                    @if ($gstin)
+                        <span><strong>GSTIN:</strong> {{ $gstin }}</span>
+                    @endif
+                </div>
+            @endif
             <p>International software engineering partner delivering custom SaaS, web platforms, eCommerce, mobile apps, and dedicated teams across the US, UK, Canada, Australia, UAE, and Europe.</p>
             <div class="footer-trust-pills">
                 <span>NDA &amp; 100% IP Ownership</span>
@@ -320,31 +349,134 @@
     <script>
         const navToggle = document.querySelector('.nav-toggle');
         const navLinks = document.querySelector('#site-navlinks');
+        const navShell = document.querySelector('.nav');
+        const navBackdrop = document.querySelector('#site-nav-backdrop');
+        const navMobileClose = document.querySelector('.nav-mobile-close');
+        const mobileNavQuery = window.matchMedia('(max-width: 1100px)');
+
+        const setDropdownState = (dropdown, open) => {
+            if (!dropdown) return;
+            const toggle = dropdown.querySelector('.dropdown-toggle');
+            const menu = dropdown.querySelector('.dropdown-menu');
+            dropdown.classList.toggle('is-open', open);
+            if (toggle) toggle.setAttribute('aria-expanded', String(open));
+            if (menu) {
+                if (mobileNavQuery.matches) {
+                    menu.style.maxHeight = open ? (menu.scrollHeight + 16) + 'px' : '0px';
+                } else {
+                    menu.style.removeProperty('max-height');
+                }
+            }
+        };
+
+        const closeMobileDropdowns = (except = null) => {
+            if (!navLinks) return;
+            navLinks.querySelectorAll('.nav-dropdown').forEach((dropdown) => {
+                if (dropdown === except) return;
+                setDropdownState(dropdown, false);
+            });
+        };
+
+        const syncMobileMenuA11y = (isOpen) => {
+            if (!navLinks) return;
+            if (mobileNavQuery.matches) {
+                navLinks.setAttribute('aria-hidden', String(!isOpen));
+            } else {
+                navLinks.removeAttribute('aria-hidden');
+            }
+        };
+
+        const closeMenu = () => {
+            if (!navToggle || !navLinks) return;
+            navToggle.setAttribute('aria-expanded', 'false');
+            navToggle.setAttribute('aria-label', 'Open navigation');
+            navToggle.classList.remove('is-active');
+            navLinks.classList.remove('is-open');
+            if (navBackdrop) navBackdrop.classList.remove('is-open');
+            closeMobileDropdowns();
+            syncMobileMenuA11y(false);
+        };
+
+        const openMenu = () => {
+            if (!navToggle || !navLinks) return;
+            navToggle.setAttribute('aria-expanded', 'true');
+            navToggle.setAttribute('aria-label', 'Close navigation');
+            navToggle.classList.add('is-active');
+            navLinks.classList.add('is-open');
+            if (navBackdrop) navBackdrop.classList.add('is-open');
+            syncMobileMenuA11y(true);
+        };
 
         if (navToggle && navLinks) {
-            navToggle.addEventListener('click', () => {
+            syncMobileMenuA11y(false);
+
+            navToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
                 const isOpen = navToggle.getAttribute('aria-expanded') === 'true';
-                navToggle.setAttribute('aria-expanded', String(!isOpen));
-                navToggle.setAttribute('aria-label', isOpen ? 'Open navigation' : 'Close navigation');
-                navLinks.classList.toggle('is-open', !isOpen);
+                if (isOpen) {
+                    closeMenu();
+                } else {
+                    openMenu();
+                }
+            });
+
+            if (navMobileClose) {
+                navMobileClose.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeMenu();
+                    navToggle.focus();
+                });
+            }
+
+            if (navBackdrop) {
+                navBackdrop.addEventListener('click', closeMenu);
+            }
+
+            navLinks.querySelectorAll('.nav-dropdown > .dropdown-toggle').forEach((toggle) => {
+                toggle.addEventListener('click', (e) => {
+                    if (!mobileNavQuery.matches) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const dropdown = toggle.closest('.nav-dropdown');
+                    if (!dropdown) return;
+                    const willOpen = !dropdown.classList.contains('is-open');
+                    closeMobileDropdowns(willOpen ? dropdown : null);
+                    setDropdownState(dropdown, willOpen);
+                    if (!willOpen) {
+                        toggle.blur();
+                    }
+                });
             });
 
             navLinks.querySelectorAll('a:not(.dropdown-toggle)').forEach((link) => {
-                link.addEventListener('click', () => {
-                    navToggle.setAttribute('aria-expanded', 'false');
-                    navToggle.setAttribute('aria-label', 'Open navigation');
-                    navLinks.classList.remove('is-open');
-                });
+                link.addEventListener('click', closeMenu);
+            });
+
+            document.addEventListener('click', (e) => {
+                if (navLinks.classList.contains('is-open') && navShell && !navShell.contains(e.target)) {
+                    closeMenu();
+                }
             });
 
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape') {
-                    navToggle.setAttribute('aria-expanded', 'false');
-                    navToggle.setAttribute('aria-label', 'Open navigation');
-                    navLinks.classList.remove('is-open');
-                    if (document.activeElement && document.activeElement.closest('.nav-dropdown, .top-dropdown')) {
+                    const wasOpen = navLinks.classList.contains('is-open');
+                    closeMenu();
+                    if (wasOpen) {
+                        navToggle.focus();
+                    } else if (document.activeElement && document.activeElement.closest('.nav-dropdown, .top-dropdown')) {
                         document.activeElement.blur();
                     }
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                if (!mobileNavQuery.matches) {
+                    closeMenu();
+                    navLinks.querySelectorAll('.dropdown-menu').forEach((menu) => menu.style.removeProperty('max-height'));
+                } else {
+                    syncMobileMenuA11y(navLinks.classList.contains('is-open'));
                 }
             });
         }
@@ -352,11 +484,23 @@
         document.querySelectorAll('.nav-dropdown, .top-dropdown').forEach((drop) => {
             const trigger = drop.querySelector('a[aria-haspopup="true"]');
             if (!trigger) return;
-            drop.addEventListener('mouseenter', () => trigger.setAttribute('aria-expanded', 'true'));
-            drop.addEventListener('mouseleave', () => trigger.setAttribute('aria-expanded', 'false'));
-            drop.addEventListener('focusin', () => trigger.setAttribute('aria-expanded', 'true'));
+            drop.addEventListener('mouseenter', () => {
+                if (!mobileNavQuery.matches || drop.classList.contains('top-dropdown')) {
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+            });
+            drop.addEventListener('mouseleave', () => {
+                if (!mobileNavQuery.matches || drop.classList.contains('top-dropdown')) {
+                    trigger.setAttribute('aria-expanded', 'false');
+                }
+            });
+            drop.addEventListener('focusin', () => {
+                if (!mobileNavQuery.matches || drop.classList.contains('top-dropdown')) {
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+            });
             drop.addEventListener('focusout', (e) => {
-                if (!drop.contains(e.relatedTarget)) {
+                if (!drop.contains(e.relatedTarget) && (!mobileNavQuery.matches || drop.classList.contains('top-dropdown'))) {
                     trigger.setAttribute('aria-expanded', 'false');
                 }
             });

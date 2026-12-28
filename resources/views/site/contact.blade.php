@@ -1,13 +1,13 @@
 @extends('site.layout')
 
 @php
-    $settings = cache()->remember('site_settings_contact', 86400, function () {
-        return \App\Models\SiteSetting::whereIn('key', ['phone', 'contact_email', 'office_address'])->pluck('value', 'key')->toArray();
-    });
-    $phone = $settings['phone'] ?? '+91 73035 36474';
-    $email = $settings['contact_email'] ?? 'info@rsorangetech.com';
-    $address = $settings['office_address'] ?? 'B 120, Harsh Vihar,<br>Chipiyana Noida Extension, Gautam Buddha Nagar,<br>Uttar Pradesh 201009';
-    
+    $settings = \App\Models\SiteSetting::frontendContact();
+    $phone = ($settings['phone'] ?? '') !== '' ? $settings['phone'] : '+91 73035 36474';
+    $email = ($settings['contact_email'] ?? '') !== '' ? $settings['contact_email'] : 'info@rsorangetech.com';
+    $address = ($settings['office_address'] ?? '') !== '' ? $settings['office_address'] : 'B 120, Harsh Vihar,<br>Chipiyana Noida Extension, Gautam Buddha Nagar,<br>Uttar Pradesh 201009';
+    $cin = ($settings['company_cin'] ?? '') !== '' ? $settings['company_cin'] : (string) config('site.international.cin', 'U62012UP2025PTC222598');
+    $gstin = ($settings['company_gstin'] ?? '') !== '' ? $settings['company_gstin'] : null;
+
     $phoneLink = preg_replace('/[^0-9+]/', '', $phone);
 @endphp
 
@@ -264,7 +264,7 @@
         <!-- Left: Contact Details -->
         <div class="contact-info-card">
             <h2>RS Orange Tech Private Limited</h2>
-            <p class="subtitle">Registered in India (CIN: {{ config('site.international.cin', 'U62012UP2025PTC222598') }}, Est. {{ config('site.international.established_year', 2025) }}). Delivering remote custom software, AI automation, e-commerce, and white-label engineering for international clients under Mutual NDA &amp; client IP ownership.</p>
+            <p class="subtitle">Registered in India (CIN: {{ $cin }}@if ($gstin) &bull; GSTIN: {{ $gstin }}@endif, Est. {{ config('site.international.established_year', 2025) }}). Delivering remote custom software, AI automation, e-commerce, and white-label engineering for international clients under Mutual NDA &amp; client IP ownership.</p>
             
             <div class="contact-detail-item">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>

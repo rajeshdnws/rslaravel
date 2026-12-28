@@ -403,8 +403,11 @@
                         @endif
                         <div>{{ $company['email'] }} · {{ $company['phone'] }}</div>
                     </div>
-                    @if (! empty($company['gstin']) || ! empty($company['pan']) || $firstSac)
+                    @if (! empty($company['cin']) || ! empty($company['gstin']) || ! empty($company['pan']) || $firstSac)
                         <div class="company-tags">
+                            @if (! empty($company['cin']))
+                                <span class="meta-chip">CIN: {{ $company['cin'] }}</span>
+                            @endif
                             @if (! empty($company['gstin']))
                                 <span class="meta-chip">GSTIN: {{ $company['gstin'] }}</span>
                             @endif

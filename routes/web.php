@@ -893,6 +893,8 @@ Route::prefix('admin')->name('admin.')->middleware(EnsureAdminUser::class)->grou
             abort(404);
         })->name('leads.document');
 
+        Route::put('/settings/company-identity', [AdminResourceController::class, 'saveCompanySettings'])->name('settings.company');
+
         foreach (array_keys(config('admin.resources')) as $slug) {
             Route::get('/'.$slug, [AdminResourceController::class, 'index'])->defaults('resource', $slug)->name($slug);
             Route::get('/'.$slug.'/create', [AdminResourceController::class, 'create'])->defaults('resource', $slug)->name($slug.'.create');

@@ -87,6 +87,12 @@
             @endif
             <p>{{ $company['email'] }}</p>
             <p>{{ $company['phone'] }}</p>
+            @if (! empty($company['cin']))
+                <p>CIN: {{ $company['cin'] }}</p>
+            @endif
+            @if (! empty($company['gstin']))
+                <p>GSTIN: {{ $company['gstin'] }}</p>
+            @endif
         </div>
 
         <div class="invoice-info-card">

@@ -1,9 +1,7 @@
 @php
-    $settings = cache()->remember('site_settings_contact', 86400, function () {
-        return \App\Models\SiteSetting::whereIn('key', ['phone', 'contact_email', 'office_address'])->pluck('value', 'key')->toArray();
-    });
-    $phone = $settings['phone'] ?? '+91 73035 36474';
-    $email = $settings['contact_email'] ?? 'info@rsorangetech.com';
+    $settings = \App\Models\SiteSetting::frontendContact();
+    $phone = ($settings['phone'] ?? '') !== '' ? $settings['phone'] : '+91 73035 36474';
+    $email = ($settings['contact_email'] ?? '') !== '' ? $settings['contact_email'] : 'info@rsorangetech.com';
     $phoneClean = preg_replace('/[^0-9+]/', '', $phone);
     $waLink = "https://wa.me/" . preg_replace('/[^0-9]/', '', $phone) . "?text=" . urlencode("Hello RS Orange Tech! I'm interested in discussing a custom web/software development project.");
     

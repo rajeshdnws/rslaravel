@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Security\Role;
+use App\Models\SiteSetting;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -37,11 +39,73 @@ class AdminResourceController extends Controller
             }
         }
 
+        $companySettings = $resource === 'settings'
+            ? SiteSetting::query()
+                ->whereIn('key', ['site_name', 'company_cin', 'company_gstin', 'company_pan', 'contact_email', 'phone', 'office_address'])
+                ->pluck('value', 'key')
+                ->all()
+            : [];
+
         return view('admin.resource', [
             'slug' => $resource,
             'section' => $section,
             'records' => $query->latest()->paginate(12)->withQueryString(),
+            'companySettings' => $companySettings,
         ]);
+    }
+
+    public function saveCompanySettings(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'site_name' => ['nullable', 'string', 'max:160'],
+            'company_cin' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9\-\/\s]{5,40}$/'],
+            'company_gstin' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9]{10,20}$/'],
+            'company_pan' => ['nullable', 'string', 'max:20', 'regex:/^[A-Za-z0-9]{5,20}$/'],
+            'contact_email' => ['nullable', 'email', 'max:160'],
+            'phone' => ['nullable', 'string', 'max:40'],
+            'office_address' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'company_cin.regex' => 'Enter a valid CIN number (letters and digits only, 5–40 characters).',
+            'company_gstin.regex' => 'Enter a valid GSTIN number (alphanumeric, 10–20 characters without spaces).',
+            'company_pan.regex' => 'Enter a valid PAN number (alphanumeric, 5–20 characters).',
+        ]);
+
+        $map = [
+            'site_name' => ['area' => 'identity', 'upper' => false],
+            'company_cin' => ['area' => 'identity', 'upper' => true],
+            'company_gstin' => ['area' => 'identity', 'upper' => true],
+            'company_pan' => ['area' => 'identity', 'upper' => true],
+            'contact_email' => ['area' => 'contact', 'upper' => false],
+            'phone' => ['area' => 'contact', 'upper' => false],
+            'office_address' => ['area' => 'contact', 'upper' => false],
+        ];
+
+        foreach ($map as $key => $meta) {
+            $value = trim((string) ($validated[$key] ?? ''));
+            if ($meta['upper'] && $value !== '') {
+                $value = strtoupper($value);
+            }
+
+            if ($value === '') {
+                SiteSetting::where('key', $key)->delete();
+                continue;
+            }
+
+            SiteSetting::updateOrCreate(
+                ['key' => $key],
+                [
+                    'value' => $value,
+                    'area' => $meta['area'],
+                    'status' => 'active',
+                ]
+            );
+        }
+
+        SiteSetting::clearFrontendCache();
+
+        return redirect()
+            ->route('admin.settings')
+            ->with('status', 'Global company, CIN & GSTIN settings updated.');
     }
 
     public function create(string $resource)
