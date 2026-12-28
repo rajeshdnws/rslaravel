@@ -392,7 +392,9 @@
             navToggle.setAttribute('aria-label', 'Open navigation');
             navToggle.classList.remove('is-active');
             navLinks.classList.remove('is-open');
+            navLinks.scrollTop = 0;
             if (navBackdrop) navBackdrop.classList.remove('is-open');
+            document.body.classList.remove('nav-menu-open');
             closeMobileDropdowns();
             syncMobileMenuA11y(false);
         };
@@ -403,7 +405,9 @@
             navToggle.setAttribute('aria-label', 'Close navigation');
             navToggle.classList.add('is-active');
             navLinks.classList.add('is-open');
+            navLinks.scrollTop = 0;
             if (navBackdrop) navBackdrop.classList.add('is-open');
+            document.body.classList.add('nav-menu-open');
             syncMobileMenuA11y(true);
         };
 

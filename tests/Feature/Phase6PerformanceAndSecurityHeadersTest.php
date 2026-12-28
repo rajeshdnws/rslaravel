@@ -90,6 +90,7 @@ class Phase6PerformanceAndSecurityHeadersTest extends TestCase
 
         $siteMin = file_get_contents(public_path('css/site.min.css'));
         $this->assertStringContainsString(':focus-visible', $siteMin);
+        $this->assertStringContainsString('justify-content:flex-start', $siteMin);
         $this->assertStringContainsString('max-height:calc(100dvh - 82px)', $siteMin);
         $this->assertStringContainsString('.nav-dropdown.is-open .dropdown-menu', $siteMin);
         $this->assertStringContainsString('max-height:680px', $siteMin);
