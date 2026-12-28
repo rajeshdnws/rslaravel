@@ -4606,13 +4606,14 @@ input, textarea {
         display: flex;
         flex-direction: column;
         align-items: stretch;
+        justify-content: flex-start;
         gap: 2px;
         max-height: calc(100vh - 130px);
         max-height: calc(100dvh - 130px);
         overflow-y: auto;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
-        padding: 12px;
+        padding: 0 12px 14px;
         border: 1px solid var(--line);
         border-radius: 12px;
         background: #fff;
@@ -4632,16 +4633,24 @@ input, textarea {
         pointer-events: auto;
         transform: translateY(0) scale(1);
     }
+    body.nav-menu-open {
+        overflow: hidden;
+    }
+    body.nav-menu-open #chatbot-widget {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s ease;
+    }
     .navlinks .nav-mobile-header {
         position: sticky;
-        top: -12px;
+        top: 0;
         z-index: 2;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        margin: -12px -12px 6px;
-        padding: 10px 14px;
+        margin: 0 -12px 6px;
+        padding: 12px 14px;
         background: #fff;
         border-bottom: 1px solid var(--line);
     }
