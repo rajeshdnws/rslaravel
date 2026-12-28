@@ -417,6 +417,7 @@ class DatabaseSeeder extends Seeder
 
         foreach ([
             ['site_name', 'RS Orange Tech', 'identity'],
+            ['company_cin', 'U62012UP2025PTC222598', 'identity'],
             ['contact_email', 'info@rsorangetech.com', 'contact'],
             ['phone', '+91 73035 36474', 'contact'],
         ] as [$key, $value, $area]) {

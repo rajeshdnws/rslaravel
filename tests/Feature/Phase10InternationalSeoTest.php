@@ -468,4 +468,96 @@ class Phase10InternationalSeoTest extends TestCase
             ->assertSee('Acme Logistics LLC')
             ->assertSee('Organic &amp; AI Search', false);
     }
+
+    public function test_global_settings_cin_and_gstin_dynamically_update_frontend(): void
+    {
+        Page::create([
+            'title' => 'About Us',
+            'slug' => '/about-us/',
+            'template' => 'about',
+            'status' => 'published',
+            'excerpt' => 'About RS Orange Tech',
+            'content' => '<p>Engineering team</p>',
+        ]);
+
+        // Pre-warm cache before update to verify instant invalidation on save
+        $this->get('/')->assertOk()->assertSee('U62012UP2025PTC222598');
+
+        // Unauthenticated users cannot update global settings
+        $this->put('/admin/settings/company-identity', [
+            'company_cin' => 'U99999UP2026PTC000111',
+            'company_gstin' => '09AABCR1234A1Z5',
+        ])->assertRedirect(route('admin.login'));
+
+        $admin = User::factory()->create([
+            'role' => 'administrator',
+            'status' => 'active',
+        ]);
+
+        $this->actingAs($admin)
+            ->get('/admin/settings')
+            ->assertOk()
+            ->assertSee('Global Company, CIN &amp; GSTIN Settings', false)
+            ->assertSee('name="company_cin"', false)
+            ->assertSee('name="company_gstin"', false);
+
+        $this->actingAs($admin)
+            ->put('/admin/settings/company-identity', [
+                'site_name' => 'RS ORANGE TECH PRIVATE LIMITED',
+                'company_cin' => 'u62012up2025ptc998877',
+                'company_gstin' => '09aabcr1234a1z5',
+                'company_pan' => 'aabcr1234a',
+                'contact_email' => 'info@rsorangetech.com',
+                'phone' => '+91 73035 36474',
+                'office_address' => 'B 120, Harsh Vihar, Noida Extension, UP 201009',
+            ])
+            ->assertRedirect(route('admin.settings'));
+
+        // Normalized uppercase CIN & GSTIN reflect immediately on homepage, about, and contact
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('footer-reg-ids', false)
+            ->assertSee('<strong>CIN:</strong> U62012UP2025PTC998877', false)
+            ->assertSee('<strong>GSTIN:</strong> 09AABCR1234A1Z5', false)
+            ->assertSee('CIN: U62012UP2025PTC998877')
+            ->assertSee('GSTIN: 09AABCR1234A1Z5')
+            ->assertSee('"taxID": "09AABCR1234A1Z5"', false);
+
+        $this->get('/about-us')
+            ->assertOk()
+            ->assertSee('U62012UP2025PTC998877')
+            ->assertSee('09AABCR1234A1Z5');
+
+        $this->get('/contact-us')
+            ->assertOk()
+            ->assertSee('U62012UP2025PTC998877')
+            ->assertSee('09AABCR1234A1Z5');
+
+        // Invoice create screen also displays Company CIN & GSTIN alongside Customer GST Number (GSTIN)
+        $this->actingAs($admin)
+            ->get('/admin/invoices/create')
+            ->assertOk()
+            ->assertSee('Customer GST Number (GSTIN)')
+            ->assertSee('Company GSTIN:')
+            ->assertSee('09AABCR1234A1Z5')
+            ->assertSee('U62012UP2025PTC998877');
+
+        // Clearing GSTIN hides it immediately from frontend without errors
+        $this->actingAs($admin)
+            ->put('/admin/settings/company-identity', [
+                'site_name' => 'RS ORANGE TECH PRIVATE LIMITED',
+                'company_cin' => 'U62012UP2025PTC222598',
+                'company_gstin' => '',
+                'contact_email' => 'info@rsorangetech.com',
+                'phone' => '+91 73035 36474',
+                'office_address' => 'B 120, Harsh Vihar, Noida Extension, UP 201009',
+            ])
+            ->assertRedirect(route('admin.settings'));
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('CIN: U62012UP2025PTC222598')
+            ->assertDontSee('GSTIN: 09AABCR1234A1Z5')
+            ->assertDontSee('"taxID"', false);
+    }
 }

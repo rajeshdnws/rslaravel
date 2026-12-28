@@ -1,10 +1,8 @@
 @php
-    $settings = cache()->remember('site_settings_contact', 86400, function () {
-        return \App\Models\SiteSetting::whereIn('key', ['phone', 'contact_email', 'office_address'])->pluck('value', 'key')->toArray();
-    });
-    $phone = $settings['phone'] ?? '+91 73035 36474';
-    $email = $settings['contact_email'] ?? 'info@rsorangetech.com';
-    $tyAddress = trim((string) preg_replace('/(?:\s*,\s*|<br\s*\/?>\s*)+/i', ', ', strip_tags((string) ($settings['office_address'] ?? config('site.international.registered_location')))), " \t\n\r\0\x0B,");
+    $settings = \App\Models\SiteSetting::frontendContact();
+    $phone = ($settings['phone'] ?? '') !== '' ? $settings['phone'] : '+91 73035 36474';
+    $email = ($settings['contact_email'] ?? '') !== '' ? $settings['contact_email'] : 'info@rsorangetech.com';
+    $tyAddress = trim((string) preg_replace('/(?:\s*,\s*|<br\s*\/?>\s*)+/i', ', ', strip_tags((string) (($settings['office_address'] ?? '') !== '' ? $settings['office_address'] : config('site.international.registered_location')))), " \t\n\r\0\x0B,");
     $phoneClean = preg_replace('/[^0-9+]/', '', $phone);
     $waLink = "https://wa.me/" . preg_replace('/[^0-9]/', '', $phone) . "?text=" . urlencode("Hello RS Orange Tech! I just submitted a project inquiry on your website.");
 @endphp

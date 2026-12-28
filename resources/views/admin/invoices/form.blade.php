@@ -68,7 +68,21 @@
 
         {{-- Invoice & Customer Details Card --}}
         <div class="invoice-section-card">
-            <h3 class="invoice-section-title">Customer &amp; Invoice Details</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px;">
+                <h3 class="invoice-section-title" style="margin:0;">Customer &amp; Invoice Details</h3>
+                @if (! empty($company))
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:#475569; background:#f8fafc; border:1px solid var(--line); border-radius:8px; padding:6px 10px;">
+                        <span><strong>Seller:</strong> {{ $company['name'] }}</span>
+                        @if (! empty($company['cin']))
+                            <span>&middot; <strong>CIN:</strong> {{ $company['cin'] }}</span>
+                        @endif
+                        <span>&middot; <strong>Company GSTIN:</strong> {{ ! empty($company['gstin']) ? $company['gstin'] : 'Not Set' }}</span>
+                        @if (auth()->user()?->hasPermission('cms.manage'))
+                            <a href="{{ route('admin.settings') }}" style="color:var(--orange); font-weight:700; text-decoration:underline;">Update Global Settings</a>
+                        @endif
+                    </div>
+                @endif
+            </div>
 
             <div class="invoice-form-grid">
                 <label>
@@ -127,8 +141,8 @@
                 </label>
 
                 <label>
-                    GST Number
-                    <input type="text" name="customer_gst_number" value="{{ old('customer_gst_number', $invoice->customer_gst_number) }}" placeholder="e.g. 27AAACD9876A1Z5">
+                    Customer GST Number (GSTIN)
+                    <input type="text" name="customer_gst_number" id="customer-gst-input" value="{{ old('customer_gst_number', $invoice->customer_gst_number) }}" placeholder="e.g. 27AAACD9876A1Z5" style="text-transform:uppercase;">
                     @error('customer_gst_number') <span class="field-error">{{ $message }}</span> @enderror
                 </label>
 
@@ -458,6 +472,7 @@
     const customerNameInput = document.getElementById('customer-name-input');
     const customerEmailInput = document.getElementById('customer-email-input');
     const customerPhoneInput = document.getElementById('customer-phone-input');
+    const customerGstInput = document.getElementById('customer-gst-input');
 
     const symbols = { INR: '₹', USD: '$', EUR: '€', GBP: '£' };
     let nextItemIndex = itemsBody.querySelectorAll('.line-item-row').length;
@@ -622,6 +637,7 @@
         if (match) {
             if (!customerEmailInput.value && match.email) customerEmailInput.value = match.email;
             if (!customerPhoneInput.value && match.phone) customerPhoneInput.value = match.phone;
+            if (customerGstInput && !customerGstInput.value && match.gstin) customerGstInput.value = match.gstin;
         }
     });
 

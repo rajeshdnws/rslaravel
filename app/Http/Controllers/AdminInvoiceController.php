@@ -260,6 +260,7 @@ class AdminInvoiceController extends Controller
         return view('admin.invoices.form', [
             'invoice' => $invoice,
             'customers' => $this->customerSuggestions(),
+            'company' => $this->companyDetails(),
         ]);
     }
 
@@ -276,7 +277,9 @@ class AdminInvoiceController extends Controller
                 'customer_email' => $validated['customer_email'] ?? null,
                 'customer_phone' => $validated['customer_phone'] ?? null,
                 'customer_country' => $validated['customer_country'] ?? 'India',
-                'customer_gst_number' => $validated['customer_gst_number'] ?? null,
+                'customer_gst_number' => filled($validated['customer_gst_number'] ?? null)
+                    ? strtoupper(trim((string) $validated['customer_gst_number']))
+                    : null,
                 'gst_registered' => (bool) ($validated['gst_registered'] ?? true),
                 'customer_address' => $validated['customer_address'] ?? null,
                 'invoice_date' => $validated['invoice_date'],
@@ -377,6 +380,7 @@ class AdminInvoiceController extends Controller
         return view('admin.invoices.form', [
             'invoice' => $invoice,
             'customers' => $this->customerSuggestions(),
+            'company' => $this->companyDetails(),
         ]);
     }
 
@@ -399,7 +403,9 @@ class AdminInvoiceController extends Controller
                 'customer_email' => $validated['customer_email'] ?? null,
                 'customer_phone' => $validated['customer_phone'] ?? null,
                 'customer_country' => $validated['customer_country'] ?? 'India',
-                'customer_gst_number' => $validated['customer_gst_number'] ?? null,
+                'customer_gst_number' => filled($validated['customer_gst_number'] ?? null)
+                    ? strtoupper(trim((string) $validated['customer_gst_number']))
+                    : null,
                 'gst_registered' => (bool) ($validated['gst_registered'] ?? true),
                 'customer_address' => $validated['customer_address'] ?? null,
                 'invoice_date' => $validated['invoice_date'],
@@ -802,6 +808,22 @@ class AdminInvoiceController extends Controller
     {
         $suggestions = collect();
 
+        if (Schema::hasTable('invoices')) {
+            Invoice::query()
+                ->select('customer_name', 'customer_email', 'customer_phone', 'customer_gst_number')
+                ->latest('id')
+                ->limit(50)
+                ->get()
+                ->each(function (Invoice $inv) use ($suggestions): void {
+                    $suggestions->push([
+                        'name' => $inv->customer_name,
+                        'email' => $inv->customer_email,
+                        'phone' => $inv->customer_phone,
+                        'gstin' => $inv->customer_gst_number,
+                    ]);
+                });
+        }
+
         if (Schema::hasTable('business_customers')) {
             BusinessCustomer::query()
                 ->select('name', 'email', 'phone')
@@ -812,6 +834,7 @@ class AdminInvoiceController extends Controller
                         'name' => $customer->name,
                         'email' => $customer->email,
                         'phone' => $customer->phone,
+                        'gstin' => null,
                     ]);
                 });
         }
@@ -827,6 +850,7 @@ class AdminInvoiceController extends Controller
                         'name' => $lead->name,
                         'email' => $lead->email,
                         'phone' => $lead->phone,
+                        'gstin' => null,
                     ]);
                 });
         }
@@ -847,6 +871,7 @@ class AdminInvoiceController extends Controller
             'email' => 'info@rsorangetech.com',
             'phone' => '+91 73035 36474',
             'address' => "B-125, Sector 63,\nNoida, Gautam Buddha Nagar,\nUttar Pradesh - 201301, India.",
+            'cin' => (string) config('site.international.cin', 'U62012UP2025PTC222598'),
             'gstin' => null,
             'pan' => null,
         ];
@@ -856,19 +881,21 @@ class AdminInvoiceController extends Controller
         }
 
         $settings = SiteSetting::query()
-            ->whereIn('key', ['site_name', 'contact_email', 'phone', 'office_address', 'company_gstin', 'company_pan'])
+            ->where('status', 'active')
+            ->whereIn('key', ['site_name', 'contact_email', 'phone', 'office_address', 'company_cin', 'company_gstin', 'company_pan'])
             ->pluck('value', 'key');
 
         $rawAddress = $settings['office_address'] ?? $defaults['address'];
         $cleanAddress = trim((string) preg_replace('/<br\s*\/?>/i', "\n", (string) $rawAddress));
 
         return [
-            'name' => $settings['site_name'] ?? $defaults['name'],
-            'email' => $settings['contact_email'] ?? $defaults['email'],
-            'phone' => $settings['phone'] ?? $defaults['phone'],
+            'name' => ($settings['site_name'] ?? '') !== '' ? $settings['site_name'] : $defaults['name'],
+            'email' => ($settings['contact_email'] ?? '') !== '' ? $settings['contact_email'] : $defaults['email'],
+            'phone' => ($settings['phone'] ?? '') !== '' ? $settings['phone'] : $defaults['phone'],
             'address' => $cleanAddress !== '' ? $cleanAddress : $defaults['address'],
-            'gstin' => $settings['company_gstin'] ?? $defaults['gstin'],
-            'pan' => $settings['company_pan'] ?? $defaults['pan'],
+            'cin' => ($settings['company_cin'] ?? '') !== '' ? $settings['company_cin'] : $defaults['cin'],
+            'gstin' => ($settings['company_gstin'] ?? '') !== '' ? $settings['company_gstin'] : $defaults['gstin'],
+            'pan' => ($settings['company_pan'] ?? '') !== '' ? $settings['company_pan'] : $defaults['pan'],
         ];
     }
 

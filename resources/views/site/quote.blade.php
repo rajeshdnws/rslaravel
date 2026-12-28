@@ -1,11 +1,9 @@
 @extends('site.layout')
 
 @php
-    $quoteSettings = cache()->remember('site_settings_contact', 86400, function () {
-        return \App\Models\SiteSetting::whereIn('key', ['phone', 'contact_email', 'office_address'])->pluck('value', 'key')->toArray();
-    });
-    $quotePhone = $quoteSettings['phone'] ?? '+91 73035 36474';
-    $quoteEmail = $quoteSettings['contact_email'] ?? 'info@rsorangetech.com';
+    $quoteSettings = \App\Models\SiteSetting::frontendContact();
+    $quotePhone = ($quoteSettings['phone'] ?? '') !== '' ? $quoteSettings['phone'] : '+91 73035 36474';
+    $quoteEmail = ($quoteSettings['contact_email'] ?? '') !== '' ? $quoteSettings['contact_email'] : 'info@rsorangetech.com';
 @endphp
 
 @push('head')

@@ -1,5 +1,14 @@
 @extends('site.layout')
 
+@php
+    $aboutSettings = \App\Models\SiteSetting::frontendContact();
+    $aboutPhone = ($aboutSettings['phone'] ?? '') !== '' ? $aboutSettings['phone'] : '+91 73035 36474';
+    $aboutEmail = ($aboutSettings['contact_email'] ?? '') !== '' ? $aboutSettings['contact_email'] : 'info@rsorangetech.com';
+    $aboutAddress = trim((string) preg_replace('/(?:\s*,\s*|<br\s*\/?>\s*)+/i', ', ', strip_tags((string) (($aboutSettings['office_address'] ?? '') !== '' ? $aboutSettings['office_address'] : config('site.international.registered_location')))), " \t\n\r\0\x0B,");
+    $legalName = config('site.international.legal_name', 'RS ORANGE TECH PRIVATE LIMITED');
+    $cin = ($aboutSettings['company_cin'] ?? '') !== '' ? $aboutSettings['company_cin'] : (string) config('site.international.cin', 'U62012UP2025PTC222598');
+    $gstin = ($aboutSettings['company_gstin'] ?? '') !== '' ? $aboutSettings['company_gstin'] : null;
+@endphp
 @push('head')
 @include('site.partials.breadcrumbs-schema', [
     'items' => [
@@ -37,7 +46,7 @@
     '@' . 'context' => 'https://schema.org',
     '@type' => 'FAQPage',
     'mainEntity' => [
-        ['@type' => 'Question', 'name' => 'Who is RS Orange Tech and when was the company incorporated?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'RS Orange Tech Private Limited (CIN: U62012UP2025PTC222598) was formally incorporated in 2025 in Uttar Pradesh, India, uniting developers whose individual engineering backgrounds span since 2017.']],
+        ['@type' => 'Question', 'name' => 'Who is RS Orange Tech and when was the company incorporated?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'RS Orange Tech Private Limited (CIN: ' . $cin . ($gstin ? ', GSTIN: ' . $gstin : '') . ') was formally incorporated in 2025 in Uttar Pradesh, India, uniting developers whose individual engineering backgrounds span since 2017.']],
         ['@type' => 'Question', 'name' => 'Where is RS Orange Tech located?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'RS Orange Tech operates from B 120, Harsh Vihar, Chipiyana Noida Extension, Gautam Buddha Nagar, Uttar Pradesh 201009, India, delivering software remotely to international teams with EST, GMT, GST, and AEST overlap.']],
         ['@type' => 'Question', 'name' => 'Who owns custom source code and intellectual property?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Under our service agreements and Mutual NDA, clients retain full ownership of custom source code, schemas, and project deliverables created for their engagement.']],
     ],
@@ -254,17 +263,6 @@
     }
 </style>
 @endpush
-
-@php
-    $aboutSettings = cache()->remember('site_settings_contact', 86400, function () {
-        return \App\Models\SiteSetting::whereIn('key', ['phone', 'contact_email', 'office_address'])->pluck('value', 'key')->toArray();
-    });
-    $aboutPhone = $aboutSettings['phone'] ?? '+91 73035 36474';
-    $aboutEmail = $aboutSettings['contact_email'] ?? 'info@rsorangetech.com';
-    $aboutAddress = trim((string) preg_replace('/(?:\s*,\s*|<br\s*\/?>\s*)+/i', ', ', strip_tags((string) ($aboutSettings['office_address'] ?? config('site.international.registered_location')))), " \t\n\r\0\x0B,");
-    $legalName = config('site.international.legal_name', 'RS ORANGE TECH PRIVATE LIMITED');
-    $cin = config('site.international.cin', 'U62012UP2025PTC222598');
-@endphp
 @section('content')
 <section class="about-page-hero">
     <nav class="sd-breadcrumbs" aria-label="Breadcrumb" style="justify-content:center;position:relative;z-index:2;margin-bottom:14px;">
@@ -287,7 +285,7 @@
         <div class="about-grid">
             <article class="about-card">
                 <h3>Who RS Orange Tech Is</h3>
-                <p><strong>{{ $legalName }}</strong> (CIN: <code>{{ $cin }}</code>) is an Indian software engineering company headquartered in Gautam Buddha Nagar (Noida Extension), Uttar Pradesh, India. We partner with international businesses, startups, and digital agencies to engineer custom software, SaaS platforms, AI automation, e-commerce systems, and long-term maintenance.</p>
+                <p><strong>{{ $legalName }}</strong> (CIN: <code>{{ $cin }}</code>@if ($gstin) &bull; GSTIN: <code>{{ $gstin }}</code>@endif) is an Indian software engineering company headquartered in Gautam Buddha Nagar (Noida Extension), Uttar Pradesh, India. We partner with international businesses, startups, and digital agencies to engineer custom software, SaaS platforms, AI automation, e-commerce systems, and long-term maintenance.</p>
             </article>
             <article class="about-card">
                 <h3>Company Age vs. Engineering Experience</h3>
@@ -302,6 +300,10 @@
                 <p>All engineering is delivered directly from our registered team in India — we do not invent overseas shell offices or virtual foreign addresses.</p>
                 <p style="margin-top:12px;">
                     <strong>Location:</strong> {{ $aboutAddress }}, India<br>
+                    <strong>CIN:</strong> <code>{{ $cin }}</code><br>
+                    @if ($gstin)
+                        <strong>GSTIN:</strong> <code>{{ $gstin }}</code><br>
+                    @endif
                     <strong>Phone:</strong> <a href="tel:{{ preg_replace('/[^0-9+]/', '', $aboutPhone) }}" style="color:var(--orange);font-weight:700;">{{ $aboutPhone }}</a><br>
                     <strong>Email:</strong> <a href="mailto:{{ $aboutEmail }}" style="color:var(--orange);font-weight:700;">{{ $aboutEmail }}</a><br>
                     <strong>Domains:</strong> rsorangetech.com (International) &bull; rsorangetech.in (India)

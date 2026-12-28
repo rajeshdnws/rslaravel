@@ -478,7 +478,7 @@
                     @endif
                     @if ($authUser->hasPermission('cms.manage'))
                         <a class="erp-nav-child {{ request()->routeIs('admin.settings*') ? 'active' : '' }}" href="{{ route('admin.settings') }}">
-                            <span class="erp-nav-child-dot"></span><span>System Settings</span>
+                            <span class="erp-nav-child-dot"></span><span>Global Settings</span>
                         </a>
                     @endif
                     @if ($authUser->hasPermission('audit_logs.view'))

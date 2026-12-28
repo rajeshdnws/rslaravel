@@ -23,6 +23,70 @@
     <x-admin.alert type="success">{{ session('status') }}</x-admin.alert>
 @endif
 
+@if ($slug === 'settings')
+    <section class="panel" style="margin-bottom:20px;">
+        <div class="panel-head" style="margin-bottom:14px;">
+            <div>
+                <h2>Global Company, CIN &amp; GSTIN Settings</h2>
+                <p style="font-size:13px; color:var(--muted); margin-top:2px;">Changes here update the public website footer, About/Contact pages, JSON-LD Organization schema, and GST invoices automatically.</p>
+            </div>
+        </div>
+
+        <form class="admin-form" method="POST" action="{{ route('admin.settings.company') }}">
+            @csrf
+            @method('PUT')
+
+            <label>
+                Company / Brand Name
+                <input type="text" name="site_name" value="{{ old('site_name', $companySettings['site_name'] ?? 'RS ORANGE TECH PRIVATE LIMITED') }}" placeholder="RS ORANGE TECH PRIVATE LIMITED">
+                @error('site_name') <span class="field-error">{{ $message }}</span> @enderror
+            </label>
+
+            <label>
+                CIN Number
+                <input type="text" name="company_cin" value="{{ old('company_cin', $companySettings['company_cin'] ?? config('site.international.cin', 'U62012UP2025PTC222598')) }}" placeholder="U62012UP2025PTC222598" style="text-transform:uppercase;">
+                <small style="display:block; color:var(--muted); margin-top:4px;">Shown in website footer, About, Contact &amp; schema.</small>
+                @error('company_cin') <span class="field-error">{{ $message }}</span> @enderror
+            </label>
+
+            <label>
+                GSTIN Number
+                <input type="text" name="company_gstin" value="{{ old('company_gstin', $companySettings['company_gstin'] ?? '') }}" placeholder="e.g. 09AABCR1234A1Z5" style="text-transform:uppercase;">
+                <small style="display:block; color:var(--muted); margin-top:4px;">Shown dynamically on frontend &amp; invoices when set.</small>
+                @error('company_gstin') <span class="field-error">{{ $message }}</span> @enderror
+            </label>
+
+            <label>
+                PAN Number (Optional)
+                <input type="text" name="company_pan" value="{{ old('company_pan', $companySettings['company_pan'] ?? '') }}" placeholder="e.g. AABCR1234A" style="text-transform:uppercase;">
+                @error('company_pan') <span class="field-error">{{ $message }}</span> @enderror
+            </label>
+
+            <label>
+                Official Email
+                <input type="email" name="contact_email" value="{{ old('contact_email', $companySettings['contact_email'] ?? 'info@rsorangetech.com') }}" placeholder="info@rsorangetech.com">
+                @error('contact_email') <span class="field-error">{{ $message }}</span> @enderror
+            </label>
+
+            <label>
+                Contact Phone
+                <input type="text" name="phone" value="{{ old('phone', $companySettings['phone'] ?? '+91 73035 36474') }}" placeholder="+91 73035 36474">
+                @error('phone') <span class="field-error">{{ $message }}</span> @enderror
+            </label>
+
+            <label class="full">
+                Registered Office Address
+                <textarea name="office_address" rows="2" placeholder="B 120, Harsh Vihar, Chipiyana Noida Extension, Gautam Buddha Nagar, Uttar Pradesh 201009">{{ old('office_address', $companySettings['office_address'] ?? config('site.international.registered_location')) }}</textarea>
+                @error('office_address') <span class="field-error">{{ $message }}</span> @enderror
+            </label>
+
+            <div class="full" style="display:flex; justify-content:flex-end; gap:10px;">
+                <button type="submit" class="admin-button">Save Global Settings</button>
+            </div>
+        </form>
+    </section>
+@endif
+
 <section class="panel">
     <form class="toolbar" method="get" action="{{ route('admin.'.$slug) }}">
         <input name="q" type="search" value="{{ request('q') }}" placeholder="Search {{ strtolower($section['title']) }}..." style="min-width: 220px; flex: 1; max-width: 340px;">

@@ -90,12 +90,19 @@ class Phase6PerformanceAndSecurityHeadersTest extends TestCase
 
         $siteMin = file_get_contents(public_path('css/site.min.css'));
         $this->assertStringContainsString(':focus-visible', $siteMin);
+        $this->assertStringContainsString('max-height:calc(100dvh - 82px)', $siteMin);
+        $this->assertStringContainsString('.nav-dropdown.is-open .dropdown-menu', $siteMin);
+        $this->assertStringContainsString('max-height:680px', $siteMin);
 
         $home = $this->get('/');
         $home->assertOk();
         $home->assertSee('css/site.min.css?v=', false);
         $home->assertSee('aria-controls="site-navlinks"', false);
         $home->assertSee('aria-haspopup="true"', false);
+        $home->assertSee('nav-mobile-divider', false);
+        $home->assertSee('nav-mobile-close', false);
+        $home->assertSee('site-nav-backdrop', false);
+        $home->assertSee('closeMobileDropdowns', false);
 
         $lp = $this->get('/web-software-development');
         $lp->assertOk();
