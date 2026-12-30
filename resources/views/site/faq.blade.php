@@ -117,20 +117,20 @@
             'service_label' => 'Explore White-Label Services',
             'items' => [
                 [
-                    'q' => 'What is white-label software development?',
-                    'a' => 'White-label software development is a confidential engineering partnership where our developers build websites, web apps, Magento stores, or custom software behind your agency’s brand so you deliver technical projects seamlessly to your clients.',
+                    'q' => 'What is the RS ORANGETECH Agency Partnership Program?',
+                    'a' => 'Our Agency Partnership Program enables digital agencies, IT consultants, software firms, and business development partners who have client projects in web, eCommerce, CRM, ERP, or AI to collaborate with RS ORANGETECH—receiving estimation, planning, full-cycle development, and support under Referral, White-Label Delivery, or Strategic Partnership terms.',
                 ],
                 [
-                    'q' => 'Can digital agencies outsource development?',
-                    'a' => 'Yes. Digital agencies, creative studios, and consultancies outsource overflow sprints, specialized Laravel or Magento builds, and dedicated engineering seats to RS ORANGETECH without full-time local hiring overhead.',
+                    'q' => 'Can agencies bring client software projects on a referral or white-label basis?',
+                    'a' => 'Yes. Partners can either introduce a client opportunity directly under an agreed referral commission or bring client projects for confidential white-label delivery behind the agency’s own brand.',
                 ],
                 [
-                    'q' => 'Does RS ORANGETECH support agency partnerships?',
-                    'a' => 'Yes. We maintain a dedicated agency partnership model featuring Mutual NDAs, internal Git/Slack/Jira collaboration, confidential pre-sales technical scoping, and zero direct contact with your end clients.',
+                    'q' => 'Does RS ORANGETECH handle technical estimation and proposals for partners?',
+                    'a' => 'Yes. Once a partner shares client requirements under Mutual NDA, RS ORANGETECH evaluates technical complexity, prepares detailed scope estimates, and defines delivery milestones and commercial responsibilities before starting.',
                 ],
                 [
-                    'q' => 'How are white-label projects managed?',
-                    'a' => 'Our engineers work inside your preferred task tracker and version control workflow, delivering staging builds aligned to your QA standards, naming conventions, and client milestone schedule.',
+                    'q' => 'How are white-label client projects managed?',
+                    'a' => 'Our engineering team executes inside agreed project management and Git workflows, delivering verified staging builds confidentially behind your agency brand while protecting client relationships.',
                 ],
             ],
         ],

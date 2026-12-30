@@ -75,7 +75,7 @@
             'name' => 'RS ORANGETECH',
             'legalName' => config('site.international.legal_name', 'RS ORANGE TECH PRIVATE LIMITED'),
             'alternateName' => ['RS Orange Tech', 'RS Orange Tech Pvt. Ltd.', 'rsorangetech'],
-            'description' => 'RS ORANGETECH is an international software development and technology solutions provider serving businesses, startups, and digital agencies worldwide across custom software, Laravel, Magento, AI automation, RAG, CRM, ERP, APIs, and dedicated engineering.',
+            'description' => 'RS ORANGETECH is an on-demand technology and software development partner collaborating with digital agencies, IT consultants, software companies, and business development partners worldwide across custom software, web apps, eCommerce, CRM, ERP, AI, and ongoing technical support.',
             'foundingDate' => (string) config('site.international.established_year', 2025),
             'identifier' => [
                 '@type' => 'PropertyValue',
@@ -109,8 +109,9 @@
                 'API Integration Services',
                 'Mobile Application Development',
                 'White-Label Software Development',
+                'Agency Business Partnerships',
+                'IT Referral Partnerships',
                 'Software Maintenance and Support',
-                'Dedicated Software Developers',
             ],
             'sameAs' => [
                 config('site.international.linkedin_url', 'https://www.linkedin.com/company/rsorangetech'),
@@ -211,6 +212,7 @@
                     <span class="nav-mobile-close-icon" aria-hidden="true">&times;</span>
                 </button>
             </div>
+            <a href="{{ route('home') }}">Home</a>
             <div class="nav-dropdown">
                 <a class="dropdown-toggle" href="{{ route('services') }}" aria-haspopup="true" aria-expanded="false">Services</a>
                 <div class="dropdown-menu">
@@ -218,40 +220,40 @@
                         <a href="{{ route('services') }}">All Engineering Services</a>
                         <a href="{{ route('services.agentic-ai') }}">Agentic AI, RAG &amp; LLM Systems</a>
                         <a href="{{ route('pages.show', 'custom-software-development') }}">Custom Software Development</a>
+                        <a href="{{ route('pages.show', 'crm-erp-development') }}">Custom CRM &amp; ERP Systems</a>
                         <a href="{{ route('pages.show', 'ai-automation') }}">AI &amp; Business Automation</a>
                         <a href="{{ route('pages.show', 'laravel-development') }}">Laravel &amp; PHP Development</a>
                         <a href="{{ route('pages.show', 'ecommerce-development') }}">E-Commerce &amp; Magento</a>
                         <a href="{{ route('pages.show', 'apis-integrations') }}">API &amp; System Integration</a>
-                        <a href="{{ route('pages.show', 'dedicated-developers') }}">Dedicated Developers</a>
-                    </div>
-                </div>
-            </div>
-            <div class="nav-dropdown">
-                <a class="dropdown-toggle" href="{{ route('technologies') }}" aria-haspopup="true" aria-expanded="false">Solutions</a>
-                <div class="dropdown-menu">
-                    <div class="dropdown-menu-inner">
-                        <a href="{{ route('technologies') }}">Technology Stack Overview</a>
-                        <a href="{{ route('pages.show', 'crm-erp-development') }}">Custom CRM &amp; ERP Systems</a>
-                        <a href="{{ route('industries.show', 'ecommerce-software-development') }}">eCommerce &amp; Retail Solutions</a>
-                        <a href="{{ route('industries.show', 'education-software-development') }}">Education &amp; EdTech Solutions</a>
-                        <a href="{{ route('pages.show', 'nodejs-development') }}">Node.js &amp; Real-Time APIs</a>
-                        <a href="{{ route('pages.show', 'react-nextjs-development') }}">React &amp; Next.js Platforms</a>
-                        <a href="{{ route('pages.show', 'magento-adobe-commerce-development') }}">Adobe Commerce / Magento</a>
-                        <a href="{{ route('pages.show', 'mobile-app-development') }}">Mobile Applications</a>
+                        <a href="{{ route('pages.show', 'white-label-development') }}">White-Label Project Delivery</a>
                         <a href="{{ route('pages.show', 'website-maintenance') }}">Modernization &amp; Maintenance</a>
                     </div>
                 </div>
             </div>
-            <a href="{{ route('portfolio') }}">Selected Work</a>
-            <a href="{{ route('agency-partners') }}">For Agencies</a>
-            <a href="{{ route('about') }}">About</a>
-            <a href="{{ route('blog') }}">Insights</a>
+            <div class="nav-dropdown">
+                <a class="dropdown-toggle" href="{{ route('industries.show', 'ecommerce-software-development') }}" aria-haspopup="true" aria-expanded="false">Industries</a>
+                <div class="dropdown-menu">
+                    <div class="dropdown-menu-inner">
+                        <a href="{{ route('industries.show', 'ecommerce-software-development') }}">eCommerce &amp; Retail</a>
+                        <a href="{{ route('industries.show', 'education-software-development') }}">Education &amp; EdTech</a>
+                        <a href="{{ route('pages.show', 'crm-erp-development') }}">CRM &amp; ERP Operations</a>
+                        <a href="{{ route('portfolio') }}">Selected Work &amp; Case Studies</a>
+                        <a href="{{ route('technologies') }}">Technology Stack</a>
+                        <a href="{{ route('blog') }}">Insights &amp; Articles</a>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ route('agency-partners') }}">Agency Partnership</a>
+            <a href="{{ route('about') }}">About Us</a>
             <a href="{{ route('contact') }}">Contact</a>
             <div class="nav-mobile-divider" aria-hidden="true"></div>
+            <a class="mobile-only-utility" href="{{ route('portfolio') }}">Selected Work</a>
+            <a class="mobile-only-utility" href="{{ route('blog') }}">Insights</a>
             <a class="mobile-only-utility" href="{{ route('products.rs-inventory-solo') }}">Products &amp; Inventory</a>
             <a class="mobile-only-utility" href="{{ route('plugins') }}">WordPress Plugins</a>
             <a class="login-link mobile-only-utility" href="{{ $portalHref }}">{{ $portalLabel }}</a>
-            <a class="quote-link" href="{{ route('quote') }}">Start a Project</a>
+            <a class="nav-secondary-cta" href="{{ route('quote') }}">Submit a Project</a>
+            <a class="quote-link" href="{{ route('agency-partners') }}#partnership-form">Become a Partner</a>
         </div>
     </nav>
     <div class="nav-backdrop" id="site-nav-backdrop" aria-hidden="true"></div>
@@ -303,13 +305,13 @@
             <a href="{{ route('services') }}">Services &amp; Capabilities</a>
             <a href="{{ route('services.agentic-ai') }}">Agentic AI &amp; RAG Systems</a>
             <a href="{{ route('faq') }}">International FAQ Base</a>
-            <a href="{{ route('agency-partners') }}">For Digital Agencies</a>
-            <a href="{{ route('portfolio') }}">Portfolio &amp; Case Studies</a>
+            <a href="{{ route('agency-partners') }}">Agency Partnership Program</a>
+            <a href="{{ route('portfolio') }}">Selected Work &amp; Case Studies</a>
             <a href="{{ route('technologies') }}">Technology Stack</a>
-            <a href="{{ route('about') }}">About RS Orange Tech</a>
+            <a href="{{ route('about') }}">About Us</a>
             <a href="{{ route('our-approach') }}">Engineering Approach</a>
-            <a href="{{ route('blog') }}">Engineering Blog</a>
-            <a href="{{ route('quote') }}">Request a Quote</a>
+            <a href="{{ route('blog') }}">Insights &amp; Blog</a>
+            <a href="{{ route('quote') }}">Submit a Project</a>
             <a href="{{ route('contact') }}">Contact Us</a>
         </div>
         <div class="footer-address">

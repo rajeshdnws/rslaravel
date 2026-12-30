@@ -1,7 +1,7 @@
 @php
-    $title = "Software Development Company | Custom Software & AI Solutions – RS ORANGETECH";
-    $description = "RS ORANGETECH delivers custom software development, Laravel, Magento, AI automation, RAG solutions and API integration for businesses worldwide.";
-    $keywords = "software development company, custom software development, web application development, laravel development company, magento development services, AI development company, RAG development services, white label software development, API integration services";
+    $title = "RS Orange Tech | Software Development & Agency Partnership Company";
+    $description = "Partner with RS Orange Tech for web development, eCommerce, CRM, ERP, custom software and AI solutions. We collaborate with agencies and business partners worldwide.";
+    $keywords = "software development business partnership, agency development partnership, web development project partner, IT business referral partnership, white-label software development, software development project collaboration, digital agency technology partner, CRM and ERP development partner, AI development partnership";
     $settings = \App\Models\SiteSetting::frontendContact();
     $schemaPhone = ($settings['phone'] ?? '') !== '' ? $settings['phone'] : '+91 73035 36474';
     $schemaEmail = ($settings['contact_email'] ?? '') !== '' ? $settings['contact_email'] : 'info@rsorangetech.com';
@@ -170,7 +170,7 @@
             '@id' => route('home') . '#website',
             'url' => route('home'),
             'name' => 'RS ORANGETECH',
-            'description' => 'Technology That Moves Your Business Forward — International Software Engineering & AI Development Partner',
+            'description' => 'Technology That Moves Your Business Forward — On-Demand Software Development & Agency Partnership Company',
             'publisher' => [
                 '@id' => route('home') . '#organization',
             ]
@@ -205,16 +205,16 @@
         [
             '@type' => 'FAQPage',
             'mainEntity' => [
-                ['@type' => 'Question', 'name' => 'How do you manage international project engagements?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'We work remotely with businesses and digital agencies across the US, UK, Canada, Australia, UAE, and Europe using clearly scoped proposals, shared Git repositories, and regular milestone walkthroughs.']],
-                ['@type' => 'Question', 'name' => 'How do you coordinate across international time zones?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'We schedule overlapping collaboration windows aligned with US EST, UK GMT, UAE GST, or Australian AEST business hours for standups and sprint reviews, supported by structured asynchronous written updates.']],
-                ['@type' => 'Question', 'name' => 'What tools do you use for communication and project reporting?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'We adapt to your preferred workflow — including Slack, Microsoft Teams, Jira, Trello, Linear, Asana, GitHub, or GitLab — and provide regular progress updates against agreed milestones.']],
-                ['@type' => 'Question', 'name' => 'Do you sign NDAs and follow strict confidentiality practices?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Mutual Non-Disclosure Agreements can be signed prior to sharing requirements, credentials, or source code, and white-label engagements remain strictly confidential behind your agency brand.']],
-                ['@type' => 'Question', 'name' => 'Who retains ownership of source code and intellectual property?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Clients retain ownership of custom source code, configurations, and intellectual property created for their project in line with the agreed service contract upon milestone completion.']],
-                ['@type' => 'Question', 'name' => 'What payment arrangements are supported for international clients?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Invoicing and payment schedules are agreed clearly in your proposal and typically follow milestone-based billing or monthly retainer invoices via standard international bank transfer methods.']],
-                ['@type' => 'Question', 'name' => 'How are project milestones structured?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Larger projects are broken into defined functional phases — from discovery and architecture through module delivery and QA — so you can review progress on a staging environment at each stage.']],
-                ['@type' => 'Question', 'name' => 'Can we hire a dedicated developer or integrated engineering team?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Businesses and agencies can engage dedicated developers or a coordinated multi-role pod aligned to their backlog, coding conventions, and release schedule.']],
-                ['@type' => 'Question', 'name' => 'Can you take over maintenance of an existing application?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Before starting, we perform a technical code and dependency review of your existing Laravel, PHP, React, Node.js, WordPress, or commerce platform to map priorities and stabilize deployments.']],
-                ['@type' => 'Question', 'name' => 'What technical support is available after launch?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'After launch, you can continue with an optional monthly maintenance and support arrangement covering bug fixes, framework/security updates, monitoring checks, and incremental feature work.']],
+                ['@type' => 'Question', 'name' => 'How does RS Orange Tech partner with agencies and business development consultants?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Agencies, IT firms, and consultants introduce or bring client software development projects to RS Orange Tech. Our engineers handle technical estimation, architecture, development, QA, and ongoing support under Referral, White-Label Delivery, or Strategic Partnership terms.']],
+                ['@type' => 'Question', 'name' => 'How do you manage Indian and international project collaborations?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Based in Uttar Pradesh, India, we collaborate remotely with partners and clients across India, the US, UK, Canada, Australia, UAE, and Europe using transparent project estimation, shared Git repositories, and milestone walkthroughs.']],
+                ['@type' => 'Question', 'name' => 'How do you coordinate across international time zones?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'We schedule overlapping collaboration windows aligned with IST, US EST, UK GMT, UAE GST, or Australian AEST business hours for estimation calls, standups, and sprint reviews.']],
+                ['@type' => 'Question', 'name' => 'Do you sign NDAs and protect client and partner relationships?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Mutual Non-Disclosure Agreements can be signed before sharing client briefs, credentials, or repositories, protecting partner relationships and client intellectual property.']],
+                ['@type' => 'Question', 'name' => 'Who retains ownership of source code and intellectual property?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Clients and partners retain ownership of custom source code, configurations, and intellectual property created for their project in line with the agreed contract upon milestone completion.']],
+                ['@type' => 'Question', 'name' => 'What commercial and partnership arrangements are supported?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Partnerships can operate via Referral Commissions, White-Label Project Delivery, Strategic Revenue/Project Sharing, or direct Fixed-Scope milestones—with all commercial terms agreed in writing prior to launch.']],
+                ['@type' => 'Question', 'name' => 'How are technical estimation and project milestones structured?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Once you share client requirements, RS Orange Tech evaluates scope, prepares transparent technical estimates, and breaks execution into defined staging milestones for sign-off.']],
+                ['@type' => 'Question', 'name' => 'Can partners bring clients needing dedicated engineers or custom software execution?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. If your client needs dedicated Laravel, React, Next.js, Magento, or full-stack execution alongside custom project builds, our team manages delivery transparently under agreed partnership terms.']],
+                ['@type' => 'Question', 'name' => 'Can you take over maintenance and upgrades for an existing client application?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. We perform a technical audit of existing Laravel, PHP, React, Node.js, WordPress, or commerce platforms and handle stabilization, upgrades, and ongoing support.']],
+                ['@type' => 'Question', 'name' => 'What ongoing technical support is available after project launch?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'After delivery, RS Orange Tech provides optional ongoing technical support covering security updates, performance checks, bug fixes, and roadmap enhancements.']],
             ]
         ]
     ]
@@ -249,13 +249,14 @@
 <!-- 1. Premium Hero -->
 <section class="premium-hero">
     <div class="premium-hero-copy">
-        <p class="eyebrow">Technology That Moves Your Business Forward &bull; International Software Engineering Partner</p>
-        <h1>Custom Software Development &amp; AI Solutions for Businesses Worldwide</h1>
-        <p class="hero-subheadline">From custom software, Laravel, and Adobe Commerce / Magento platforms to AI automation and RAG systems, we engineer reliable digital products built around real business requirements.</p>
-        <p class="hero-subtext">Serving businesses, startups, and digital agencies remotely across the USA, UK, Canada, Australia, UAE, and Europe from our engineering hub in India.</p>
+        <p class="eyebrow">ON-DEMAND TECHNOLOGY &amp; SOFTWARE DEVELOPMENT PARTNER</p>
+        <h1>Have Development Projects? Let&rsquo;s Build a Long-Term Business Partnership.</h1>
+        <p class="hero-subheadline">RS Orange Tech partners with digital agencies, IT consultants, software companies and business development professionals who have clients requiring reliable technology solutions. Bring us your development opportunities, and our engineering team will handle technical execution from planning to delivery.</p>
+        <p class="hero-tagline-statement">Your Client Relationships. Our Engineering Expertise. Shared Business Growth.</p>
+        <p class="hero-subtext">Serving partners and businesses across India, the USA, UK, Canada, Australia, UAE, and Europe from our engineering hub in India with transparent estimation, mutual NDA, and end-to-end delivery.</p>
         <div class="actions">
-            <a class="button primary hero-button" href="{{ route('quote') }}">Discuss Your Project <span aria-hidden="true">&rarr;</span></a>
-            <a class="button premium-ghost hero-button" href="{{ route('portfolio') }}">Explore Our Work <span aria-hidden="true">&rarr;</span></a>
+            <a class="button primary hero-button" href="{{ route('agency-partners') }}#partnership-form">Become a Business Partner <span aria-hidden="true">&rarr;</span></a>
+            <a class="button premium-ghost hero-button" href="{{ route('quote') }}">Submit a Development Project <span aria-hidden="true">&rarr;</span></a>
         </div>
     </div>
     <div class="premium-hero-panel" aria-label="Connected software architecture illustration">
@@ -316,10 +317,25 @@
                 </div>
             </div>
 
+            <div class="arch-board-workflow" aria-label="Partner delivery workflow">
+                <div class="arch-wf-step">
+                    <strong>1. Partner Brief</strong>
+                    <span>Share project requirements &amp; NDA</span>
+                </div>
+                <div class="arch-wf-step">
+                    <strong>2. Scope &amp; Build</strong>
+                    <span>Estimation, architecture &amp; QA</span>
+                </div>
+                <div class="arch-wf-step">
+                    <strong>3. Ship &amp; Grow</strong>
+                    <span>Client delivery &amp; agreed share</span>
+                </div>
+            </div>
+
             <div class="arch-board-footer">
-                <div><strong>White-Label Ready</strong><span>Agency collaboration</span></div>
-                <div><strong>Timezone Overlap</strong><span>US &bull; UK &bull; UAE &bull; AU</span></div>
-                <div><strong>Full Code Ownership</strong><span>Git &amp; CI/CD handoff</span></div>
+                <div><strong>Referral &amp; White-Label</strong><span>Project partnerships</span></div>
+                <div><strong>Timezone Overlap</strong><span>IN &bull; US &bull; UK &bull; UAE &bull; AU</span></div>
+                <div><strong>Full Code Ownership</strong><span>Clean delivery &amp; support</span></div>
             </div>
         </div>
     </div>
@@ -329,9 +345,9 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
             </div>
             <div class="hero-feature-text">
-                <strong>Multi-Stack</strong>
-                <span>Custom Architecture</span>
-                <p class="hero-feature-desc">Laravel, PHP, Node.js, React, Next.js, Magento &amp; mobile systems tailored around your business workflows.</p>
+                <strong>Multi-Stack Delivery</strong>
+                <span>Web, CRM/ERP &amp; Commerce</span>
+                <p class="hero-feature-desc">Laravel, PHP, Node.js, React, Next.js, Magento &amp; mobile systems built end-to-end for partner and direct client projects.</p>
             </div>
         </div>
         <div class="hero-feature-item">
@@ -340,8 +356,8 @@
             </div>
             <div class="hero-feature-text">
                 <strong>Mutual NDA</strong>
-                <span>White-Label Ready</span>
-                <p class="hero-feature-desc">Strict confidentiality behind your agency brand, private Git access, and full client IP ownership.</p>
+                <span>Partner &amp; Client Protection</span>
+                <p class="hero-feature-desc">Confidential referral, white-label delivery, and strategic collaboration protecting your client relationships.</p>
             </div>
         </div>
         <div class="hero-feature-item">
@@ -349,8 +365,8 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"></rect><circle cx="12" cy="5" r="2"></circle><path d="M12 7v4"></path></svg>
             </div>
             <div class="hero-feature-text">
-                <strong>AI Systems</strong>
-                <span>Human Oversight</span>
+                <strong>AI &amp; RAG Systems</strong>
+                <span>Human Engineering Oversight</span>
                 <p class="hero-feature-desc">OpenAI, Claude &amp; Gemini automation backed by structured validation, testing, and senior reviews.</p>
             </div>
         </div>
@@ -359,9 +375,9 @@
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
             </div>
             <div class="hero-feature-text">
-                <strong>Global Overlap</strong>
-                <span>EST, UK, UAE &amp; AU</span>
-                <p class="hero-feature-desc">Direct sprint collaboration windows across North America, Europe, Middle East, and Australia.</p>
+                <strong>India &amp; Global Reach</strong>
+                <span>IST, EST, UK, UAE &amp; AU</span>
+                <p class="hero-feature-desc">Remote execution from India with transparent estimation and overlap across domestic and global markets.</p>
             </div>
         </div>
     </div>
@@ -371,21 +387,21 @@
 <section class="trust-bar-section" aria-label="Engineering capabilities and delivery standards">
     <div class="trust-bar-container">
         <div class="trust-bar-intro">
-            <h3>Disciplined Software Engineering for Global Teams</h3>
-            <p>We align backend architecture, frontend craft, automated testing, and clear sprint reporting so businesses and agencies can ship with confidence.</p>
+            <h3>Turn Client Development Opportunities Into Delivered Solutions</h3>
+            <p>We handle technical estimation, architecture planning, full-stack engineering, QA, and ongoing support so agencies, IT consultants, and partners can confidently win and deliver software projects.</p>
         </div>
         <div class="trust-bar-stats">
             <div class="trust-stat-item">
-                <div class="stat-num">Full-Stack</div>
-                <div class="stat-lbl">Laravel, React, Next.js, Node, Flutter &amp; AI</div>
+                <div class="stat-num">End-to-End</div>
+                <div class="stat-lbl">Estimation, Planning, Build, QA &amp; Support</div>
             </div>
             <div class="trust-stat-item">
                 <div class="stat-num">Mutual NDA</div>
-                <div class="stat-lbl">Client IP Protection &amp; Repository Ownership</div>
+                <div class="stat-lbl">Partner Protection &amp; White-Label Delivery</div>
             </div>
             <div class="trust-stat-item">
                 <div class="stat-num">Global Sync</div>
-                <div class="stat-lbl">EST &bull; GMT &bull; GST &bull; AEST Collaboration</div>
+                <div class="stat-lbl">India Hub &bull; US &bull; UK &bull; UAE &bull; AU Overlap</div>
             </div>
         </div>
     </div>
@@ -547,18 +563,30 @@
     </div>
 </section>
 
-<!-- 4. Two Customer Journeys -->
+<!-- 4. Two Collaboration Journeys -->
 <section class="dual-journeys-section" aria-labelledby="journeys-heading">
     <div class="dual-journeys-container">
         <div class="dual-journeys-head">
-            <p class="eyebrow">WHO WE PARTNER WITH</p>
-            <h2 id="journeys-heading">Two Ways We Drive Digital Delivery</h2>
-            <p>Whether you are building technology for your own organization or scaling technical capacity for your agency clients, we align our engineering model around how you operate.</p>
+            <p class="eyebrow">HOW WE COLLABORATE</p>
+            <h2 id="journeys-heading">Two Ways to Bring Projects to RS Orange Tech</h2>
+            <p>Whether you represent a client opportunity as a partner or need custom engineering directly for your organization, RS Orange Tech handles technical estimation, build execution, and ongoing support.</p>
         </div>
 
         <div class="dual-journeys-grid">
+            <article class="journey-card journey-agency">
+                <span class="journey-tag">For Agencies &amp; Business Partners</span>
+                <h3>Your Client Opportunities. Our Engineering Expertise. One Strong Partnership.</h3>
+                <p>Bring your client development opportunities in web, eCommerce, CRM, ERP, custom software, or AI to RS Orange Tech. Choose a referral commission, white-label project delivery under your brand, or a long-term strategic partnership.</p>
+                <ul class="journey-points">
+                    <li>Technical estimation, proposal preparation, and architecture planning included</li>
+                    <li>Referral partnership, white-label delivery, or revenue-sharing terms agreed upfront</li>
+                    <li>Strict NDA protection respecting your client ownership and commercial confidentiality</li>
+                </ul>
+                <a class="button journey-btn-light" href="{{ route('agency-partners') }}">Explore Agency Partnerships <span aria-hidden="true">&rarr;</span></a>
+            </article>
+
             <article class="journey-card journey-business">
-                <span class="journey-tag">For Businesses</span>
+                <span class="journey-tag">For Direct Businesses</span>
                 <h3>Build Technology Around Your Business.</h3>
                 <p>Partner directly with senior engineers to design custom applications, automate repetitive workflows, connect fragmented CRMs/ERPs, and modernize core digital platforms without forced template limits.</p>
                 <ul class="journey-points">
@@ -566,19 +594,7 @@
                     <li>Workflow automation, AI integration, and system synchronization</li>
                     <li>Clean architecture documentation and full source code ownership</li>
                 </ul>
-                <a class="button primary" href="{{ route('quote') }}">Discuss Your Project <span aria-hidden="true">&rarr;</span></a>
-            </article>
-
-            <article class="journey-card journey-agency">
-                <span class="journey-tag">For Digital Agencies</span>
-                <h3>Your Engineering Team Behind the Scenes.</h3>
-                <p>Expand your agency's technical capacity cleanly under mutual NDA. We execute frontend, backend, commerce, and AI deliverables quietly under your brand while you keep full client ownership.</p>
-                <ul class="journey-points">
-                    <li>Strict white-label delivery integrated into your Slack, Jira, or GitHub</li>
-                    <li>Flexible access to Laravel, React, Next.js, Shopify, and Magento engineers</li>
-                    <li>Fixed-scope overflow sprints or ongoing dedicated engineering retainers</li>
-                </ul>
-                <a class="button journey-btn-light" href="{{ route('agency-partners') }}">Explore Agency Partnerships <span aria-hidden="true">&rarr;</span></a>
+                <a class="button primary" href="{{ route('quote') }}">Submit a Development Project <span aria-hidden="true">&rarr;</span></a>
             </article>
         </div>
     </div>
@@ -780,38 +796,38 @@
     </div>
 </section>
 
-<!-- 7. Engagement Models -->
+<!-- 7. Partnership & Engagement Models -->
 <section class="engagement-models-section">
     <div class="engagement-models-container">
         <div class="engagement-head">
-            <p class="eyebrow">ENGAGEMENT MODELS</p>
-            <h2>Flexible Engagement Built Around Your Roadmap</h2>
-            <p style="max-width:680px;margin:12px auto 0;color:var(--muted);font-size:16px;">Choose the delivery structure that matches your scope clarity, internal team capacity, and timeline.</p>
+            <p class="eyebrow">PARTNERSHIP &amp; ENGAGEMENT MODELS</p>
+            <h2>Commercial Structures Aligned Around Project Delivery</h2>
+            <p style="max-width:720px;margin:12px auto 0;color:var(--muted);font-size:16px;">Expand your service portfolio without building an in-house engineering team — bring client opportunities under clear referral, white-label delivery, or strategic agreements.</p>
         </div>
         <div class="engagement-grid engagement-grid-five">
             <div class="engagement-card">
+                <h3>Referral Partnership</h3>
+                <p class="engagement-desc">Introduce potential clients or software projects; RS Orange Tech handles scoping, estimation, and execution while you earn an agreed referral commission.</p>
+            </div>
+            <div class="engagement-card">
+                <h3>White-Label Project Delivery</h3>
+                <p class="engagement-desc">Bring your client&rsquo;s build to RS Orange Tech for confidential execution under your agency&rsquo;s brand with agreed commercial and delivery responsibilities.</p>
+            </div>
+            <div class="engagement-card">
+                <h3>Strategic Business Partnership</h3>
+                <p class="engagement-desc">Build a long-term collaboration across recurring web, CRM/ERP, eCommerce, and AI opportunities with mutually agreed revenue-sharing terms.</p>
+            </div>
+            <div class="engagement-card">
                 <h3>Fixed-Scope Project Development</h3>
-                <p class="engagement-desc">Appropriate when requirements, UX flows, and deliverables are defined up front and you want clear milestone sign-offs.</p>
+                <p class="engagement-desc">Ideal for scoped partner or direct client builds requiring defined architecture, milestone reviews, QA testing, and documented launch delivery.</p>
             </div>
             <div class="engagement-card">
-                <h3>Dedicated Developer</h3>
-                <p class="engagement-desc">Appropriate when you need an experienced Laravel, Frontend, Commerce, or Mobile engineer embedded inside your workflow.</p>
-            </div>
-            <div class="engagement-card">
-                <h3>Dedicated Engineering Team</h3>
-                <p class="engagement-desc">Appropriate for multi-module SaaS platforms, migrations, or concurrent streams requiring coordinated backend, UI, and QA roles.</p>
-            </div>
-            <div class="engagement-card">
-                <h3>Monthly Development Retainer</h3>
-                <p class="engagement-desc">Appropriate for active products needing predictable monthly sprint velocity, optimization, upgrades, and ongoing technical support.</p>
-            </div>
-            <div class="engagement-card">
-                <h3>White-Label Development Partnership</h3>
-                <p class="engagement-desc">Appropriate for digital agencies needing reliable technical delivery behind their brand under mutual NDA.</p>
+                <h3>Dedicated Client Execution &amp; Support</h3>
+                <p class="engagement-desc">Have clients who need dedicated engineering execution or ongoing maintenance? Collaborate with our team for continuous multi-stack delivery.</p>
             </div>
         </div>
         <div class="engagement-action">
-            <a class="button primary" href="{{ route('quote') }}">Discuss Your Engagement Model <span aria-hidden="true">&rarr;</span></a>
+            <a class="button primary" href="{{ route('agency-partners') }}#partnership-form">Become a Partner <span aria-hidden="true">&rarr;</span></a>
         </div>
     </div>
 </section>
@@ -877,29 +893,29 @@
                 <div class="why-card-icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
                 </div>
-                <h3>Flexible Engineering Collaboration</h3>
-                <p>Adapt cleanly to fixed milestones, dedicated seats, or white-label agency pods as priorities shift.</p>
+                <h3>Flexible Project Collaboration</h3>
+                <p>Partner through referral commissions, white-label project delivery, strategic revenue sharing, or fixed milestones.</p>
             </div>
             <div class="why-us-card">
                 <div class="why-card-icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                 </div>
-                <h3>Multi-Technology Development Experience</h3>
-                <p>Practical depth across Laravel, React, Next.js, Node.js, Adobe Commerce, Shopify, Flutter, and cloud APIs.</p>
+                <h3>Multi-Technology Project Execution</h3>
+                <p>Practical depth across Laravel, React, Next.js, Node.js, Adobe Commerce, Shopify, CRM/ERP, Flutter, and AI APIs.</p>
             </div>
             <div class="why-us-card">
                 <div class="why-card-icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                 </div>
-                <h3>Direct Technical Communication</h3>
-                <p>Speak directly with the engineers and architecture leads building your software rather than layers of sales handoffs.</p>
+                <h3>Transparent Technical Estimation</h3>
+                <p>Our architecture leads review client briefs quickly and prepare clear scope estimates, timelines, and proposals.</p>
             </div>
             <div class="why-us-card">
                 <div class="why-card-icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M9 12h12"/></svg>
                 </div>
                 <h3>Custom Solutions, Not Forced Templates</h3>
-                <p>Architecture shaped around your operational requirements rather than squeezing processes into rigid plugins.</p>
+                <p>Architecture shaped around real client requirements rather than squeezing processes into rigid plugins.</p>
             </div>
             <div class="why-us-card">
                 <div class="why-card-icon" aria-hidden="true">
@@ -913,14 +929,14 @@
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                 </div>
                 <h3>Long-Term Maintenance &amp; Support</h3>
-                <p>Continue working with the engineers who built your codebase for security patching, upgrades, and new releases.</p>
+                <p>Continue working with the engineers who built the platform for security patching, upgrades, and new releases.</p>
             </div>
             <div class="why-us-card">
                 <div class="why-card-icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 </div>
-                <h3>White-Label Collaboration When Required</h3>
-                <p>Work confidentiality behind your agency identity under mutual NDA with clear boundaries and repository discipline.</p>
+                <h3>Mutual NDA &amp; Brand Confidentiality</h3>
+                <p>Protect partner networks and client accounts with clear contractual boundaries and white-label delivery options.</p>
             </div>
         </div>
     </div>
@@ -957,17 +973,17 @@
         <div class="home-aeo-grid">
             <article class="home-aeo-card">
                 <h3>What is RS ORANGETECH?</h3>
-                <p>RS ORANGETECH is an international software development and technology solutions provider serving startups, SMEs, enterprises, and digital agencies worldwide. Operated by RS ORANGE TECH PRIVATE LIMITED in India, we deliver custom web platforms, Laravel, Magento, AI systems, and dedicated engineering capacity remotely.</p>
+                <p>RS ORANGETECH is an on-demand technology and software development partner operated by RS ORANGE TECH PRIVATE LIMITED in India. We collaborate with digital agencies, IT consultants, software companies, business development partners, and businesses worldwide to estimate, architect, build, and support software projects.</p>
             </article>
 
             <article class="home-aeo-card">
                 <h3>What software development services does RS ORANGETECH offer?</h3>
-                <p>We provide 12 core engineering services: Custom Software Development, Web Application Development, <a href="{{ route('pages.show', 'laravel-development') }}">Laravel Development</a>, <a href="{{ route('pages.show', 'magento-adobe-commerce-development') }}">Magento Development</a>, AI Application Development, <a href="{{ route('services.agentic-ai') }}">LLM &amp; RAG Development</a>, CRM &amp; ERP Development, <a href="{{ route('pages.show', 'apis-integrations') }}">API Integration</a>, Mobile Apps, <a href="{{ route('pages.show', 'white-label-development') }}">White-Label Development</a>, and Software Maintenance.</p>
+                <p>We deliver 12 core engineering capabilities: Custom Software Development, Web Application Development, <a href="{{ route('pages.show', 'laravel-development') }}">Laravel Development</a>, <a href="{{ route('pages.show', 'magento-adobe-commerce-development') }}">Magento Development</a>, AI Application Development, <a href="{{ route('services.agentic-ai') }}">LLM &amp; RAG Development</a>, <a href="{{ route('pages.show', 'crm-erp-development') }}">CRM &amp; ERP Development</a>, <a href="{{ route('pages.show', 'apis-integrations') }}">API Integration</a>, Mobile Apps, <a href="{{ route('pages.show', 'white-label-development') }}">White-Label Project Delivery</a>, and Maintenance.</p>
             </article>
 
             <article class="home-aeo-card">
-                <h3>Does RS ORANGETECH work with international clients?</h3>
-                <p>Yes, RS ORANGETECH works directly with businesses and digital agencies across the USA, United Kingdom, Canada, Australia, UAE, and Europe. All international engagements operate remotely from our engineering hub in India with overlapping business hours across EST, GMT/CET, GST, and AEST.</p>
+                <h3>Does RS ORANGETECH work with both Indian and international partners?</h3>
+                <p>Yes, RS ORANGETECH partners with agencies, consultants, and businesses across India, the USA, United Kingdom, Canada, Australia, UAE, and Europe. All engineering is executed remotely from our India hub with IST, US EST, UK GMT/CET, UAE GST, and AEST overlap.</p>
             </article>
 
             <article class="home-aeo-card">
@@ -996,13 +1012,13 @@
             </article>
 
             <article class="home-aeo-card">
-                <h3>Does RS ORANGETECH provide white-label development?</h3>
-                <p>Yes, we act as a confidential <a href="{{ route('agency-partners') }}">white-label engineering partner</a> for digital agencies, design studios, and software consultancies. Under Mutual NDA, our developers build inside your agency workflows, Git repositories, and project tools behind your brand without contacting end clients directly.</p>
+                <h3>How does RS ORANGETECH structure agency and white-label partnerships?</h3>
+                <p>Partners bring client development opportunities through our <a href="{{ route('agency-partners') }}">Agency Partnership Program</a>. RS Orange Tech handles technical estimation, architecture, and build execution under Mutual NDA via Referral Commissions, White-Label Project Delivery under your brand, or Strategic Partnerships.</p>
             </article>
 
             <article class="home-aeo-card">
-                <h3>How can international businesses hire RS ORANGETECH?</h3>
-                <p>International businesses can engage us through fixed-scope milestone projects, <a href="{{ route('pages.show', 'dedicated-developers') }}">dedicated developers</a>, full engineering pods, monthly maintenance retainers, or white-label partnerships. Start by sharing your requirements via our <a href="{{ route('quote') }}">project enquiry form</a> for a technical scoping discussion.</p>
+                <h3>How can businesses or partners bring a project to RS ORANGETECH?</h3>
+                <p>Agencies, IT consultants, business development partners, and businesses can apply via the <a href="{{ route('agency-partners') }}">Agency Partnership Program</a> or submit client requirements directly through our <a href="{{ route('quote') }}">project submission form</a>. Our engineering leads evaluate requirements and prepare transparent technical estimates.</p>
             </article>
 
             <article class="home-aeo-card">
@@ -1027,49 +1043,49 @@
 <section class="premium-faq" aria-labelledby="faq-heading">
     <div>
         <p class="eyebrow">FAQ</p>
-        <h2 id="faq-heading">Questions international clients &amp; agencies ask before starting.</h2>
-        <p style="margin-top:14px;color:var(--muted);line-height:1.65;">Clear answers covering collaboration, governance, ownership, and post-launch support.</p>
+        <h2 id="faq-heading">Questions partners &amp; international clients ask before collaborating.</h2>
+        <p style="margin-top:14px;color:var(--muted);line-height:1.65;">Clear answers covering partnership models, technical estimation, confidentiality, ownership, and post-launch support.</p>
     </div>
     <div class="faq-list">
         <details class="faq-item" open>
-            <summary>How do you manage international project engagements?</summary>
-            <p>We work remotely with businesses and digital agencies across the US, UK, Canada, Australia, UAE, and Europe using clearly scoped proposals, shared Git repositories, and regular milestone walkthroughs.</p>
+            <summary>How does RS Orange Tech partner with agencies and business development consultants?</summary>
+            <p>Agencies, IT firms, and consultants introduce or bring client software development projects to RS Orange Tech. Our engineers handle technical estimation, architecture, development, QA, and ongoing support under Referral, White-Label Delivery, or Strategic Partnership terms.</p>
+        </details>
+        <details class="faq-item">
+            <summary>How do you manage Indian and international project collaborations?</summary>
+            <p>Based in Uttar Pradesh, India, we collaborate remotely with partners and clients across India, the US, UK, Canada, Australia, UAE, and Europe using transparent project estimation, shared Git repositories, and milestone walkthroughs.</p>
         </details>
         <details class="faq-item">
             <summary>How do you coordinate across international time zones?</summary>
-            <p>We schedule overlapping collaboration windows aligned with US EST, UK GMT, UAE GST, or Australian AEST business hours for standups and sprint reviews, supported by structured asynchronous written updates.</p>
+            <p>We schedule overlapping collaboration windows aligned with IST, US EST, UK GMT, UAE GST, or Australian AEST business hours for estimation calls, standups, and sprint reviews.</p>
         </details>
         <details class="faq-item">
-            <summary>What tools do you use for communication and project reporting?</summary>
-            <p>We adapt to your preferred workflow — including Slack, Microsoft Teams, Jira, Trello, Linear, Asana, GitHub, or GitLab — and provide regular progress updates against agreed milestones.</p>
-        </details>
-        <details class="faq-item">
-            <summary>Do you sign NDAs and follow strict confidentiality practices?</summary>
-            <p>Yes. Mutual Non-Disclosure Agreements can be signed prior to sharing requirements, credentials, or source code, and white-label engagements remain strictly confidential behind your agency brand.</p>
+            <summary>Do you sign NDAs and protect client and partner relationships?</summary>
+            <p>Yes. Mutual Non-Disclosure Agreements can be signed before sharing client briefs, credentials, or repositories, protecting partner relationships and client intellectual property.</p>
         </details>
         <details class="faq-item">
             <summary>Who retains ownership of source code and intellectual property?</summary>
-            <p>Clients retain ownership of custom source code, configurations, and intellectual property created for their project in line with the agreed service contract upon milestone completion.</p>
+            <p>Clients and partners retain ownership of custom source code, configurations, and intellectual property created for their project in line with the agreed contract upon milestone completion.</p>
         </details>
         <details class="faq-item">
-            <summary>What payment arrangements are supported for international clients?</summary>
-            <p>Invoicing and payment schedules are agreed clearly in your proposal and typically follow milestone-based billing or monthly retainer invoices via standard international bank transfer methods.</p>
+            <summary>What commercial and partnership arrangements are supported?</summary>
+            <p>Partnerships can operate via Referral Commissions, White-Label Project Delivery, Strategic Revenue/Project Sharing, or direct Fixed-Scope milestones—with all commercial terms agreed in writing prior to launch.</p>
         </details>
         <details class="faq-item">
-            <summary>How are project milestones structured?</summary>
-            <p>Larger projects are broken into defined functional phases — from discovery and architecture through module delivery and QA — so you can review progress on a staging environment at each stage.</p>
+            <summary>How are technical estimation and project milestones structured?</summary>
+            <p>Once you share client requirements, RS Orange Tech evaluates scope, prepares transparent technical estimates, and breaks execution into defined staging milestones for sign-off.</p>
         </details>
         <details class="faq-item">
-            <summary>Can we hire a dedicated developer or integrated engineering team?</summary>
-            <p>Yes. Businesses and agencies can engage dedicated developers or a coordinated multi-role pod aligned to their backlog, coding conventions, and release schedule.</p>
+            <summary>Can partners bring clients needing dedicated engineers or custom software execution?</summary>
+            <p>Yes. If your client needs dedicated Laravel, React, Next.js, Magento, or full-stack execution alongside custom project builds, our team manages delivery transparently under agreed partnership terms.</p>
         </details>
         <details class="faq-item">
-            <summary>Can you take over maintenance of an existing application?</summary>
-            <p>Yes. Before starting, we perform a technical code and dependency review of your existing Laravel, PHP, React, Node.js, WordPress, or commerce platform to map priorities and stabilize deployments.</p>
+            <summary>Can you take over maintenance and upgrades for an existing client application?</summary>
+            <p>Yes. We perform a technical audit of existing Laravel, PHP, React, Node.js, WordPress, or commerce platforms and handle stabilization, upgrades, and ongoing support.</p>
         </details>
         <details class="faq-item">
-            <summary>What technical support is available after launch?</summary>
-            <p>After launch, you can continue with an optional monthly maintenance and support arrangement covering bug fixes, framework/security updates, monitoring checks, and incremental feature work.</p>
+            <summary>What ongoing technical support is available after project launch?</summary>
+            <p>After delivery, RS Orange Tech provides optional ongoing technical support covering security updates, performance checks, bug fixes, and roadmap enhancements.</p>
         </details>
     </div>
 </section>
@@ -1077,13 +1093,13 @@
 <!-- 11. Final Conversion Section -->
 <section class="premium-cta">
     <div>
-        <p class="eyebrow">READY TO ENGINEER YOUR NEXT BUILD?</p>
-        <h2>Have a Technology Challenge? Let's Engineer the Solution.</h2>
-        <p>Share your goals, technical stack, or agency requirements and speak directly with our engineering team.</p>
+        <p class="eyebrow">READY TO COLLABORATE ON A PROJECT?</p>
+        <h2>Have Client Development Opportunities? Let&rsquo;s Deliver Together.</h2>
+        <p>Bring a client project or apply for a long-term referral, white-label, or strategic partnership with our engineering team.</p>
     </div>
     <div class="cta-actions">
-        <a class="button primary" href="{{ route('quote') }}">Start a Project Discussion <span aria-hidden="true">&rarr;</span></a>
-        <a class="button premium-ghost" href="{{ route('agency-partners') }}">Explore Agency Partnerships</a>
+        <a class="button primary" href="{{ route('agency-partners') }}#partnership-form">Become a Partner <span aria-hidden="true">&rarr;</span></a>
+        <a class="button premium-ghost" href="{{ route('quote') }}">Submit a Project</a>
     </div>
 </section>
 @endsection

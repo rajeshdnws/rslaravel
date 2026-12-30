@@ -27,7 +27,7 @@ class Phase10InternationalSeoTest extends TestCase
             '/magento-adobe-commerce-development/',
             '/white-label-development/',
             '/dedicated-developers/',
-            '/agency-partners/',
+            '/agency-partnership-program',
             '/portfolio/',
             '/contact-us/',
             '/quote-requests/',
@@ -205,7 +205,7 @@ class Phase10InternationalSeoTest extends TestCase
         $home->assertSee('"@type": "SpeakableSpecification"', false);
 
         // 3. Agency, About, Service Detail, and Case Study emit AEO schemas
-        $this->get('/agency-partners/')
+        $this->get('/agency-partnership-program')
             ->assertOk()
             ->assertSee('"@type": "FAQPage"', false)
             ->assertSee('"@type": "HowTo"', false);
@@ -257,13 +257,13 @@ class Phase10InternationalSeoTest extends TestCase
             'sort_order' => 1,
         ]);
 
-        // 1. Homepage International SEO Title, Description, H1, Tagline & Canonical
+        // 1. Homepage SEO Title, Description, H1, Tagline & Canonical
         $home = $this->get('/');
         $home->assertOk();
-        $home->assertSee('<title>Software Development Company | Custom Software &amp; AI Solutions – RS ORANGETECH</title>', false);
-        $home->assertSee('RS ORANGETECH delivers custom software development, Laravel, Magento, AI automation, RAG solutions and API integration for businesses worldwide.');
-        $home->assertSee('Custom Software Development &amp; AI Solutions for Businesses Worldwide', false);
-        $home->assertSee('Technology That Moves Your Business Forward');
+        $home->assertSee('<title>RS Orange Tech | Software Development &amp; Agency Partnership Company</title>', false);
+        $home->assertSee('Partner with RS Orange Tech for web development, eCommerce, CRM, ERP, custom software and AI solutions. We collaborate with agencies and business partners worldwide.');
+        $home->assertSee("Have Development Projects? Let&rsquo;s Build a Long-Term Business Partnership.", false);
+        $home->assertSee('Technology Services That Move Your Business Forward');
         $home->assertSee('#professional-service', false);
 
         // 2. Option B for /home: accessible (200), noindex, canonical to root, single robots tag, no vanity stats

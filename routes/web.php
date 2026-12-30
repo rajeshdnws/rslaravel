@@ -35,6 +35,7 @@ use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\FrontendAuthController;
 use App\Http\Controllers\AdminInvoiceController;
 use App\Http\Controllers\AdminResourceController;
+use App\Http\Controllers\AgencyPartnershipController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PublicContentController;
 use App\Http\Controllers\WordPressContentController;
@@ -47,7 +48,7 @@ Route::get('/sitemap.xml', function () {
         '/portfolio/', '/plugins/', '/blog/', '/contact-us/', '/quote-requests/',
         '/privacy-policy/', '/terms-conditions/', '/web-software-development/',
         '/products/rs-inventory-solo', '/products/rs-inventory-lan', '/products/rs-inventory-business',
-        '/agency-partners/', '/cart/', '/checkout/', '/refund_returns/', '/wordpress-content/',
+        '/agency-partners/', '/agency-partnership-program/', '/cart/', '/checkout/', '/refund_returns/', '/wordpress-content/',
         '/vidyapilot-dashboard/', '/portfolio/desi-run-rush/',
     ];
 
@@ -141,8 +142,8 @@ Route::get('/', function () {
     }
 
     return view('site.home', [
-        'title' => 'Software Development Company | Custom Software & AI Solutions – RS ORANGETECH',
-        'description' => 'RS ORANGETECH delivers custom software development, Laravel, Magento, AI automation, RAG solutions and API integration for businesses worldwide.',
+        'title' => 'RS Orange Tech | Software Development & Agency Partnership Company',
+        'description' => 'Partner with RS Orange Tech for web development, eCommerce, CRM, ERP, custom software and AI solutions. We collaborate with agencies and business partners worldwide.',
         'services' => $services,
         'technologies' => config('site.technologies'),
         'projects' => $projects,
@@ -263,89 +264,11 @@ Route::redirect('/api-integration', '/apis-integrations', 301);
 Route::redirect('/api-integration/', '/apis-integrations', 301);
 Route::redirect('/vidyapilot-dashboard', '/portfolio/vidyapilot', 301);
 Route::redirect('/vidyapilot-dashboard/', '/portfolio/vidyapilot', 301);
-Route::get('/agency-partners', function () {
-    $projects = \App\Models\PortfolioProject::query()
-        ->where('status', 'published')
-        ->where('featured', true)
-        ->orderBy('sort_order')
-        ->orderBy('created_at', 'desc')
-        ->limit(6)
-        ->get(['id', 'title', 'slug', 'category', 'image', 'excerpt', 'tech_stack', 'url', 'featured', 'sort_order']);
-
-    if ($projects->isEmpty()) {
-        $projects = \App\Models\PortfolioProject::query()
-            ->where('status', 'published')
-            ->orderBy('sort_order')
-            ->orderBy('created_at', 'desc')
-            ->limit(6)
-            ->get(['id', 'title', 'slug', 'category', 'image', 'excerpt', 'tech_stack', 'url', 'featured', 'sort_order']);
-    }
-
-    if ($projects->isEmpty()) {
-        $projects = collect(config('site.projects'))->map(function (array $project) {
-            return (object) [
-                'title' => $project['title'],
-                'category' => $project['category'],
-                'image' => $project['image'],
-                'body' => $project['body'],
-                'tech' => $project['tech'] ?? [],
-                'url' => $project['url'] ?? route('portfolio'),
-            ];
-        });
-    }
-
-    return view('site.agency-partners', [
-        'title' => 'Agency Development Partner | White-Label Web Development | RS Orange Tech',
-        'description' => 'RS Orange Tech provides white-label web, software, e-commerce, mobile and AI development for digital agencies. Extend your team without hiring more developers.',
-        'projects' => $projects,
-    ]);
-})->name('agency-partners');
-
-
-Route::post('/agency-partners/', function (Illuminate\Http\Request $request, \App\Services\LeadNotificationService $leadNotifications) {
-    if ($leadNotifications->isSpam($request, ['name', 'message'])) {
-        return back()->with('status', 'Thanks. Your partnership inquiry has been received.');
-    }
-
-    $validated = $request->validate([
-        'name' => ['required', 'string', 'max:120'],
-        'agency_name' => ['required', 'string', 'max:120'],
-        'partner_type' => ['nullable', 'string', 'max:100'],
-        'email' => ['required', 'email', 'max:160'],
-        'phone' => ['nullable', 'string', 'max:40'],
-        'website' => ['nullable', 'string', 'max:200'],
-        'country' => ['nullable', 'string', 'max:100'],
-        'services' => ['required', 'array'],
-        'services.*' => ['string'],
-        'project_type' => ['nullable', 'string', 'max:120'],
-        'engagement' => ['nullable', 'string', 'max:120'],
-        'message' => ['required', 'string', 'max:2000'],
-    ]);
-
-    $fullMessage = !empty($validated['partner_type']) ? "Partner Profile: " . $validated['partner_type'] . "\n" : '';
-    $fullMessage .= "Agency Website: " . ($validated['website'] ?? 'N/A') . "\n";
-    $fullMessage .= "Country: " . ($validated['country'] ?? 'N/A') . "\n\n";
-    $fullMessage .= "Project Details:\n" . $validated['message'];
-
-    $servicesStr = implode(', ', $validated['services']);
-
-    $lead = \App\Models\Lead::create([
-        'type' => 'agency',
-        'name' => $validated['name'],
-        'email' => $validated['email'],
-        'phone' => $validated['phone'] ?? null,
-        'company' => $validated['agency_name'],
-        'subject_or_service' => $servicesStr,
-        'budget' => $validated['project_type'] ?? null,
-        'timeline' => $validated['engagement'] ?? null,
-        'message' => $fullMessage,
-        'reference_page' => $request->headers->get('referer') ?? url()->previous(),
-    ]);
-
-    $leadNotifications->notify($lead);
-
-    return back()->with('status', 'Thanks. Your partnership inquiry has been received. Our team will contact you shortly.');
-})->middleware('throttle:3,10')->name('agency-partners.submit');
+Route::get('/agency-partnership-program', [AgencyPartnershipController::class, 'show'])->name('agency-partners');
+Route::post('/agency-partnership-program', [AgencyPartnershipController::class, 'submit'])->middleware('throttle:3,10')->name('agency-partners.submit');
+Route::redirect('/agency-partners', '/agency-partnership-program', 301);
+Route::redirect('/agency-partners/', '/agency-partnership-program', 301);
+Route::post('/agency-partners/', [AgencyPartnershipController::class, 'submit'])->middleware('throttle:3,10');
 
 Route::get('/web-software-development', function () {
     return view('site.landing-page');

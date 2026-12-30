@@ -26,17 +26,22 @@ class Phase3GlobalArchitectureTest extends TestCase
         $response->assertDontSee('<a href="#">x</a>', false);
         $response->assertDontSee('<a href="#">ig</a>', false);
 
-        // Verified LinkedIn, primary CTA, agency route, and footer international signals
+        // Verified LinkedIn, primary/secondary nav CTAs, agency route, and footer international signals
         $response->assertSee('https://www.linkedin.com/company/rsorangetech', false);
-        $response->assertSee('Start a Project');
+        $response->assertSee('Become a Partner');
+        $response->assertSee('Submit a Project');
         $response->assertSee(route('agency-partners'));
         $response->assertSee('NDA &amp; 100% IP Ownership', false);
         $response->assertSee('name="my_custom_country_verify"', false);
         $response->assertSee('Employee Login');
 
-        // Phase 12: Clean international navigation hierarchy & secondary Products/Plugins placement
-        $response->assertSee('Solutions');
+        // Clean B2B navigation labels & secondary Products/Plugins placement
+        $response->assertSee('Services');
+        $response->assertSee('Industries');
         $response->assertDontSee('Industries / Solutions');
+        $response->assertSee('Agency Partnership');
+        $response->assertSee('About Us');
+        $response->assertSee('Contact');
         $response->assertSee('Selected Work');
         $response->assertSee('Insights');
         $response->assertSee('class="top-dropdown"', false);

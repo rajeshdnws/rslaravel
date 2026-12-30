@@ -253,11 +253,11 @@ class PortfolioProjectManagementTest extends TestCase
 
     public function test_home_slug_renders_dedicated_enhanced_landing_without_altering_root_home(): void
     {
-        // Root homepage renders international positioning experience cleanly
+        // Root homepage renders partner & engineering positioning cleanly
         $this->get('/')
             ->assertOk()
-            ->assertSee('Custom Software Development &amp; AI Solutions for Businesses Worldwide', false)
-            ->assertSee('Technology That Moves Your Business Forward');
+            ->assertSee("Have Development Projects? Let&rsquo;s Build a Long-Term Business Partnership.", false)
+            ->assertSee('Technology Services That Move Your Business Forward');
 
         // /home works even without DB row and also when legacy /home/ Page row exists
         $this->get('/home')
