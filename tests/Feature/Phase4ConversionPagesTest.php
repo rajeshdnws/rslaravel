@@ -21,16 +21,16 @@ class Phase4ConversionPagesTest extends TestCase
         $response->assertOk();
 
         // 1. Premium Hero
-        $response->assertSee('Technology That Moves Your Business Forward');
-        $response->assertSee('Custom Software Development &amp; AI Solutions for Businesses Worldwide', false);
-        $response->assertSee('From custom software, Laravel, and Adobe Commerce / Magento platforms to AI automation and RAG systems, we engineer reliable digital products built around real business requirements.');
-        $response->assertSee('Discuss Your Project');
-        $response->assertSee('Explore Our Work');
+        $response->assertSee('ON-DEMAND TECHNOLOGY &amp; SOFTWARE DEVELOPMENT PARTNER', false);
+        $response->assertSee("Have Development Projects? Let&rsquo;s Build a Long-Term Business Partnership.", false);
+        $response->assertSee('Your Client Relationships. Our Engineering Expertise. Shared Business Growth.');
+        $response->assertSee('Become a Business Partner');
+        $response->assertSee('Submit a Development Project');
         $response->assertSee('hero-arch-board');
         $response->assertSee('RS Engineering Core');
 
         // 2. Trust & Engineering Capabilities (no unsupported stats)
-        $response->assertSee('Full-Stack');
+        $response->assertSee('End-to-End');
         $response->assertSee('Mutual NDA');
         $response->assertSee('Global Sync');
         $response->assertDontSee('500+ Projects Delivered');
@@ -49,9 +49,9 @@ class Phase4ConversionPagesTest extends TestCase
         $response->assertSee('Maintenance &amp; Technical Support', false);
         $response->assertSee('Explore service');
 
-        // 4. Two Customer Journeys
+        // 4. Two Collaboration Journeys
+        $response->assertSee('Your Client Opportunities. Our Engineering Expertise. One Strong Partnership.');
         $response->assertSee('Build Technology Around Your Business.');
-        $response->assertSee('Your Engineering Team Behind the Scenes.');
         $response->assertSee('Explore Agency Partnerships');
 
         // 5. Featured Engineering Projects
@@ -67,12 +67,12 @@ class Phase4ConversionPagesTest extends TestCase
         $response->assertSee('Databases &amp; Infrastructure', false);
         $response->assertSee('Cloud &amp; DevOps', false);
 
-        // 7. Engagement Models (5 models, no invented pricing)
+        // 7. Partnership & Engagement Models
+        $response->assertSee('Referral Partnership');
+        $response->assertSee('White-Label Project Delivery');
+        $response->assertSee('Strategic Business Partnership');
         $response->assertSee('Fixed-Scope Project Development');
-        $response->assertSee('Dedicated Developer');
-        $response->assertSee('Dedicated Engineering Team');
-        $response->assertSee('Monthly Development Retainer');
-        $response->assertSee('White-Label Development Partnership');
+        $response->assertSee('Dedicated Client Execution &amp; Support', false);
 
         // 8. Engineering Process (7 stages, no decorative numbering)
         $response->assertSee('Discovery');
@@ -82,17 +82,17 @@ class Phase4ConversionPagesTest extends TestCase
         $response->assertSee('Ongoing Support');
 
         // 9. Why RS Orange Tech
-        $response->assertSee('Flexible Engineering Collaboration');
-        $response->assertSee('Direct Technical Communication');
+        $response->assertSee('Flexible Project Collaboration');
+        $response->assertSee('Transparent Technical Estimation');
         $response->assertSee('Custom Solutions, Not Forced Templates');
 
         // 10. FAQ
         $response->assertSee('<details class="faq-item" open>', false);
-        $response->assertSee('Do you sign NDAs and follow strict confidentiality practices?');
+        $response->assertSee('Do you sign NDAs and protect client and partner relationships?');
 
         // 11. Final Conversion Section
-        $response->assertSee("Have a Technology Challenge? Let's Engineer the Solution.", false);
-        $response->assertSee('Start a Project Discussion');
+        $response->assertSee("Have Client Development Opportunities? Let&rsquo;s Deliver Together.", false);
+        $response->assertSee('Become a Partner');
 
         // Anti-clutter checks
         $response->assertDontSee('service-card-badge');
@@ -151,11 +151,11 @@ class Phase4ConversionPagesTest extends TestCase
 
     public function test_agency_partners_page_has_valid_json_ld_and_international_coverage(): void
     {
-        $response = $this->get('/agency-partners/');
+        $response = $this->get('/agency-partnership-program');
         $response->assertOk();
 
         $response->assertSee('"@context": "https://schema.org"', false);
-        $response->assertSee('United States, United Kingdom, Canada, Australia, United Arab Emirates, and Europe');
+        $response->assertSee('US, UK, Canada, Australia, UAE, and Europe');
         $response->assertSee('USD');
     }
 

@@ -19,21 +19,21 @@ return [
         'timezone_summary' => 'EST • GMT • GST • AEST Overlap',
         'linkedin_url' => 'https://www.linkedin.com/company/rsorangetech',
         'guarantees' => [
-            'Mutual NDA & 100% IP Ownership',
-            'White-Label Delivery & Dedicated Pods',
-            'Senior Architecture & Security Oversight',
+            'Mutual NDA & Partner Protection',
+            'Referral, White-Label & Strategic Delivery',
+            'Senior Architecture, QA & Ongoing Support',
         ],
     ],
 
     'services' => [
-        ['title' => 'Custom Software Engineering', 'body' => 'Tailored platforms, SaaS systems, internal tools, and operational dashboards built for scale.'],
-        ['title' => 'AI Development & Intelligent Automation', 'body' => 'AI-powered workflows, LLM integrations, intelligent assistants, and automated business processes.'],
-        ['title' => 'Web Application Development', 'body' => 'High-performing, maintainable web applications and client portals engineered for global businesses.'],
+        ['title' => 'Custom Software Engineering', 'body' => 'Tailored web platforms, SaaS systems, internal tools, and operational dashboards engineered from planning to delivery.'],
+        ['title' => 'AI Development & Intelligent Automation', 'body' => 'AI-powered workflows, LLM integrations, RAG knowledge assistants, and automated business processes.'],
+        ['title' => 'Web Application Development', 'body' => 'High-performing, maintainable web applications and client portals built for agencies and growing businesses.'],
         ['title' => 'E-commerce & Adobe Commerce', 'body' => 'Custom Adobe Commerce / Magento 2, Shopify, and WooCommerce builds with payment and ERP integrations.'],
+        ['title' => 'CRM & ERP Software Development', 'body' => 'Custom sales pipelines, inventory control, billing, HR modules, and API-connected business operations systems.'],
         ['title' => 'API & Enterprise System Integration', 'body' => 'Resilient REST and GraphQL APIs connecting CRMs, ERPs, payment gateways, and third-party SaaS platforms.'],
-        ['title' => 'White-Label Development Partnerships', 'body' => 'Confidential behind-the-scenes engineering capacity built around your agency workflow and client relationships.'],
-        ['title' => 'Dedicated Developers & Engineering Teams', 'body' => 'Scale your product velocity with experienced engineers aligned to US, UK, UAE, and APAC business hours.'],
-        ['title' => 'Application Modernization and Maintenance', 'body' => 'Legacy upgrades, architectural refactoring, security hardening, monitoring, and long-term support.'],
+        ['title' => 'Agency & Business Partnerships', 'body' => 'Referral commissions, white-label project delivery, and strategic partnerships for agencies and consultants bringing client projects.'],
+        ['title' => 'Application Modernization and Maintenance', 'body' => 'Legacy upgrades, architectural refactoring, security hardening, monitoring, and ongoing technical support.'],
     ],
 
     'technologies' => [

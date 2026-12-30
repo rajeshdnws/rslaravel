@@ -1,7 +1,7 @@
 @php
-    $title = "Agency Development Partner | White-Label Web Development | RS Orange Tech";
-    $description = "RS Orange Tech provides white-label web, software, e-commerce, mobile and AI development for digital agencies. Extend your team without hiring more developers.";
-    $keywords = "agency development partner, white-label web development, white-label development company, development partner for agencies, outsourced web development for agencies, agency development services, dedicated development team, software development partner, web development outsourcing";
+    $title = $title ?? "Software Development Agency Partnership Program | RS Orange Tech";
+    $description = $description ?? "Have clients with software development requirements? Partner with RS Orange Tech for reliable web, eCommerce, CRM, ERP and AI development project delivery.";
+    $keywords = "agency development partnership, software development business partnership, web development project partner, IT business referral partnership, white-label software development, software development project collaboration, digital agency technology partner, CRM and ERP development partner, AI development partnership";
 @endphp
 @extends('site.layout')
 
@@ -9,7 +9,7 @@
 @include('site.partials.breadcrumbs-schema', [
     'items' => [
         ['name' => 'Home', 'url' => route('home')],
-        ['name' => 'Agency Partners', 'url' => route('agency-partners')],
+        ['name' => 'Agency Partnership Program', 'url' => route('agency-partners')],
     ],
 ])
 <meta name="keywords" content="{{ $keywords }}">
@@ -23,52 +23,48 @@
             '@type' => 'WebPage',
             '@id' => route('agency-partners') . '#webpage',
             'url' => route('agency-partners'),
-            'name' => 'Agency Development Partner & White-Label Web Development',
+            'name' => 'Agency Partnership Program | RS Orange Tech',
             'isPartOf' => [
                 '@type' => 'WebSite',
                 '@id' => route('home') . '#website',
                 'url' => route('home'),
-                'name' => 'RS Orange Tech'
+                'name' => 'RS Orange Tech',
             ],
-            'description' => 'White-label web, mobile, e-commerce and AI development partners for digital agencies and SaaS platforms.'
+            'description' => $description,
         ],
         [
             '@type' => 'Service',
-            'name' => 'White-Label Web & Software Development Services',
-            'serviceType' => 'White-Label Engineering Partner for Agencies',
+            'name' => 'Software Development Agency & Business Partnership Program',
+            'serviceType' => 'Referral, White-Label Delivery, and Strategic Software Development Partnerships',
             'provider' => [
-                '@id' => route('home') . '#organization'
+                '@id' => route('home') . '#organization',
             ],
-            'areaServed' => ['US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE']
+            'areaServed' => ['IN', 'US', 'GB', 'CA', 'AU', 'AE', 'DE', 'FR', 'NL', 'IE'],
         ],
         [
             '@type' => 'HowTo',
-            'name' => 'How White-Label Agency Partnerships Work at RS Orange Tech',
-            'description' => 'Five-step confidential onboarding workflow for agencies, studios, consultancies, and freelancers.',
+            'name' => 'How the RS Orange Tech Agency & Business Partnership Model Works',
+            'description' => 'Six-step collaboration process for agencies, IT consultants, software companies, and business development partners bringing client projects.',
             'step' => [
-                ['@type' => 'HowToStep', 'position' => 1, 'name' => 'Share Requirements', 'text' => 'Send project scope, Figma designs, spec sheets, or requirements under NDA.'],
-                ['@type' => 'HowToStep', 'position' => 2, 'name' => 'Technical Review', 'text' => 'Our engineering team evaluates complexity, stack compatibility, and delivery milestones.'],
-                ['@type' => 'HowToStep', 'position' => 3, 'name' => 'Scope & Plan', 'text' => 'Align on milestones, dedicated developers or team roles, and communication channels.'],
-                ['@type' => 'HowToStep', 'position' => 4, 'name' => 'Develop & QA', 'text' => 'Build inside your Git workflow, conduct code reviews, and test across devices.'],
-                ['@type' => 'HowToStep', 'position' => 5, 'name' => 'Deploy & Deliver', 'text' => 'Review staging deliverables and launch confidentially under your agency brand.'],
-            ]
+                ['@type' => 'HowToStep', 'position' => 1, 'name' => 'Identify Client Opportunity', 'text' => 'Partner identifies a client requiring website, web application, eCommerce, CRM, ERP, AI, or custom software development.'],
+                ['@type' => 'HowToStep', 'position' => 2, 'name' => 'Introduce Opportunity', 'text' => 'Partner introduces the client opportunity or project brief to RS Orange Tech under Mutual NDA.'],
+                ['@type' => 'HowToStep', 'position' => 3, 'name' => 'Estimate & Plan', 'text' => 'RS Orange Tech evaluates technical requirements and prepares transparent estimates, timelines, and proposals.'],
+                ['@type' => 'HowToStep', 'position' => 4, 'name' => 'Agree on Commercial Terms', 'text' => 'Both parties agree in writing on commercial structure (Referral, White-Label Delivery, or Strategic Partnership) and delivery responsibilities.'],
+                ['@type' => 'HowToStep', 'position' => 5, 'name' => 'Execute & Deliver', 'text' => 'RS Orange Tech handles engineering, QA testing, deployment, and ongoing technical support.'],
+                ['@type' => 'HowToStep', 'position' => 6, 'name' => 'Partner Commercial Benefit', 'text' => 'Partner receives the mutually agreed referral commission, revenue share, or commercial benefit upon project delivery milestones.'],
+            ],
         ],
         [
             '@type' => 'FAQPage',
             'mainEntity' => [
-                ['@type' => 'Question', 'name' => 'Do you work with agencies as a white-label development partner?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. We operate as a quiet technical back-office. All code, files, and deployment pipelines remain under your brand, and we sign an NDA before reviewing any codebase or specs.']],
-                ['@type' => 'Question', 'name' => 'Can you work with our existing developers?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Our developers integrate cleanly into Slack, Jira, GitHub, and GitLab project boards alongside your internal team.']],
-                ['@type' => 'Question', 'name' => 'Can you work with an existing codebase?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes, subject to a technical review of code structure, dependencies, and outstanding issues.']],
-                ['@type' => 'Question', 'name' => "Can you work with our client's technology stack?", 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes, across our core stacks including Laravel, PHP, Node.js, React, Next.js, Vue, WordPress, WooCommerce, Shopify, Magento, Flutter, and cloud integrations.']],
-                ['@type' => 'Question', 'name' => 'Do you sign NDAs?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Mutual Non-Disclosure Agreements protect your agency, intellectual property, and end-client relationships before specs are shared.']],
-                ['@type' => 'Question', 'name' => 'Can we start with a small project?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Agencies frequently begin with a scoped build or module to verify code standards and communication.']],
-                ['@type' => 'Question', 'name' => 'Do you provide dedicated developers?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Dedicated backend, frontend, e-commerce, or full-stack developers are available on monthly retainers.']],
-                ['@type' => 'Question', 'name' => 'Can you work directly with our project manager or designer?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Our engineers report progress cleanly to your project managers, designers, and technical leads inside your workspace.']],
-                ['@type' => 'Question', 'name' => 'Can you provide ongoing maintenance?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Ongoing retainer maintenance covers security updates, monitoring, bug fixing, and incremental client work.']],
-                ['@type' => 'Question', 'name' => 'Which countries do you work with?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'We partner with agencies across the US, UK, Canada, Australia, UAE, and Europe with daily EST, GMT, GST, and AEST overlap.']],
-            ]
-        ]
-    ]
+                ['@type' => 'Question', 'name' => 'How does the RS Orange Tech Agency Partnership Program work?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Digital agencies, IT consultants, software companies, and independent business development partners introduce or bring client software development projects to RS Orange Tech. Our engineering team handles technical estimation, architecture, development, QA, and ongoing support under Referral, White-Label Delivery, or Strategic Partnership agreements.']],
+                ['@type' => 'Question', 'name' => 'What types of client projects can partners bring to RS Orange Tech?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Partners can bring business websites, custom web applications, Laravel and React platforms, Shopify and Magento / Adobe Commerce stores, custom CRM and ERP systems, mobile applications, API integrations, and AI / Agentic AI workflows.']],
+                ['@type' => 'Question', 'name' => 'Do you support both referral commissions and white-label project delivery?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Partners can either introduce a client opportunity directly under an agreed referral commission, bring client builds for white-label delivery under their agency brand, or establish a strategic joint partnership—with commercial terms defined in writing before starting.']],
+                ['@type' => 'Question', 'name' => 'Do you sign Mutual NDAs to protect our client network?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. We sign Mutual Non-Disclosure and non-solicitation agreements before reviewing client briefs, repositories, or technical specifications.']],
+                ['@type' => 'Question', 'name' => 'Do you work with both Indian and international partners?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Yes. Operated from Uttar Pradesh, India, we execute software projects remotely for Indian and international partners across the US, UK, Canada, Australia, UAE, and Europe with IST, EST, GMT, GST, and AEST overlap.']],
+            ],
+        ],
+    ],
 ], JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
 </script>
 <style>
@@ -82,35 +78,35 @@
 <!-- Section 1: Hero Section -->
 <section class="agency-hero">
     <div class="agency-hero-copy">
-        <p class="eyebrow">Confidential White-Label Engineering Partner</p>
-        <h1>Your Development Team Behind the Scenes</h1>
-        <p class="hero-subheadline">White-Label Software, Web &amp; Product Engineering for International Agencies, Studios &amp; Consultancies</p>
-        <p class="hero-description">Partner with RS Orange Tech to expand your technical delivery without adding permanent payroll overhead. We collaborate behind the scenes under mutual NDA with digital agencies, web development agencies, creative studios, marketing agencies, software consultancies, and independent consultants.</p>
-        
+        <p class="eyebrow">AGENCY &amp; BUSINESS DEVELOPMENT PARTNERSHIP PROGRAM</p>
+        <h1>Grow Your Business with a Reliable Software Development Partner.</h1>
+        <p class="hero-subheadline">Your Client Opportunities. Our Engineering Expertise. One Strong Partnership.</p>
+        <p class="hero-description">Have clients who need websites, web applications, eCommerce platforms, CRM, ERP or AI-powered solutions? Partner with RS Orange Tech and turn development opportunities into successful projects. We handle technical estimation, planning, development, delivery, and ongoing support.</p>
+
         <div class="actions">
-            <a class="button primary hero-button" href="#partnership-form">Start a Partnership Inquiry</a>
-            <a class="button premium-ghost hero-button" href="#partnership-form">Discuss a Client Build</a>
+            <a class="button primary hero-button" href="#partnership-form">Become a Partner</a>
+            <a class="button premium-ghost hero-button" href="#partnership-form">Submit Your Project</a>
         </div>
-        
+
         <p class="trust-bullets">
-            <span>• NDA-based collaboration</span>
-            <span>• Strict client confidentiality</span>
-            <span>• White-label delivery</span>
-            <span>• Flexible project capacity</span>
+            <span>• Referral &amp; white-label models</span>
+            <span>• Transparent technical estimation</span>
+            <span>• Mutual NDA protection</span>
+            <span>• India hub &bull; Global delivery</span>
         </p>
     </div>
 
-    <!-- Section 2: Hero Visual (Agency -> RS -> Client Pipeline) -->
+    <!-- Section 2: Hero Visual (Partner -> RS Orange Tech -> Delivered Solution) -->
     <div class="agency-hero-visual">
         <div class="pipeline-card">
             <div class="pipeline-step step-agency">
                 <span class="step-icon" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F47721" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M9 12h12"/></svg>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F47721" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 </span>
-                <h4>Your Agency / Studio</h4>
-                <p>Client Relationship / Strategy / Creative Direction</p>
+                <h4>Partner Introduces Opportunity</h4>
+                <p>Client Needs Website, SaaS, eCommerce, CRM, ERP or AI</p>
             </div>
-            
+
             <div class="pipeline-connector">
                 <span class="connector-arrow" aria-hidden="true">&rarr;</span>
                 <span class="connector-label">Mutual NDA</span>
@@ -120,85 +116,194 @@
                 <span class="step-icon" aria-hidden="true">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F47721" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                 </span>
-                <h4>RS Orange Tech</h4>
-                <p>Full-Stack Engineering / Integrations / QA</p>
+                <h4>RS Orange Tech Executes</h4>
+                <p>Estimation, Architecture, Full-Stack Build, QA &amp; Support</p>
             </div>
 
             <div class="pipeline-connector">
                 <span class="connector-arrow" aria-hidden="true">&rarr;</span>
-                <span class="connector-label">White-Label</span>
+                <span class="connector-label">Agreed Terms</span>
             </div>
 
             <div class="pipeline-step step-client">
                 <span class="step-icon" aria-hidden="true">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F47721" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                 </span>
-                <h4>Your Client</h4>
-                <p>Delivered Confidentially Under Your Brand</p>
+                <h4>Shared Business Growth</h4>
+                <p>Successful Client Delivery &amp; Agreed Partner Benefit</p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Section 3: The Core Message -->
+<!-- Section 3: How Our Partnership Model Works (6 Clear Steps) -->
+<section class="partnership-timeline-section">
+    <div class="partnership-timeline-container">
+        <div class="section-head text-center">
+            <p class="eyebrow">OUR PARTNERSHIP MODEL</p>
+            <h2>Turn Client Requirements Into Delivered Software Projects</h2>
+            <p class="section-subtext">Bring us qualified client opportunities across India and international markets—we handle the engineering lifecycle from estimation to post-launch support.</p>
+        </div>
+
+        <div class="partnership-steps-six">
+            <article class="ps-step-card">
+                <span class="ps-step-label">Step One</span>
+                <h3>Identify Client Need</h3>
+                <p>Partner identifies a client requiring website, web application, eCommerce, CRM, ERP, AI, or custom software development.</p>
+            </article>
+            <article class="ps-step-card">
+                <span class="ps-step-label">Step Two</span>
+                <h3>Introduce the Opportunity</h3>
+                <p>Partner shares the opportunity or project brief confidentially with RS Orange Tech under Mutual NDA.</p>
+            </article>
+            <article class="ps-step-card">
+                <span class="ps-step-label">Step Three</span>
+                <h3>Estimate &amp; Plan</h3>
+                <p>RS Orange Tech evaluates technical requirements, architecture, and prepares transparent estimates and proposals.</p>
+            </article>
+            <article class="ps-step-card">
+                <span class="ps-step-label">Step Four</span>
+                <h3>Agree on Terms</h3>
+                <p>Both parties align in writing on commercial structure, timeline milestones, and communication responsibilities.</p>
+            </article>
+            <article class="ps-step-card">
+                <span class="ps-step-label">Step Five</span>
+                <h3>Execute &amp; Deliver</h3>
+                <p>Our engineering team builds, tests, deploys, and supports the completed software solution.</p>
+            </article>
+            <article class="ps-step-card">
+                <span class="ps-step-label">Step Six</span>
+                <h3>Agreed Partner Benefit</h3>
+                <p>Partner receives the mutually agreed referral commission, revenue share, or commercial margin.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- Section 4: Three Partnership Models (A, B, C) -->
 <section class="core-message-section">
     <div class="core-message-container">
         <div class="section-head text-center">
-            <p class="eyebrow">HOW WE WORK</p>
-            <h2>You Lead the Client Relationship. We Engineer Behind the Scenes.</h2>
-            <p class="section-subtext">Your agency does not need to recruit a full-time hire every time a specialized technical brief lands. RS Orange Tech plugs into your workflow as a confidential technical team — aligning on realistic scope, technology stack compatibility, and reliable milestone delivery under your brand.</p>
+            <p class="eyebrow">PARTNERSHIP MODELS</p>
+            <h2>Three Commercial Ways to Collaborate on Client Projects</h2>
+            <p class="section-subtext">Expand your service portfolio without building an in-house engineering team. Choose the collaboration arrangement that matches how you manage client accounts—with commercial terms always confirmed by mutual agreement.</p>
         </div>
 
-        <div class="core-message-grid">
-            <div class="core-card">
-                <h3>You Own Client Strategy</h3>
-                <p>Your agency or consultancy leads discovery, branding, UX creative direction, client communication, and commercial margin.</p>
-            </div>
-            
-            <div class="core-card">
-                <h3>We Execute Under NDA</h3>
-                <p>Our engineers build inside your Git repositories and staging workflows covering backend, frontend, e-commerce, APIs, mobile, AI, and QA.</p>
-            </div>
+        <div class="partnership-models-three">
+            <article class="pm-card">
+                <span class="pm-card-badge">Model A</span>
+                <h3>Referral Partnership</h3>
+                <ul>
+                    <li>Introduce potential clients or software development projects directly to RS Orange Tech.</li>
+                    <li>RS Orange Tech handles technical discovery, estimation, client proposals, engineering, and delivery.</li>
+                    <li>Partner earns an agreed referral commission based on the mutually contracted engagement.</li>
+                    <li>Commission structure and payout milestones are agreed clearly in writing before starting.</li>
+                </ul>
+            </article>
 
-            <div class="core-card">
-                <h3>You Deliver With Confidence</h3>
-                <p>Zero public disclosure and zero direct client outreach — protecting your client confidentiality across one-off builds and multi-year retainers.</p>
-            </div>
+            <article class="pm-card">
+                <span class="pm-card-badge">Model B</span>
+                <h3>White-Label Project Delivery</h3>
+                <ul>
+                    <li>Your agency brings a client&rsquo;s software, web, commerce, or AI project to RS Orange Tech.</li>
+                    <li>Our team engineers and delivers the solution confidentially under your agency&rsquo;s branding.</li>
+                    <li>NDA confidentiality, staging previews, and client communication boundaries are set in advance.</li>
+                    <li>Commercial pricing and technical delivery responsibilities are agreed clearly prior to kickoff.</li>
+                </ul>
+            </article>
+
+            <article class="pm-card">
+                <span class="pm-card-badge">Model C</span>
+                <h3>Strategic Business Partnership</h3>
+                <ul>
+                    <li>Designed for long-term collaboration with digital agencies, IT firms, and business consultants.</li>
+                    <li>Collaborate on joint technical bids, enterprise CRM/ERP deals, and ongoing product builds.</li>
+                    <li>Operate under mutually agreed revenue-sharing or project-based commercial arrangements.</li>
+                    <li>Build recurring multi-project delivery momentum supported by a single senior engineering team.</li>
+                </ul>
+            </article>
         </div>
     </div>
 </section>
 
-<!-- Section 4: Why Agencies Partner With Us -->
+<!-- Section 5: Who We Are Looking For (All 7 Partner Types) -->
+<section class="who-we-work-with">
+    <div class="www-container">
+        <div class="section-head text-center">
+            <p class="eyebrow">WHO WE ARE LOOKING FOR</p>
+            <h2>Built for Partners Who Bring Client Opportunities &amp; Grow Alongside Us</h2>
+            <p class="section-subtext">Partners introduce or manage client relationships and project opportunities while RS Orange Tech handles technical estimation, architecture, software delivery, and ongoing support.</p>
+        </div>
+
+        <div class="www-grid">
+            <article class="www-card">
+                <span class="www-tag">GROWTH &amp; CAMPAIGNS</span>
+                <h3>Digital Marketing Agencies</h3>
+                <p>When marketing clients ask for custom landing systems, conversion-ready websites, CRM integrations, or eCommerce builds, introduce the opportunity and deliver complete technology without turning work away.</p>
+            </article>
+
+            <article class="www-card">
+                <span class="www-tag">DESIGN &amp; UX</span>
+                <h3>Web Design &amp; Creative Agencies</h3>
+                <p>Your studio leads brand direction and Figma UX while RS Orange Tech handles complex backend engineering, custom Laravel or headless Next.js portals, eCommerce checkouts, and technical QA.</p>
+            </article>
+
+            <article class="www-card">
+                <span class="www-tag">TECHNICAL PARTNERS</span>
+                <h3>Software Development Companies</h3>
+                <p>Collaborate with us when client requests require specialized Laravel, Magento 2, CRM/ERP, RAG/LLM, or cross-stack delivery—either jointly or as a structured white-label project partner.</p>
+            </article>
+
+            <article class="www-card">
+                <span class="www-tag">SYSTEM ADVISORY</span>
+                <h3>IT Consulting Firms</h3>
+                <p>Your consultants advise enterprise and mid-market accounts on transformation, while RS Orange Tech executes custom software, API middleware bridges, ERP portals, and workflow automation.</p>
+            </article>
+
+            <article class="www-card">
+                <span class="www-tag">BUSINESS NETWORKS</span>
+                <h3>Independent Business Development Professionals</h3>
+                <p>Have active relationships with founders and corporate buyers seeking software or web solutions? Introduce qualified opportunities and earn an agreed referral commission while our team manages delivery.</p>
+            </article>
+
+            <article class="www-card">
+                <span class="www-tag">GLOBAL AGENCIES</span>
+                <h3>International Technology Agencies</h3>
+                <p>Partner from the US, UK, Canada, Australia, UAE, or Europe with overlapping collaboration hours, transparent project estimation, and structured remote delivery from India.</p>
+            </article>
+
+            <article class="www-card">
+                <span class="www-tag">CORPORATE NETWORKS</span>
+                <h3>Business Consultants with Corporate Client Networks</h3>
+                <p>Help corporate clients replace fragmented spreadsheets with custom CRM, ERP, billing, or AI automation platforms backed by reliable estimation and post-launch technical support.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- Section 6: Why Partner With RS Orange Tech -->
 <section class="why-agencies-section">
     <div class="why-agencies-container">
         <div class="section-head text-center">
-            <p class="eyebrow">PARTNERSHIP BENEFITS</p>
-            <h2>Flexible Engineering Capacity Without Fixed Payroll Overhead</h2>
+            <p class="eyebrow">WHY PARTNER WITH US</p>
+            <h2>Expand Your Service Portfolio Without Building an In-House Engineering Team.</h2>
         </div>
 
         <div class="why-agencies-grid">
             <div class="benefit-card">
                 <div class="benefit-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
                 </div>
-                <h3>Flexible Project Capacity</h3>
-                <p>Scale engineering capacity responsibly across peak client demand without inflating fixed monthly payroll during quieter quarters.</p>
-            </div>
-
-            <div class="benefit-card">
-                <div class="benefit-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                </div>
-                <h3>Dedicated Developers &amp; Leads</h3>
-                <p>Add dedicated full-stack, Laravel, PHP, React/Next.js, or e-commerce engineers scoped cleanly to your studio’s active backlog.</p>
+                <h3>Transparent Project Estimation</h3>
+                <p>Bring us a client brief, RFP, or Figma prototype and receive clear technical scope breakdowns, milestones, and realistic timelines to support your commercial discussion.</p>
             </div>
 
             <div class="benefit-card">
                 <div class="benefit-icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                 </div>
-                <h3>Existing Stack Compatibility</h3>
-                <p>We adapt to your client’s approved stack — Laravel, PHP, Node.js, React, Next.js, WordPress, Shopify, Magento, or Flutter — rather than forcing rewrites.</p>
+                <h3>End-to-End Engineering Delivery</h3>
+                <p>From architecture design and backend APIs to frontend responsiveness, automated testing, and deployment—our engineers take complete responsibility for build quality.</p>
             </div>
 
             <div class="benefit-card">
@@ -206,452 +311,144 @@
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 </div>
                 <h3>NDA &amp; Client Confidentiality</h3>
-                <p>Mutual Non-Disclosure Agreements safeguard project briefs, repositories, credentials, and end-client identities with strict white-label boundaries.</p>
+                <p>Mutual Non-Disclosure Agreements protect your partner network, client introductions, credentials, and intellectual property across every engagement.</p>
             </div>
 
             <div class="benefit-card">
                 <div class="benefit-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                 </div>
-                <h3>Project-Based or Retainer Fit</h3>
-                <p>Collaborate through milestone-scoped project builds for new client wins or predictable dedicated developer retainers for steady production flow.</p>
+                <h3>Have Clients Needing Dedicated Execution?</h3>
+                <p>Have clients who need dedicated developers or custom software development? Let&rsquo;s collaborate under agreed partnership terms with full engineering oversight.</p>
+            </div>
+
+            <div class="benefit-card">
+                <div class="benefit-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                </div>
+                <h3>India &amp; International Collaboration</h3>
+                <p>Remote engineering delivered from India with scheduled communication overlap across IST, US EST, UK GMT, UAE GST, and Australian AEST time zones.</p>
             </div>
 
             <div class="benefit-card">
                 <div class="benefit-icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                 </div>
-                <h3>Long-Term Technical Partnerships</h3>
-                <p>Build enduring continuity across launches, security updates, ERP integrations, and ongoing client care with the engineers who shipped the code.</p>
+                <h3>Ongoing Technical Support</h3>
+                <p>Every delivered client platform can transition cleanly into ongoing maintenance, security patching, and feature iteration so client relationships stay strong post-launch.</p>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Section 5: Services For Agencies -->
+<!-- Section 7: Client Development Opportunities You Can Bring -->
 <section class="agency-services-section">
     <div class="agency-services-container">
         <div class="section-head text-center">
-            <p class="eyebrow">SERVICES</p>
-            <h2>Development Services Your Agency Can Outsource to Us</h2>
-            <p class="section-subtext">Outsource specific development components or complete end-to-end engineering tasks.</p>
+            <p class="eyebrow">PROJECT CAPABILITIES</p>
+            <h2>Client Development Opportunities You Can Bring to RS Orange Tech</h2>
+            <p class="section-subtext">Partner on complete turnkey client builds or specialized engineering modules across web, commerce, enterprise software, and AI.</p>
         </div>
 
         <div class="agency-services-grid">
             <div class="as-card">
-                <h3>Web Development</h3>
+                <h3>Website &amp; Web App Development</h3>
                 <ul>
-                    <li>Business websites & landing pages</li>
-                    <li>SaaS platforms & portals</li>
-                    <li>Custom client dashboards</li>
-                    <li>Admin back-offices & workflows</li>
+                    <li>Corporate business websites &amp; conversion portals</li>
+                    <li>Multi-tenant SaaS platforms &amp; client dashboards</li>
+                    <li>Laravel, PHP, Node.js, React &amp; Next.js applications</li>
+                    <li>Role-based admin back-offices &amp; workflows</li>
                 </ul>
             </div>
 
             <div class="as-card">
-                <h3>E-commerce</h3>
+                <h3>eCommerce &amp; Adobe Commerce</h3>
                 <ul>
-                    <li>WooCommerce & WordPress e-shops</li>
-                    <li>Shopify customizations & APIs</li>
-                    <li>Magento / Adobe Commerce platforms</li>
-                    <li>Custom multi-gateway checkouts</li>
+                    <li>Magento 2 / Adobe Commerce stores &amp; custom modules</li>
+                    <li>Shopify customizations &amp; B2B wholesale portals</li>
+                    <li>WooCommerce platforms &amp; custom checkout flows</li>
+                    <li>Payment gateway, shipping &amp; ERP order sync</li>
                 </ul>
             </div>
 
             <div class="as-card">
-                <h3>Custom Software</h3>
+                <h3>CRM, ERP &amp; Custom Software</h3>
                 <ul>
-                    <li>Business workflow software</li>
-                    <li>CRM & ERP configurations</li>
-                    <li>Internal business tools</li>
-                    <li>Database migrations & scripts</li>
+                    <li>Custom CRM lead &amp; quotation pipelines</li>
+                    <li>ERP inventory, procurement &amp; invoicing portals</li>
+                    <li>HR, payroll &amp; document automation systems</li>
+                    <li>Legacy platform modernization &amp; migrations</li>
                 </ul>
             </div>
 
             <div class="as-card">
-                <h3>Mobile Development</h3>
-                <ul>
-                    <li>iOS & Android native apps</li>
-                    <li>Flutter cross-platform apps</li>
-                    <li>React Native mobile applications</li>
-                    <li>REST API-connected app builds</li>
-                </ul>
-            </div>
-
-            <div class="as-card">
-                <h3>AI Development</h3>
+                <h3>AI &amp; Agentic AI Systems</h3>
                 <ul>
                     <li>LLM integrations (OpenAI, Claude, Gemini)</li>
-                    <li>Smart AI chatbots & virtual assistants</li>
-                    <li>Workflows & data automation tools</li>
-                    <li>Vector database & search setups</li>
+                    <li>RAG knowledge assistants over business docs</li>
+                    <li>CRM &amp; workflow automation pipelines</li>
+                    <li>AI-assisted customer support workflows</li>
                 </ul>
             </div>
 
             <div class="as-card">
-                <h3>API & Integrations</h3>
+                <h3>Mobile App Development</h3>
                 <ul>
-                    <li>Custom API integrations & middleware</li>
-                    <li>CRM, ERP, and payment connections</li>
-                    <li>Headless CMS connectors</li>
-                    <li>Automated webhooks & synchronization</li>
+                    <li>iOS &amp; Android native mobile applications</li>
+                    <li>Flutter &amp; React Native cross-platform builds</li>
+                    <li>API-connected customer &amp; operations apps</li>
+                    <li>Store preparation &amp; post-launch updates</li>
                 </ul>
             </div>
 
             <div class="as-card">
-                <h3>Maintenance & Support</h3>
+                <h3>API Integration &amp; Maintenance</h3>
                 <ul>
-                    <li>Emergency bug fixing & security updates</li>
-                    <li>Performance caching & speed audits</li>
-                    <li>Server monitoring & platform updates</li>
-                    <li>Retainer-based ongoing updates</li>
+                    <li>Custom REST &amp; GraphQL API engineering</li>
+                    <li>CRM, ERP, accounting &amp; webhook bridges</li>
+                    <li>Performance tuning, security patches &amp; audits</li>
+                    <li>Long-term post-launch technical support</li>
                 </ul>
             </div>
         </div>
     </div>
 </section>
 
-<!-- Section 6: Technology Flexibility -->
-<section class="tech-home premium-tech">
-    <div class="tech-section-head">
-        <p class="eyebrow">COMPATIBILITY</p>
-        <h2>We Work With Your Technology Stack</h2>
-        <p>Already have a project specification or an existing codebase? That's fine. Our engineers can work with your existing technology stack instead of forcing you into a specific platform.</p>
-        <a class="button primary" href="{{ route('technologies') }}">Explore Full Technology Guide</a>
-    </div>
-    
-    <div class="tech-categories">
-        <div class="tech-category">
-            <h3>Frontend</h3>
-            <div class="tech-grid">
-                <span>React</span>
-                <span>Next.js</span>
-                <span>Angular</span>
-                <span>Vue</span>
-                <span>HTML/CSS/JavaScript</span>
-            </div>
-        </div>
-        
-        <div class="tech-category">
-            <h3>Backend</h3>
-            <div class="tech-grid">
-                <span>PHP</span>
-                <span>Laravel</span>
-                <span>Node.js</span>
-                <span>Python</span>
-                <span>Java</span>
-                <span>.NET</span>
-            </div>
-        </div>
-        
-        <div class="tech-category">
-            <h3>Mobile</h3>
-            <div class="tech-grid">
-                <span>Flutter</span>
-                <span>React Native</span>
-                <span>Kotlin</span>
-                <span>Swift</span>
-            </div>
-        </div>
-        
-        <div class="tech-category">
-            <h3>E-commerce</h3>
-            <div class="tech-grid">
-                <span>WooCommerce</span>
-                <span>Shopify</span>
-                <span>Magento</span>
-                <span>Adobe Commerce</span>
-            </div>
-        </div>
-        
-        <div class="tech-category">
-            <h3>AI</h3>
-            <div class="tech-grid">
-                <span>OpenAI</span>
-                <span>Claude</span>
-                <span>Gemini</span>
-                <span>LangChain</span>
-            </div>
-        </div>
-        
-        <div class="tech-category">
-            <h3>Cloud / DevOps</h3>
-            <div class="tech-grid">
-                <span>AWS</span>
-                <span>Docker</span>
-                <span>Kubernetes</span>
-                <span>Cloudflare</span>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Section 7: Our AI-Assisted Development Approach -->
-<section class="ai-development-block">
-    <div class="ai-development-container">
-        <div class="ai-block-copy">
-            <p class="eyebrow">MODERN DEVELOPMENT</p>
-            <h2>Modern Development. Human Engineering.</h2>
-            <p>Our engineers use modern AI-assisted development tools to accelerate research, coding, debugging, testing and documentation. AI helps our team move faster, while architecture, security, code quality and final engineering decisions remain under experienced human oversight.</p>
-        </div>
-        <div class="ai-block-badge" aria-hidden="true">
-            <div class="ai-badge-circle">
-                <span>AI</span>
-                <div class="ai-badge-orbit"></div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Section 8: How the Partnership Works -->
-<section class="partnership-timeline-section">
-    <div class="partnership-timeline-container">
-        <div class="section-head text-center">
-            <p class="eyebrow">ROADMAP</p>
-            <h2>How the Partnership Works</h2>
-            <p class="section-subtext">A simple, transparent onboarding workflow from intake to release.</p>
-        </div>
-
-        <div class="timeline-wrapper">
-            <div class="timeline-line" aria-hidden="true"></div>
-            <div class="timeline-steps">
-                <div class="timeline-step-item">
-                    <span class="step-num">01</span>
-                    <h4>Share Requirements</h4>
-                    <p>Send project scope, designs (Figma), spec sheets, or requirements.</p>
-                </div>
-                <div class="timeline-step-item">
-                    <span class="step-num">02</span>
-                    <h4>Technical Review</h4>
-                    <p>Our engineering team evaluates complexity, stack, and delivery schedule.</p>
-                </div>
-                <div class="timeline-step-item">
-                    <span class="step-num">03</span>
-                    <h4>Scope & Plan</h4>
-                    <p>We align on milestones, developers, delivery dates, and expectations.</p>
-                </div>
-                <div class="timeline-step-item">
-                    <span class="step-num">04</span>
-                    <h4>Develop & QA</h4>
-                    <p>We build, code, perform code-reviews, and test cross-device functionality.</p>
-                </div>
-                <div class="timeline-step-item">
-                    <span class="step-num">05</span>
-                    <h4>Deploy & Deliver</h4>
-                    <p>You review the build and deliver the final product to your client.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Section 9: Engagement Models -->
-<section class="engagement-models-section">
-    <div class="engagement-models-container">
-        <div class="section-head text-center">
-            <p class="eyebrow">ENGAGEMENT MODELS</p>
-            <h2>Choose the Partnership Model That Fits Your Agency</h2>
-        </div>
-
-        <div class="engagement-grid">
-            <div class="engagement-card">
-                <h3>Project-Based</h3>
-                <p class="model-badge">Fixed Scope</p>
-                <p class="engagement-desc">Ideal for fixed-scope builds, landing pages, website migrations, and e-commerce setups with clear deliverables.</p>
-                <a class="button premium-ghost font-sm" href="#partnership-form">Discuss a Project</a>
-            </div>
-
-            <div class="engagement-card">
-                <h3>Dedicated Developer</h3>
-                <p class="model-badge">Hourly / Month</p>
-                <p class="engagement-desc">Add an experienced PHP, Laravel, React or Shopify developer directly to your Slack/Jira team for capacity overflow.</p>
-                <a class="button premium-ghost font-sm" href="#partnership-form">Request Developer</a>
-            </div>
-
-            <div class="engagement-card">
-                <h3>Dedicated Team</h3>
-                <p class="model-badge">Full Engineering</p>
-                <p class="engagement-desc">Deploy a cross-functional development team comprising frontend, backend, QA, and DevOps specialists.</p>
-                <a class="button premium-ghost font-sm" href="#partnership-form">Build a Team</a>
-            </div>
-
-            <div class="engagement-card">
-                <h3>Ongoing Retainer</h3>
-                <p class="model-badge">Monthly Maintenance</p>
-                <p class="engagement-desc">Get ongoing development retainers for legacy application updates, monthly bug checks, and SEO updates.</p>
-                <a class="button premium-ghost font-sm" href="#partnership-form">Become a Partner</a>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Section 10: White-Label Workflow -->
-<section class="white-label-workflow-section">
-    <div class="wl-workflow-container">
-        <div class="section-head text-center">
-            <p class="eyebrow">BEHIND THE SCENES</p>
-            <h2>Your Brand. Your Client. Your Relationship.</h2>
-            <p class="section-subtext">We operate as a quiet, behind-the-scenes technical team. All communication, deliverables, and platforms remain securely under your banner.</p>
-        </div>
-
-        <div class="workflow-flow-diagram">
-            <div class="flow-step">
-                <span class="flow-num">1</span>
-                <p>Agency receives the client request</p>
-            </div>
-            <div class="flow-connector" aria-hidden="true">➔</div>
-            <div class="flow-step">
-                <span class="flow-num">2</span>
-                <p>Agency sends technical specs to us</p>
-            </div>
-            <div class="flow-connector" aria-hidden="true">➔</div>
-            <div class="flow-step">
-                <span class="flow-num">3</span>
-                <p>RS Orange Tech handles the engineering</p>
-            </div>
-            <div class="flow-connector" aria-hidden="true">➔</div>
-            <div class="flow-step">
-                <span class="flow-num">4</span>
-                <p>Agency manages client approvals</p>
-            </div>
-            <div class="flow-connector" aria-hidden="true">➔</div>
-            <div class="flow-step">
-                <span class="flow-num">5</span>
-                <p>Completed product delivered to client</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Section 11: Who We Work With -->
-<section class="who-we-work-with">
-    <div class="www-container">
-        <div class="section-head text-center">
-            <p class="eyebrow">WHO WE PARTNER WITH</p>
-            <h2>Built for International Agencies, Studios, Consultancies &amp; Independent Leads</h2>
-            <p class="section-subtext">Confidential white-label engineering structured around how each partner type plans, sells, and delivers client work.</p>
-        </div>
-
-        <div class="www-grid">
-            <div class="www-card">
-                <span class="www-tag">FULL-SERVICE DIGITAL</span>
-                <h3>Digital Agencies</h3>
-                <p>Extend internal engineering teams across custom web platforms, client portals, e-commerce, and multi-system API integrations during overlapping peak projects.</p>
-            </div>
-
-            <div class="www-card">
-                <span class="www-tag">ENGINEERING OVERFLOW</span>
-                <h3>Web Development Agencies</h3>
-                <p>Plug specialized Laravel, PHP, Node.js, React/Next.js, WordPress, or Magento engineers straight into your Git branches and Jira workflows under white-label NDA.</p>
-            </div>
-
-            <div class="www-card">
-                <span class="www-tag">DESIGN-TO-CODE</span>
-                <h3>Creative Studios</h3>
-                <p>Turn Figma brand systems, responsive prototypes, and interactive campaigns into clean, fast production builds while your team focuses on art direction and UX.</p>
-            </div>
-
-            <div class="www-card">
-                <span class="www-tag">CAMPAIGN &amp; CONVERSION</span>
-                <h3>Marketing Agencies</h3>
-                <p>Implement conversion landing pages, CRM/webhook lead routing, SEO technical repairs, and analytics-ready storefronts reliably behind your client strategy.</p>
-            </div>
-
-            <div class="www-card">
-                <span class="www-tag">ENTERPRISE ADVISORY</span>
-                <h3>Software Consultancies</h3>
-                <p>Add dedicated engineering pods to execute approved architectural blueprints, ERP/CRM integrations, legacy modernization, and AI workflow automation.</p>
-            </div>
-
-            <div class="www-card">
-                <span class="www-tag">SOLO ARCHITECTS &amp; PMs</span>
-                <h3>Freelancers &amp; Independent Consultants</h3>
-                <p>Take on full-stack scopes confidently when you handle strategy or design — relying on us for backend databases, APIs, QA, and ongoing client maintenance.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Section 12: What You Can Send Us -->
-<section class="onboarding-scope-section">
-    <div class="onboarding-scope-container">
-        <div class="section-head text-center">
-            <p class="eyebrow">EASY ONBOARDING</p>
-            <h2>Have a Project Already? Send Us What You Have.</h2>
-            <p class="section-subtext">You don't need a perfectly prepared specification. Send whatever you have and we'll help identify the technical requirements.</p>
-        </div>
-
-        <div class="scope-grid">
-            <div class="scope-item">Figma designs</div>
-            <div class="scope-item">Wireframes & Mockups</div>
-            <div class="scope-item">Existing codebase links</div>
-            <div class="scope-item">Client project briefs</div>
-            <div class="scope-item">Legacy site URLs</div>
-            <div class="scope-item">Technical specifications</div>
-            <div class="scope-item">API documentation</div>
-            <div class="scope-item">Feature wishlists</div>
-        </div>
-
-        <div class="text-center" style="margin-top: 40px;">
-            <a class="button primary" href="#partnership-form">Send Project Details</a>
-        </div>
-    </div>
-</section>
-
-<!-- Section 13: Case Studies -->
+<!-- Section 8: Portfolio / Proof of Execution -->
 <section class="live-portfolio-section" id="portfolio" aria-labelledby="portfolio-heading">
     <div class="live-portfolio-head">
-        <p class="eyebrow">PORTFOLIO</p>
-        <h2 id="portfolio-heading">Projects We've Built</h2>
-        <p>A selection of web applications, platforms, and commerce systems delivered by our technical team.</p>
+        <p class="eyebrow">SELECTED ENGINEERING WORK</p>
+        <h2 id="portfolio-heading">Platforms &amp; Systems Built by Our Team</h2>
+        <p>Representative web applications, SaaS tools, EdTech portals, and commerce platforms engineered at RS Orange Tech.</p>
     </div>
     <div class="live-portfolio-wrap">
         <button class="live-portfolio-nav live-portfolio-prev" type="button" aria-label="Previous project" data-portfolio-prev>&lsaquo;</button>
         <div class="live-portfolio-track" data-portfolio-track>
         @foreach ($projects->take(6) as $project)
             @php
-                $projectImage = is_object($project) ? ($project->image ?? 'design.png') : ($project['image'] ?? 'design.png');
+                $rawImg = is_object($project) ? ($project->image ?? 'design.png') : ($project['image'] ?? 'design.png');
                 $projectTitle = is_object($project) ? ($project->title ?? 'Project') : ($project['title'] ?? 'Project');
                 $projectCategory = is_object($project) ? ($project->category ?? 'Case Study') : ($project['category'] ?? 'Case Study');
                 $projectBody = is_object($project) ? ($project->excerpt ?? ($project->body ?? 'Project details coming soon.')) : ($project['excerpt'] ?? ($project['body'] ?? 'Project details coming soon.'));
                 $projectSlug = is_object($project) && isset($project->slug) ? $project->slug : \Illuminate\Support\Str::slug($projectTitle);
+                $fallbackImg = config("case_studies.projects.{$projectSlug}.fallback_image", 'design.png');
+                $projectImage = is_file(public_path('site-assets/' . ltrim((string) $rawImg, '/')))
+                    ? ltrim((string) $rawImg, '/')
+                    : $fallbackImg;
                 $projectUrl = route('portfolio.show', ['slug' => $projectSlug]);
                 $projectTech = is_object($project) ? (explode(',', $project->tech_stack ?? '') ?: []) : ($project['tech'] ?? []);
-                
-                // Determine a clean project type based on tech/title
-                $projectType = 'Custom Build';
-                $techStr = implode(' ', $projectTech);
-                if (stripos($techStr, 'Laravel') !== false || stripos($projectTitle, 'WaBizFlow') !== false || stripos($projectTitle, 'VidyaPilot') !== false) {
-                    $projectType = 'Laravel Application';
-                } elseif (stripos($techStr, 'WordPress') !== false) {
-                    $projectType = 'WordPress Site';
-                } elseif (stripos($techStr, 'Shopify') !== false) {
-                    $projectType = 'E-commerce Store';
-                }
             @endphp
             <article class="live-portfolio-card">
                 <div class="live-portfolio-image">
-                    <x-site-picture :path="'site-assets/' . $projectImage" :alt="$projectTitle . ' screenshot by RS ORANGETECH'" />
-                    <div class="corner-accents"></div>
-                    @if ($projectTech)
-                        <div class="tech-overlay">
-                            <h3>Technologies Used</h3>
-                            <div class="tech-tags">
-                                @foreach (array_slice($projectTech, 0, 4) as $tech)
-                                    <span>{{ trim($tech) }}</span>
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
+                    <x-site-picture :path="'site-assets/' . $projectImage" :alt="$projectTitle . ' screenshot by RS Orange Tech'" />
                 </div>
                 <div class="live-portfolio-content">
                     <div class="project-meta-row">
                         <span class="project-tag">{{ $projectCategory }}</span>
-                        <span class="project-type">{{ $projectType }}</span>
                     </div>
                     <h3>{{ $projectTitle }}</h3>
                     <p>{{ \Illuminate\Support\Str::limit(strip_tags($projectBody), 140) }}</p>
-                    <a href="{{ $projectUrl }}">Explore Case Study <span aria-hidden="true">-&gt;</span></a>
+                    <a href="{{ $projectUrl }}">View Case Study <span aria-hidden="true">&rarr;</span></a>
                 </div>
             </article>
         @endforeach
@@ -660,99 +457,50 @@
     </div>
 </section>
 
-<!-- Section 14: Trust / Credibility bar -->
-<section class="trust-bar-section">
-    <div class="trust-bar-container">
-        <div class="trust-bar-intro">
-            <h3>Disciplined Agency Delivery Standards</h3>
-            <p>Our engineers adapt cleanly to your agency workflow, coding standards, and client confidentiality requirements.</p>
-        </div>
-        <div class="trust-bar-stats">
-            <div class="trust-stat-item">
-                <div class="stat-num">NDA</div>
-                <div class="stat-lbl">White-Label &amp; Full IP Protection</div>
-            </div>
-            <div class="trust-stat-item">
-                <div class="stat-num">Global</div>
-                <div class="stat-lbl">US &bull; UK &bull; CA &bull; AU &bull; UAE &bull; EU</div>
-            </div>
-            <div class="trust-stat-item">
-                <div class="stat-num">Sync</div>
-                <div class="stat-lbl">EST &bull; GMT &bull; GST &bull; AEST Overlap</div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Section 15: FAQ Section -->
+<!-- Section 9: Partnership FAQ -->
 <section class="faq-container-section">
     <div class="faq-inner-container">
         <div class="section-head text-center">
-            <p class="eyebrow">QUESTIONS & ANSWERS</p>
-            <h2>Frequently Asked Questions</h2>
+            <p class="eyebrow">PARTNERSHIP FAQ</p>
+            <h2>Frequently Asked Partnership Questions</h2>
         </div>
 
         <div class="faq-list-block">
             <article class="faq-item">
-                <h3>Do you work with agencies as a white-label development partner?</h3>
-                <p>Yes. We operate as a quiet technical back-office. All code, files, and deployment pipelines remain under your brand, and we sign an NDA before reviewing any codebase or specs.</p>
+                <h3>How does the RS Orange Tech Agency Partnership Program work?</h3>
+                <p>Digital agencies, IT consultants, software companies, and independent business development partners introduce or bring client software development projects to RS Orange Tech. Our engineers evaluate scope, prepare estimates, build the solution, and provide ongoing support under mutually agreed commercial terms.</p>
             </article>
 
             <article class="faq-item">
-                <h3>Can you work with our existing developers?</h3>
-                <p>Yes. Our developers can integrate with your team's Slack, Jira, GitHub/GitLab, or project management boards, serving as a clean extension of your engineering department.</p>
+                <h3>Can we earn a referral commission by introducing a client project?</h3>
+                <p>Yes. Under our Referral Partnership model, partners introduce client opportunities and receive a mutually agreed referral commission once contracted milestones proceed. Commission structures are agreed in writing per partnership—we never make blanket fixed-income guarantees.</p>
             </article>
 
             <article class="faq-item">
-                <h3>Can you work with an existing codebase?</h3>
-                <p>Yes, subject to a technical review. We'll audit the code, dependencies, structure, and outstanding issues to establish a safe maintenance or expansion plan.</p>
+                <h3>Can RS Orange Tech execute client builds on a white-label basis?</h3>
+                <p>Yes. When an agency brings a client project and prefers RS Orange Tech to execute behind the agency&rsquo;s brand, we follow a structured White-Label Project Delivery arrangement under Mutual NDA with agreed communication boundaries.</p>
             </article>
 
             <article class="faq-item">
-                <h3>Can you work with our client's technology stack?</h3>
-                <p>Yes, provided it falls within our core stack (Laravel, PHP, Node, React, Vue, WooCommerce, Shopify, Mobile App platforms, and Cloud setups). We do not claim support for stacks outside our expertise.</p>
+                <h3>What types of software projects can we bring to RS Orange Tech?</h3>
+                <p>Partners bring custom websites, SaaS platforms, Laravel/PHP applications, React and Next.js builds, Magento / Shopify / WooCommerce stores, custom CRM &amp; ERP software, mobile apps, API integrations, and AI / RAG systems.</p>
             </article>
 
             <article class="faq-item">
-                <h3>Do you sign NDAs?</h3>
-                <p>Yes. We sign standard Non-Disclosure Agreements (NDAs) to protect your agency, your intellectual property, and your client relationships before project specs are shared.</p>
-            </article>
-
-            <article class="faq-item">
-                <h3>Can we start with a small project?</h3>
-                <p>Absolutely. We encourage agencies to start with a smaller, fixed-scope website or feature build to test our communication, code quality, and delivery speed.</p>
-            </article>
-
-            <article class="faq-item">
-                <h3>Do you provide dedicated developers?</h3>
-                <p>Yes. You can add a dedicated backend (Laravel/PHP), frontend (React/Vue), or full-stack developer to your team on a monthly retainer basis.</p>
-            </article>
-
-            <article class="faq-item">
-                <h3>Can you work directly with our project manager/designer?</h3>
-                <p>Yes. Our engineers work directly with your project managers, designers, or product owners. We can report status updates directly to them inside your workspace.</p>
-            </article>
-
-            <article class="faq-item">
-                <h3>Can you provide ongoing maintenance?</h3>
-                <p>Yes. We offer retainer packages covering regular updates, server monitoring, bug fixing, and continuous development support after project delivery.</p>
-            </article>
-
-            <article class="faq-item">
-                <h3>Which countries do you work with?</h3>
-                <p>We partner internationally with digital agencies across the United States, United Kingdom, Canada, Australia, United Arab Emirates, and Europe — maintaining daily EST, GMT, GST, and AEST collaboration overlap.</p>
+                <h3>Do you work with both Indian and international partners?</h3>
+                <p>Yes. Based in Uttar Pradesh, India, we collaborate smoothly with partners across India as well as international partners in the US, UK, Canada, Australia, UAE, and Europe with IST, EST, GMT, GST, and AEST overlap.</p>
             </article>
         </div>
     </div>
 </section>
 
-<!-- Section 16: Partnership Request Form -->
+<!-- Section 10: Partner & Project Submission Form -->
 <section class="partnership-form-section" id="partnership-form">
     <div class="partnership-form-container">
         <div class="section-head text-center">
-            <p class="eyebrow">START THE CONVERSATION</p>
-            <h2>Let's Talk About Your Next Project</h2>
-            <p class="section-subtext">Tell us a little about your agency and what kind of development support you're looking for.</p>
+            <p class="eyebrow">BECOME A PARTNER OR SUBMIT A PROJECT</p>
+            <h2>Apply for Partnership or Submit a Client Project</h2>
+            <p class="section-subtext">Share your details and the client development opportunity you would like us to estimate and deliver. All submissions are confidential.</p>
         </div>
 
         @if(session('status'))
@@ -778,138 +526,132 @@
 
         <form class="b2b-partnership-form" method="POST" action="{{ route('agency-partners.submit') }}">
             @csrf
-            <!-- Anti-spam honeypot -->
             <input type="text" name="my_custom_country_verify" style="display:none !important;" tabindex="-1" autocomplete="off">
 
             <div class="form-row">
                 <div class="form-group">
-                    <label for="form-name">Your Name <span class="required">*</span></label>
-                    <input type="text" id="form-name" name="name" value="{{ old('name') }}" placeholder="e.g. John Doe" required>
+                    <label for="form-name">Full Name <span class="required">*</span></label>
+                    <input type="text" id="form-name" name="name" value="{{ old('name') }}" placeholder="e.g. Alex Morgan" required>
                 </div>
-                
+
                 <div class="form-group">
-                    <label for="form-agency">Agency Name <span class="required">*</span></label>
-                    <input type="text" id="form-agency" name="agency_name" value="{{ old('agency_name') }}" placeholder="e.g. Pixel Agency" required>
+                    <label for="form-company">Company Name <span class="required">*</span></label>
+                    <input type="text" id="form-company" name="company_name" value="{{ old('company_name', old('agency_name')) }}" placeholder="e.g. Apex Digital Consulting" required>
                 </div>
             </div>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label for="form-email">Work Email <span class="required">*</span></label>
-                    <input type="email" id="form-email" name="email" value="{{ old('email') }}" placeholder="e.g. john@agency.com" required>
+                    <label for="form-email">Business Email <span class="required">*</span></label>
+                    <input type="email" id="form-email" name="email" value="{{ old('email') }}" placeholder="e.g. alex@company.com" required>
                 </div>
-                
+
                 <div class="form-group">
                     <label for="form-phone">Phone / WhatsApp</label>
-                    <input type="text" id="form-phone" name="phone" value="{{ old('phone') }}" placeholder="e.g. +1 555 123 4567">
+                    <input type="text" id="form-phone" name="phone" value="{{ old('phone') }}" placeholder="e.g. +1 555 234 5678 / +91 ...">
                 </div>
             </div>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label for="form-website">Agency / Consultancy Website</label>
-                    <input type="url" id="form-website" name="website" value="{{ old('website') }}" placeholder="e.g. https://agency.com">
+                    <label for="form-website">Website URL</label>
+                    <input type="url" id="form-website" name="website" value="{{ old('website') }}" placeholder="e.g. https://yourcompany.com">
                 </div>
-                
+
                 <div class="form-group">
-                    <label for="form-country">Country / Time Zone</label>
-                    <input type="text" id="form-country" name="country" value="{{ old('country') }}" placeholder="e.g. United Kingdom (GMT)">
-                </div>
-            </div>
-
-            <div class="form-group full-width">
-                <label for="form-partner-type">Partner Profile</label>
-                <select id="form-partner-type" name="partner_type">
-                    <option value="" @selected(old('partner_type') == '')>-- Select partner type (Optional) --</option>
-                    <option value="Digital Agency" @selected(old('partner_type') == 'Digital Agency')>Digital Agency</option>
-                    <option value="Web Development Agency" @selected(old('partner_type') == 'Web Development Agency')>Web Development Agency</option>
-                    <option value="Creative Studio" @selected(old('partner_type') == 'Creative Studio')>Creative Studio</option>
-                    <option value="Marketing Agency" @selected(old('partner_type') == 'Marketing Agency')>Marketing Agency</option>
-                    <option value="Software Consultancy" @selected(old('partner_type') == 'Software Consultancy')>Software Consultancy</option>
-                    <option value="Freelancer / Independent Consultant" @selected(old('partner_type') == 'Freelancer / Independent Consultant')>Freelancer / Independent Consultant</option>
-                </select>
-            </div>
-
-            <!-- Services Required Multi-select -->
-            <div class="form-group full-width">
-                <label>Services Required <span class="required">*</span> <span class="label-hint">(Select all that apply)</span></label>
-                <div class="checkbox-grid">
-                    @php
-                        $availableServices = [
-                            'Web Development',
-                            'E-commerce',
-                            'Custom Software',
-                            'Mobile App',
-                            'AI Development',
-                            'API Integration',
-                            'Maintenance',
-                            'Dedicated Developer',
-                            'Dedicated Team',
-                            'Other'
-                        ];
-                        $oldServices = old('services') ?? [];
-                    @endphp
-                    @foreach($availableServices as $service)
-                        <label class="checkbox-item">
-                            <input type="checkbox" name="services[]" value="{{ $service }}" @checked(in_array($service, $oldServices))>
-                            <span>{{ $service }}</span>
-                        </label>
-                    @endforeach
+                    <label for="form-country">Country</label>
+                    <input type="text" id="form-country" name="country" value="{{ old('country') }}" placeholder="e.g. United States, UK, India, UAE">
                 </div>
             </div>
 
             <div class="form-row">
-                <!-- Estimated Project Type -->
                 <div class="form-group">
-                    <label for="form-project-type">Estimated Project Size</label>
-                    <select id="form-project-type" name="project_type">
-                        <option value="" @selected(old('project_type') == '')>-- Select size --</option>
-                        <option value="Small Project" @selected(old('project_type') == 'Small Project')>Small Project ($2k - $5k USD)</option>
-                        <option value="Medium Project" @selected(old('project_type') == 'Medium Project')>Medium Project ($5k - $15k USD)</option>
-                        <option value="Large Project" @selected(old('project_type') == 'Large Project')>Large Project ($15k - $50k+ USD)</option>
-                        <option value="Ongoing Development" @selected(old('project_type') == 'Ongoing Development')>Ongoing Development Retainer</option>
-                        <option value="Not Sure Yet" @selected(old('project_type') == 'Not Sure Yet')>Not Sure Yet</option>
+                    <label for="form-partner-type">Partner Type</label>
+                    <select id="form-partner-type" name="partner_type">
+                        <option value="" @selected(old('partner_type') == '')>-- Select Partner Type --</option>
+                        <option value="Digital Agency" @selected(old('partner_type') == 'Digital Agency')>Digital Agency</option>
+                        <option value="Web Development Agency" @selected(old('partner_type') == 'Web Development Agency')>Web Development Agency</option>
+                        <option value="Software Company" @selected(old('partner_type') == 'Software Company')>Software Company</option>
+                        <option value="IT Consulting Firm" @selected(old('partner_type') == 'IT Consulting Firm')>IT Consulting Firm</option>
+                        <option value="Independent Business Development Partner" @selected(old('partner_type') == 'Independent Business Development Partner')>Independent Business Development Partner</option>
+                        <option value="Other" @selected(old('partner_type') == 'Other')>Other</option>
                     </select>
                 </div>
 
-                <!-- Preferred Engagement -->
                 <div class="form-group">
-                    <label for="form-engagement">Preferred Engagement</label>
-                    <select id="form-engagement" name="engagement">
-                        <option value="" @selected(old('engagement') == '')>-- Select model --</option>
-                        <option value="Project-Based" @selected(old('engagement') == 'Project-Based')>Project-Based</option>
-                        <option value="Dedicated Developer" @selected(old('engagement') == 'Dedicated Developer')>Dedicated Developer</option>
-                        <option value="Dedicated Team" @selected(old('engagement') == 'Dedicated Team')>Dedicated Team</option>
-                        <option value="Monthly Partnership" @selected(old('engagement') == 'Monthly Partnership')>Monthly Partnership</option>
-                        <option value="Not Sure" @selected(old('engagement') == 'Not Sure')>Not Sure</option>
+                    <label for="form-partnership-model">Partnership Model</label>
+                    <select id="form-partnership-model" name="partnership_model">
+                        <option value="" @selected(old('partnership_model') == '')>-- Select Partnership Model --</option>
+                        <option value="Referral Partnership" @selected(old('partnership_model') == 'Referral Partnership')>Referral Partnership</option>
+                        <option value="White-Label Project Delivery" @selected(old('partnership_model') == 'White-Label Project Delivery')>White-Label Project Delivery</option>
+                        <option value="Strategic Business Partnership" @selected(old('partnership_model') == 'Strategic Business Partnership')>Strategic Business Partnership</option>
+                        <option value="Not Sure Yet" @selected(old('partnership_model') == 'Not Sure Yet')>Not Sure Yet</option>
                     </select>
                 </div>
             </div>
 
-            <!-- Project Details -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="form-project-type">Project Type <span class="required">*</span></label>
+                    <select id="form-project-type" name="project_type" required>
+                        <option value="" @selected(old('project_type') == '')>-- Select Project Type --</option>
+                        <option value="Website Development" @selected(old('project_type') == 'Website Development')>Website Development</option>
+                        <option value="Web Application Development" @selected(old('project_type') == 'Web Application Development')>Web Application Development</option>
+                        <option value="eCommerce Development" @selected(old('project_type') == 'eCommerce Development')>eCommerce Development</option>
+                        <option value="CRM / ERP Development" @selected(old('project_type') == 'CRM / ERP Development')>CRM / ERP Development</option>
+                        <option value="AI / Agentic AI Development" @selected(old('project_type') == 'AI / Agentic AI Development')>AI / Agentic AI Development</option>
+                        <option value="Mobile Application Development" @selected(old('project_type') == 'Mobile Application Development')>Mobile Application Development</option>
+                        <option value="Custom Software Development" @selected(old('project_type') == 'Custom Software Development')>Custom Software Development</option>
+                        <option value="Other" @selected(old('project_type') == 'Other')>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="form-estimated-budget">Estimated Project Budget <span class="label-hint">(Optional)</span></label>
+                    <select id="form-estimated-budget" name="estimated_budget">
+                        <option value="" @selected(old('estimated_budget') == '')>-- Optional Budget Range --</option>
+                        <option value="Under $5,000 USD / INR Equivalent" @selected(old('estimated_budget') == 'Under $5,000 USD / INR Equivalent')>Under $5,000 USD / INR Equivalent</option>
+                        <option value="$5,000 - $15,000 USD" @selected(old('estimated_budget') == '$5,000 - $15,000 USD')>$5,000 - $15,000 USD</option>
+                        <option value="$15,000 - $35,000 USD" @selected(old('estimated_budget') == '$15,000 - $35,000 USD')>$15,000 - $35,000 USD</option>
+                        <option value="$35,000+ USD" @selected(old('estimated_budget') == '$35,000+ USD')>$35,000+ USD</option>
+                        <option value="Need Technical Estimate First" @selected(old('estimated_budget') == 'Need Technical Estimate First')>Need Technical Estimate First</option>
+                    </select>
+                </div>
+            </div>
+
             <div class="form-group full-width">
-                <label for="form-message">Project Details / Requirements <span class="required">*</span></label>
-                <textarea id="form-message" name="message" rows="6" placeholder="Describe the project scope, technical requirements, timeline, Figma designs, or codebase details you'd like us to review..." required>{{ old('message') }}</textarea>
+                <label for="form-start-date">Expected Project Start Date <span class="label-hint">(Optional)</span></label>
+                <input type="date" id="form-start-date" name="expected_start_date" value="{{ old('expected_start_date') }}">
+            </div>
+
+            <div class="form-group full-width">
+                <label for="form-project-description">Project Description <span class="required">*</span></label>
+                <textarea id="form-project-description" name="project_description" rows="5" placeholder="Describe the client's business requirements, core features, integrations, or links to specifications you would like our team to estimate..." required>{{ old('project_description', old('message')) }}</textarea>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="form-additional-info">Additional Information <span class="label-hint">(Optional)</span></label>
+                <textarea id="form-additional-info" name="additional_information" rows="3" placeholder="Share preferred communication cadence, NDA preferences, or partner commercial notes (optional)...">{{ old('additional_information') }}</textarea>
             </div>
 
             <div class="form-submit full-width">
-                <button type="submit" class="button primary">Start the Conversation <span>&rarr;</span></button>
-                <p style="margin: 12px 0 0; font-size: 13px; color: #64748b;">100% White-Label &bull; Mutual NDA Prior to Repo Access &bull; EST / GMT / GST / AEST Overlap</p>
+                <button type="submit" class="button primary">Submit Partnership &amp; Project Details <span>&rarr;</span></button>
+                <p style="margin: 12px 0 0; font-size: 13px; color: #64748b;">Confidential Review &bull; Mutual NDA Available &bull; Technical Estimation &amp; End-to-End Delivery</p>
             </div>
         </form>
     </div>
 </section>
 
-<!-- Section 17: Final CTA -->
+<!-- Section 11: Final CTA -->
 <section class="premium-cta">
     <div>
-        <p class="eyebrow">READY FOR RELIABLE WHITE-LABEL DELIVERY?</p>
-        <h2>Ready to Add Flexible White-Label Capacity?</h2>
-        <p>Start a confidential conversation under mutual NDA covering project-based overflow, existing stack compatibility, or dedicated developer partnerships.</p>
+        <p class="eyebrow">YOUR CLIENT OPPORTUNITIES. OUR ENGINEERING EXPERTISE.</p>
+        <h2>Ready to Collaborate on Your Next Client Project?</h2>
+        <p>Start a confidential conversation under Mutual NDA covering Referral Commissions, White-Label Project Delivery, or Strategic Partnerships.</p>
     </div>
     <div class="cta-actions">
-        <a class="button primary" href="#partnership-form">Start a Partnership Inquiry</a>
-        <a class="button premium-ghost" href="{{ route('pages.show', 'white-label-development') }}">White-Label Capabilities</a>
+        <a class="button primary" href="#partnership-form">Become a Partner</a>
+        <a class="button premium-ghost" href="{{ route('quote') }}">Submit a Project</a>
     </div>
 </section>
 @endsection
